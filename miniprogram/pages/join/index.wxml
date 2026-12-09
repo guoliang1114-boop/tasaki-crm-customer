@@ -1,0 +1,42 @@
+<view class="join-page">
+  <view class="join-hero">
+    <text class="brand-wordmark">TASAKI</text>
+    <view class="join-jewel" aria-hidden="true">
+      <view class="join-pearls">
+        <view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view>
+      </view>
+      <view class="join-gold"></view>
+    </view>
+  </view>
+
+  <view class="join-content">
+    <view class="join-title">成为 TASAKI 会员</view>
+    <view class="join-intro">记录您的偏好和重要日子，<text>在合适的时候为您准备礼遇与邀请。</text></view>
+    <view class="join-benefits">
+      <view><text class="join-benefit-mark" aria-hidden="true"></text>生日与纪念日专属礼遇</view>
+      <view><text class="join-benefit-mark" aria-hidden="true"></text>新品鉴赏与品牌活动邀请</view>
+      <view><text class="join-benefit-mark" aria-hidden="true"></text>珠宝保养与售后服务</view>
+    </view>
+
+    <view class="join-actions">
+      <view wx:if="{{demo}}" class="join-preview">本地演示使用示例会员资料</view>
+      <view wx:if="{{loading}}" class="join-note">正在加载授权说明</view>
+      <block wx:if="{{policy}}">
+        <button class="policy-link" bindtap="showPolicy">{{policyOpen ? '收起' : '阅读'}}《{{policy.title}}》</button>
+        <scroll-view wx:if="{{policyOpen}}" scroll-y class="policy-body"><text selectable>{{policy.body}}</text></scroll-view>
+        <checkbox-group bindchange="onAgreementChange">
+          <label class="join-agreement">
+            <checkbox checked="{{agreed}}" value="accept" color="#323232"/>
+            <text>{{demo ? '我已阅读并同意演示隐私说明。' : '我已阅读并同意隐私政策，同意 TASAKI 处理我的手机号用于会员服务。'}}</text>
+          </label>
+        </checkbox-group>
+      </block>
+      <view wx:if="{{error}}" class="join-error">{{error}}</view>
+      <button wx:if="{{!policy && !loading}}" class="join-retry" bindtap="loadPolicy">重新加载授权说明</button>
+      <button wx:if="{{demo}}" class="join-primary" disabled="{{!agreed || !policy || busy}}" bindtap="tryDemo">体验授权入会</button>
+      <button wx:else class="join-primary" disabled="{{!agreed || !policy || busy}}" loading="{{busy}}" open-type="getPhoneNumber" bindgetphonenumber="authorizePhone">微信手机号快捷入会</button>
+      <button class="join-skip" bindtap="backToMember">暂不入会，先逛逛</button>
+      <view wx:if="{{policy && !demo}}" class="join-note">协议版本 {{policy.version}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+page {
+  min-height: 100%;
+  color: #323232;
+  background: #f7f7f7;
+  font: 28rpx/1.5 "Tasaki Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+view, text, button, navigator, image, input, textarea { box-sizing: border-box; }
+button { border-radius: 0; font-family: inherit; line-height: 1.25; }
+button::after { border: 0; }
+button[disabled] { opacity: .6; }
+navigator { color: inherit; }
+
+.brand-wordmark {
+  font-family: "Tasaki Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 44rpx;
+  letter-spacing: .28em;
+}

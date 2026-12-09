@@ -1,0 +1,87 @@
+<view wx:if="{{showGreeting}}" class="profile-greeting">
+  <text>{{displayName ? 'Hi, ' + displayName : '您好，欢迎来到 TASAKI'}}</text>
+  <navigator wx:if="{{bound}}" url="/pages/profile/index" class="profile-edit" aria-label="编辑个人资料">
+    <view class="edit-mark" aria-hidden="true"></view>
+  </navigator>
+</view>
+
+<slot></slot>
+
+<view class="crm-services">
+  <view class="section-heading">
+    <text>会员服务</text>
+    <text wx:if="{{demo}}" class="demo-label">本地演示</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="member-status" role="status">正在加载会员服务</view>
+  <view wx:elif="{{error}}" class="member-status" role="status">
+    <view>{{error}}</view>
+    <button class="action action-outline" bindtap="loadMember">重新加载</button>
+  </view>
+  <view wx:elif="{{!bound}}" class="member-status">
+    <view wx:if="{{status === 'pending'}}">会员资料待确认，请联系门店或重新核验手机号。</view>
+    <view wx:else>授权手机号后，即可查看会员礼遇、活动邀请和服务预约。</view>
+    <navigator url="/pages/join/index" class="action action-primary">{{status === 'pending' ? '重新核验手机号' : (demo ? '体验授权入会' : '微信手机号授权入会')}}</navigator>
+  </view>
+  <block wx:else>
+    <navigator class="invitation-entry" url="/pages/invite/index">
+      <view class="entry-mark mark-invitation" aria-hidden="true"></view>
+      <view class="entry-body">
+        <view class="entry-title">我的活动邀请</view>
+        <view class="entry-detail">查看邀请、回执与签到</view>
+      </view>
+      <view class="chevron" aria-hidden="true"></view>
+    </navigator>
+
+    <view class="service-list" aria-label="会员服务入口">
+      <navigator wx:if="{{showAppointmentsShortcut}}" class="service-entry" url="/pages/appointments/index">
+        <view class="entry-mark mark-booking" aria-hidden="true"></view>
+        <text>我的服务预约</text>
+        <view class="chevron" aria-hidden="true"></view>
+      </navigator>
+      <navigator class="service-entry" url="/pages/works/index">
+        <view class="entry-mark mark-works" aria-hidden="true"></view>
+        <text>我的作品</text>
+        <view class="chevron" aria-hidden="true"></view>
+      </navigator>
+      <navigator class="service-entry" url="/pages/booking/index">
+        <view class="entry-mark mark-booking" aria-hidden="true"></view>
+        <text>预约服务</text>
+        <view class="chevron" aria-hidden="true"></view>
+      </navigator>
+      <navigator class="service-entry" url="/pages/profile/index">
+        <view class="entry-mark mark-profile" aria-hidden="true"></view>
+        <text>资料与纪念日</text>
+        <view class="chevron" aria-hidden="true"></view>
+      </navigator>
+      <navigator class="service-entry" url="/pages/subscribe/index">
+        <view class="entry-mark mark-notice" aria-hidden="true"></view>
+        <text>通知设置</text>
+        <view class="chevron" aria-hidden="true"></view>
+      </navigator>
+    </view>
+
+    <view wx:if="{{status === 'member'}}" class="member-benefits">
+      <view class="subheading">我的礼遇</view>
+      <view wx:if="{{!benefits.length}}" class="benefit-empty">暂无可用礼遇</view>
+      <view wx:for="{{benefits}}" wx:key="id" class="benefit">
+        <view class="benefit-mark" aria-hidden="true"></view>
+        <view class="entry-body">
+          <view class="entry-title">{{item.name}}</view>
+          <view wx:if="{{item.description}}" class="entry-detail">{{item.description}}</view>
+        </view>
+        <text class="benefit-status">{{demo ? '示例' : '可使用'}}</text>
+      </view>
+    </view>
+
+    <navigator class="advisor-entry" url="/pages/advisor/index">
+      <view class="advisor-initial" aria-hidden="true">{{advisor ? advisor.initial : '顾'}}</view>
+      <view class="entry-body">
+        <view class="entry-title">专属顾问</view>
+        <view wx:if="{{advisor}}" class="entry-detail">{{advisor.name}}{{advisor.store ? ' · ' + advisor.store : ''}}</view>
+      </view>
+      <text class="advisor-link">查看名片</text>
+      <view class="chevron" aria-hidden="true"></view>
+    </navigator>
+  </block>
+</view>

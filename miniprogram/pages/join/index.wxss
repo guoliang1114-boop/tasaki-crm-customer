@@ -1,0 +1,25 @@
+.join-page { min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
+.join-hero { display: flex; flex-direction: column; align-items: center; height: 390rpx; padding-top: 24rpx; background: #f7f7f7; }
+.join-jewel { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+.join-pearls { display: flex; gap: 4rpx; }
+.join-pearl { width: 56rpx; height: 56rpx; border-radius: 50%; background: radial-gradient(circle at 34% 29%, #fff 0%, #f4f2f0 36%, #d9d6d8 76%, #c9c6cc 100%); box-shadow: 0 7rpx 15rpx #2d243216; }
+.join-gold { width: 307rpx; height: 5rpx; background: linear-gradient(90deg, #c8a45c, #eee1b5, #c8a45c); }
+.join-content { display: flex; flex-direction: column; flex: 1; padding: 58rpx 60rpx calc(32rpx + env(safe-area-inset-bottom)); }
+.join-title { text-align: center; font-size: 44rpx; letter-spacing: .05em; }
+.join-intro { text-align: center; margin-top: 18rpx; font-size: 27rpx; line-height: 1.7; color: #656565; }
+.join-intro text { display: block; }
+.join-benefits { margin: 42rpx 0 55rpx; border-top: 1rpx solid #e1e1e1; }
+.join-benefits view { display: flex; align-items: center; gap: 22rpx; padding: 25rpx 2rpx; border-bottom: 1rpx solid #e1e1e1; font-size: 27rpx; }
+.join-benefit-mark { flex-shrink: 0; width: 19rpx; height: 19rpx; margin: 0 5rpx; border: 2rpx solid #8e7650; transform: rotate(45deg); }
+.join-actions { margin-top: auto; }
+.join-preview { background: #e3f0ea; color: #364a41; padding: 12rpx 17rpx; font-size: 22rpx; margin-bottom: 19rpx; }
+.policy-link { width: auto; display: inline-flex; margin: 0 0 10rpx; padding: 0; background: #fff; color: #323232; font-size: 23rpx; line-height: 1.7; text-decoration: underline; }
+.policy-body { height: 180rpx; margin-bottom: 17rpx; padding: 17rpx; border: 1rpx solid #e1e1e1; background: #f7f7f7; font-size: 23rpx; color: #585858; white-space: pre-wrap; }
+.join-agreement { display: flex; align-items: flex-start; color: #555; font-size: 23rpx; line-height: 1.6; }
+.join-agreement checkbox { flex-shrink: 0; transform: scale(.76); transform-origin: left top; }
+.join-primary, .join-retry { margin-top: 24rpx; min-height: 88rpx; display: flex; justify-content: center; align-items: center; font-size: 28rpx; }
+.join-primary { background: #323232; color: #fff; }
+.join-retry { background: #fff; color: #323232; border: 1rpx solid #323232; }
+.join-skip { margin-top: 15rpx; min-height: 63rpx; background: #fff; font-size: 24rpx; color: #555; }
+.join-note, .join-error { text-align: center; color: #6b6b6b; font-size: 22rpx; margin-top: 13rpx; }
+.join-error { color: #962e2e; }

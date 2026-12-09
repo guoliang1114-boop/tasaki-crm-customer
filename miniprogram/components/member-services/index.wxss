@@ -1,0 +1,108 @@
+:host { display: block; color: #323232; }
+
+.profile-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  min-height: 126rpx;
+  box-sizing: border-box;
+  margin: 32rpx 36rpx 0;
+  padding: 24rpx 28rpx;
+  background: #fff;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, .05);
+  text-align: center;
+  font-size: 35rpx;
+  overflow-wrap: anywhere;
+}
+
+.profile-edit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.edit-mark { width: 7rpx; height: 31rpx; border: 2rpx solid; transform: rotate(42deg); }
+.crm-services { margin: 34rpx 36rpx 0; padding-bottom: 38rpx; }
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-bottom: 22rpx;
+  border-bottom: 4rpx solid #e3f0ea;
+  font-size: 32rpx;
+}
+
+.demo-label { color: #53655d; font-size: 22rpx; }
+.member-status { padding: 28rpx 0 0; color: #686868; font-size: 25rpx; }
+
+.action {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 25rpx 0 0;
+  padding: 21rpx 22rpx;
+  border: 1rpx solid #323232;
+  border-radius: 0;
+  text-align: center;
+  font-size: 26rpx;
+  line-height: 1.35;
+}
+
+.action::after { border: 0; }
+.action-primary { color: #fff; background: #323232; }
+.action-outline { color: #323232; background: #fff; }
+
+.invitation-entry, .service-entry, .advisor-entry {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  box-sizing: border-box;
+  padding: 21rpx 12rpx;
+  min-height: 87rpx;
+  color: #323232;
+}
+
+.invitation-entry { margin-top: 22rpx; padding: 24rpx 22rpx; background: #edf4f0; }
+.service-entry { border-bottom: 1rpx solid #ececec; font-size: 27rpx; }
+.service-entry text { flex: 1; }
+.entry-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entry-title { font-size: 27rpx; }
+.entry-detail { margin-top: 3rpx; color: #686868; font-size: 23rpx; }
+.chevron { flex: 0 0 10rpx; width: 10rpx; height: 10rpx; margin-right: 3rpx; border-top: 2rpx solid #686868; border-right: 2rpx solid #686868; transform: rotate(45deg); }
+
+.entry-mark {
+  position: relative;
+  flex: 0 0 29rpx;
+  box-sizing: border-box;
+  width: 29rpx;
+  height: 29rpx;
+  border: 2rpx solid;
+}
+
+.entry-mark::after { content: ""; position: absolute; }
+.mark-invitation { height: 23rpx; overflow: hidden; }
+.mark-invitation::after { top: -9rpx; left: 5rpx; width: 15rpx; height: 15rpx; border-right: 2rpx solid; border-bottom: 2rpx solid; transform: rotate(45deg); }
+.mark-works { height: 24rpx; transform: rotate(34deg) skew(-12deg); }
+.mark-works::after { right: -6rpx; bottom: -6rpx; width: 20rpx; height: 15rpx; border-bottom: 2rpx solid; border-right: 2rpx solid; }
+.mark-booking::after { top: 7rpx; left: 0; right: 0; border-top: 2rpx solid; }
+.mark-profile { flex-basis: 23rpx; width: 23rpx; margin-right: 6rpx; }
+.mark-profile::after { top: 7rpx; left: 4rpx; right: 4rpx; height: 5rpx; border-top: 2rpx solid; border-bottom: 2rpx solid; }
+.mark-notice { height: 25rpx; border-radius: 15rpx 15rpx 4rpx 4rpx; }
+.mark-notice::after { bottom: -6rpx; left: 9rpx; width: 7rpx; border-bottom: 2rpx solid; }
+
+.member-benefits { margin-top: 32rpx; }
+.subheading { padding-bottom: 14rpx; font-size: 29rpx; }
+.benefit, .benefit-empty { min-height: 63rpx; padding: 17rpx 0; border-top: 1rpx solid #ececec; }
+.benefit { display: flex; align-items: center; gap: 18rpx; }
+.benefit-empty { color: #686868; font-size: 24rpx; }
+.benefit-mark { flex: 0 0 15rpx; height: 15rpx; margin: 0 5rpx; border: 2rpx solid #786949; transform: rotate(45deg); }
+.benefit-status, .advisor-link { flex-shrink: 0; color: #565656; font-size: 22rpx; }
+
+.advisor-entry { margin-top: 25rpx; padding: 19rpx 16rpx; border: 1rpx solid #e5e5e5; }
+.advisor-initial { display: flex; flex: 0 0 58rpx; align-items: center; justify-content: center; height: 58rpx; border-radius: 50%; background: #e3f0ea; font-size: 24rpx; }

@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "pages/member/index",
+    "pages/join/index",
+    "pages/profile/index",
+    "pages/invite/index",
+    "pages/checkin/index",
+    "pages/subscribe/index",
+    "pages/works/index",
+    "pages/booking/index",
+    "pages/appointments/index",
+    "pages/advisor/index",
+    "pages/category-preview/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "TASAKI 会员中心",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F7F7"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

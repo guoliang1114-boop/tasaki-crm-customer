@@ -1,0 +1,11 @@
+<view class="activity-entry">
+  <button class="activity-link" disabled="{{opening}}" loading="{{opening}}" hover-class="activity-link-pressed" bindtap="openInvitations" aria-label="我的活动邀请">
+    <view class="activity-icon" aria-hidden="true"></view>
+    <view class="activity-copy">
+      <text class="activity-title">我的活动邀请</text>
+      <text class="activity-detail">查看邀请、回执与签到</text>
+    </view>
+    <view class="activity-arrow" aria-hidden="true"></view>
+  </button>
+  <text wx:if="{{error}}" class="activity-error" aria-live="polite">{{error}}</text>
+</view>

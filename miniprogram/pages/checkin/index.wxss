@@ -1,0 +1,25 @@
+.checkin-page { padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); }
+.checkin-ticket { overflow: hidden; border-top: 7rpx solid #dfeee6; background: #fff; }
+.checkin-heading { display: flex; flex-direction: column; padding: 45rpx 32rpx 0; align-items: center; text-align: center; }
+.checkin-heading .brand-wordmark { margin-inline-start: .28em; font-size: 44rpx; }
+.checkin-title { margin-top: 20rpx; font-size: 34rpx; font-weight: 500; overflow-wrap: break-word; }
+.checkin-code-area { display: flex; flex-direction: column; padding: 32rpx 32rpx 38rpx; align-items: center; text-align: center; }
+.checkin-canvas { display: block; width: 446rpx; height: 446rpx; background: #fff; }
+.checkin-canvas-loading { opacity: 0; }
+.checkin-code-hint { display: block; margin-top: 16rpx; color: #606560; font-size: 25rpx; }
+.checkin-preview { display: flex; flex-direction: column; gap: 14rpx; width: 100%; padding: 40rpx 28rpx; border: 1rpx dashed #afc3b7; color: #52645a; background: #f3f8f5; text-align: center; line-height: 1.65; }
+.checkin-preview-title { color: #3c5245; font-size: 30rpx; font-weight: 500; }
+.checkin-tear { position: relative; margin: 0 16rpx; border-top: 1rpx dashed #d9dedb; }
+.checkin-tear view { position: absolute; top: -16rpx; width: 32rpx; height: 32rpx; border-radius: 50%; background: #f7f7f7; }
+.checkin-tear view:first-child { left: -32rpx; }
+.checkin-tear view:last-child { right: -32rpx; }
+.checkin-meta { padding: 26rpx 32rpx 38rpx; }
+.checkin-meta-row { display: flex; gap: 16rpx; padding: 10rpx 0; }
+.checkin-meta-row text:first-child { flex: 0 0 112rpx; color: #606560; }
+.checkin-meta-row text:last-child { min-width: 0; overflow-wrap: break-word; }
+.checkin-back, .checkin-action { display: flex; min-height: 88rpx; margin-top: 20rpx; padding: 16rpx; align-items: center; justify-content: center; color: #323232; font-size: 27rpx; }
+.checkin-back { border: 0; background: transparent; text-decoration: underline; text-underline-offset: .25em; }
+.checkin-action { width: 100%; border: 1rpx solid #323232; background: #fff; }
+.checkin-empty { padding: 48rpx 28rpx; text-align: center; }
+.checkin-empty-title { display: block; margin-bottom: 32rpx; }
+.checkin-error { color: #a22e36; }

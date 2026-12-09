@@ -1,0 +1,41 @@
+<view class="appointments-page">
+  <view class="appointment-tabs" role="tablist" aria-label="预约记录">
+    <button class="appointment-tab {{tab === 'upcoming' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'upcoming'}}" data-tab="upcoming" bindtap="selectTab">即将到来</button>
+    <button class="appointment-tab {{tab === 'history' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'history'}}" data-tab="history" bindtap="selectTab">历史</button>
+  </view>
+  <view class="appointments-content">
+    <text wx:if="{{demo}}" class="appointments-demo">本地演示 · 预约仅保存在本机</text>
+    <view wx:if="{{loading}}" class="appointments-state" aria-live="polite">正在读取预约…</view>
+    <view wx:elif="{{error}}" class="appointments-state">
+      <text role="alert">{{error}}</text>
+      <navigator wx:if="{{needsJoin}}" class="appointments-retry appointment-action" url="/pages/join/index">完成授权</navigator>
+      <button wx:else class="appointments-retry appointment-action" bindtap="load">重新读取</button>
+    </view>
+    <block wx:else>
+      <view wx:if="{{eventError}}" class="appointments-notice">
+        <text>{{eventError}}</text><button class="appointment-link" bindtap="load">重试</button>
+      </view>
+      <view wx:if="{{!items.length}}" class="appointments-state">
+        <text>{{tab === 'upcoming' ? '暂无即将到来的预约' : '暂无历史预约'}}</text>
+      </view>
+      <text wx:if="{{cancelError}}" class="appointments-error" role="alert">{{cancelError}}</text>
+      <view wx:for="{{items}}" wx:key="key" class="appointment-card">
+        <view class="appointment-heading">
+          <text class="appointment-kind">{{item.label}}</text>
+          <text class="appointment-status {{item.upcoming ? 'appointment-status-upcoming' : ''}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="appointment-title">{{item.title}}</view>
+        <view class="appointment-meta"><text>{{item.when}}</text><text>{{item.where}}</text></view>
+        <view wx:if="{{item.upcoming || item.type === 'event'}}" class="appointment-actions">
+          <navigator class="appointment-action appointment-primary" url="{{item.primaryUrl}}">{{item.primaryLabel}}</navigator>
+          <navigator wx:if="{{item.type === 'service' && item.can_change}}" class="appointment-action" url="/pages/booking/index?id={{item.id}}">改期</navigator>
+        </view>
+        <button wx:if="{{item.type === 'service' && item.can_change}}" class="appointment-link appointment-cancel" data-id="{{item.id}}"
+          loading="{{cancelling === item.id}}" disabled="{{cancelling}}" bindtap="cancelBooking">取消预约</button>
+      </view>
+    </block>
+  </view>
+  <view wx:if="{{!needsJoin}}" class="appointments-footer">
+    <navigator class="appointment-action appointment-primary" url="/pages/booking/index">预约新服务</navigator>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "我的",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "usingComponents": {
+    "member-services": "/components/member-services/index"
+  }
+}

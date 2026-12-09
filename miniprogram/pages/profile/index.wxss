@@ -1,0 +1,36 @@
+page { background: #fff; }
+.profile { min-height: 100vh; }
+.profile-form { padding: 24rpx 60rpx 64rpx; }
+.profile-demo { margin-bottom: 30rpx; padding: 14rpx 20rpx; background: #e3f0ea; color: #355b4a; font-size: 24rpx; }
+.profile-field { display: block; margin-top: 30rpx; }
+.profile-field:first-child { margin-top: 0; }
+.profile-label { display: block; color: #737373; font-size: 24rpx; }
+.profile-input,
+.profile-date-row { min-height: 69rpx; border-bottom: 1px solid #a5a5a5; font-size: 29rpx; }
+.profile-input { display: flex; align-items: center; width: 100%; }
+.profile-muted { color: #737373; }
+.profile-date-row { display: flex; align-items: center; gap: 12rpx; }
+.profile-date-row picker { flex: 1; min-width: 0; }
+.profile-date-value { display: flex; justify-content: space-between; align-items: center; min-height: 68rpx; }
+.profile-arrow { color: #737373; font-size: 34rpx; }
+.profile-clear,
+.anniversary-remove { flex: 0 0 auto; width: auto; margin: 0; padding: 14rpx 0 14rpx 12rpx; background: transparent; color: #737373; font-size: 24rpx; }
+.profile-section { margin-top: 68rpx; }
+.profile-heading { font-weight: 400; font-size: 34rpx; }
+.profile-note { margin-top: 6rpx; color: #737373; font-size: 24rpx; }
+.anniversaries { margin-top: 22rpx; }
+.anniversary-row { display: flex; align-items: center; min-height: 94rpx; gap: 18rpx; border-top: 1px solid #eee; }
+.anniversary-row:last-child { border-bottom: 1px solid #eee; }
+.anniversary-title { flex: 1; min-width: 0; font-size: 27rpx; }
+.anniversary-date { display: flex; align-items: center; gap: 8rpx; color: #737373; font-size: 25rpx; white-space: nowrap; }
+.anniversary-add { margin: 22rpx 0 0; padding: 23rpx 12rpx; border: 1px dashed #a5a5a5; background: #fff; color: #323232; font-size: 27rpx; }
+.preference-options { display: flex; flex-wrap: wrap; gap: 18rpx; margin-top: 26rpx; }
+.preference-option { display: inline-flex; flex: 0 0 auto; width: auto; margin: 0; padding: 19rpx 26rpx; border: 1px solid #e1e1e1; background: #fff; color: #323232; font-size: 25rpx; }
+.preference-selected { border-color: #323232; background: #323232; color: #fff; }
+.profile-footer { padding: 26rpx 60rpx 44rpx; padding-bottom: calc(44rpx + env(safe-area-inset-bottom)); border-top: 1px solid #eee; }
+.profile-save { width: 100%; margin: 0; padding: 26rpx 16rpx; background: #323232; color: #fff; font-size: 29rpx; letter-spacing: .08em; }
+.profile-footer-note { margin-top: 18rpx; color: #737373; text-align: center; font-size: 22rpx; }
+.profile-footer-note navigator { display: inline; border-bottom: 1px solid #a5a5a5; }
+.profile-error { margin-bottom: 18rpx; color: #a22a2a; font-size: 25rpx; }
+.profile-state { padding: 56rpx 60rpx; color: #737373; text-align: center; }
+.profile-retry { display: block; width: fit-content; margin: 22rpx auto 0; padding: 16rpx 24rpx; border: 1px solid #323232; background: #fff; color: #323232; font-size: 26rpx; }

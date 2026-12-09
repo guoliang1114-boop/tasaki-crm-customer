@@ -1,0 +1,70 @@
+.invite-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: #fff;
+}
+
+.invite-hero {
+  position: relative;
+  display: flex;
+  min-height: 338rpx;
+  padding: 48rpx;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  background: #141b24;
+}
+
+.invite-hero-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.invite-hero .brand-wordmark { font-size: 54rpx; margin-inline-start: .28em; }
+.invite-hero-caption { margin-top: 15rpx; color: #d8e1e7; font-size: 23rpx; letter-spacing: .23em; }
+
+.pearl {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 10%, #eeeae7 54%, #a2a6ad 100%);
+}
+
+.pearl-one { width: 16rpx; height: 16rpx; top: 15%; left: 23%; }
+.pearl-two { width: 28rpx; height: 28rpx; top: 27%; right: 20%; }
+.pearl-three { width: 38rpx; height: 38rpx; bottom: 22%; left: 16%; }
+.pearl-four { width: 18rpx; height: 18rpx; bottom: 16%; right: 27%; }
+
+.invite-details { flex: 1; padding: 42rpx 44rpx; }
+.invite-title { display: block; font-size: 42rpx; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+.invite-description { display: block; margin-top: 20rpx; color: #606260; line-height: 1.75; white-space: pre-wrap; }
+.invite-meta { margin-top: 32rpx; padding: 22rpx 0; border-block: 1rpx solid #e4e7e5; }
+.invite-meta-line { display: flex; gap: 20rpx; padding: 8rpx 0; align-items: baseline; }
+.invite-meta-line text:last-child { min-width: 0; overflow-wrap: break-word; }
+.invite-meta-label { flex: 0 0 118rpx; color: #6a6d6a; }
+.invite-section-title { display: block; margin: 32rpx 0 20rpx; font-size: 30rpx; font-weight: 500; }
+.rsvp-options { display: flex; gap: 16rpx; }
+.rsvp-option { flex: 1; min-height: 88rpx; margin: 0; padding: 0 8rpx; border: 1rpx solid #d7dbd9; color: #323232; background: #fff; font-size: 28rpx; }
+.rsvp-selected { border-color: #496859; color: #28483c; background: #e0eee7; }
+.rsvp-option[disabled] { color: #535553; }
+.companion-row { display: flex; min-height: 88rpx; margin-top: 20rpx; align-items: center; justify-content: space-between; }
+.companion-row label { flex: 1; padding: 22rpx 0; }
+.demo-label { display: block; margin-bottom: 16rpx; color: #53695d; font-size: 24rpx; }
+.invite-picker { display: flex; gap: 16rpx; min-height: 88rpx; margin-bottom: 28rpx; padding: 12rpx 18rpx; align-items: center; justify-content: space-between; border: 1rpx solid #d7dbd9; }
+.invite-picker text:first-child { flex-shrink: 0; }
+.invite-picker-value { color: #5d655f; text-align: end; }
+.invite-note, .invite-error, .invite-feedback { display: block; margin-top: 22rpx; font-size: 26rpx; }
+.invite-note { color: #606260; }
+.invite-error { color: #a22e36; }
+.invite-feedback { color: #365b47; }
+.invite-state { padding: 66rpx 44rpx; text-align: center; color: #606260; }
+.invite-state-title { display: block; color: #323232; font-weight: 500; }
+.invite-footer { position: sticky; z-index: 1; bottom: 0; padding: 20rpx 44rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid #e4e7e5; background: #fff; }
+.invite-action { display: flex; width: 100%; min-height: 88rpx; padding: 16rpx; align-items: center; justify-content: center; font-size: 28rpx; }
+.invite-primary { border: 1rpx solid #323232; color: #fff; background: #323232; }
+.invite-secondary { margin-top: 24rpx; border: 1rpx solid #323232; color: #323232; background: #fff; }
+.invite-contact { margin-top: 24rpx; color: #3a5449; font-size: 24rpx; text-align: center; }

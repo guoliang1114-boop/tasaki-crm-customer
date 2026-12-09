@@ -1,0 +1,65 @@
+<view class="profile">
+  <view wx:if="{{loading}}" class="profile-state">正在加载个人资料</view>
+  <view wx:elif="{{loadError}}" class="profile-state">
+    <view>{{loadError}}</view>
+    <button class="profile-retry" bindtap="load">重新加载</button>
+  </view>
+  <view wx:elif="{{!editable}}" class="profile-state">
+    <view>{{member.status === 'pending' ? '会员资料正在等待门店确认。' : '请先完成入会授权。'}}</view>
+    <navigator class="profile-retry" url="/pages/join/index">{{member.status === 'pending' ? '重新核验手机号' : '完成授权'}}</navigator>
+  </view>
+
+  <form wx:else bindsubmit="save">
+    <view class="profile-form">
+      <view wx:if="{{demo}}" class="profile-demo">本地演示，请使用示例资料。</view>
+      <view class="profile-fields">
+        <label class="profile-field">
+          <text class="profile-label">姓名</text>
+          <input class="profile-input" aria-label="姓名" type="text" maxlength="120" value="{{name}}" disabled="{{saving}}" bindinput="changeName" />
+        </label>
+        <view class="profile-field">
+          <view class="profile-label">手机号</view>
+          <view class="profile-input profile-muted">{{member.phone_masked || '暂无记录'}}<text wx:if="{{member.phone_masked}}"> · {{demo ? '示例' : '已验证'}}</text></view>
+        </view>
+        <view class="profile-field">
+          <view class="profile-label">生日</view>
+          <view class="profile-date-row">
+            <picker mode="date" aria-label="生日" value="{{birthday || today}}" start="1900-01-01" end="{{today}}" disabled="{{saving}}" bindchange="changeBirthday">
+              <view class="profile-date-value {{birthday ? '' : 'profile-muted'}}">{{birthdayLabel || '选择生日'}} <text class="profile-arrow">›</text></view>
+            </picker>
+            <button wx:if="{{birthday}}" class="profile-clear" disabled="{{saving}}" bindtap="clearBirthday">清除</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="profile-section">
+        <view class="profile-heading">纪念日</view>
+        <view class="profile-note">记录对您有意义的日子</view>
+        <view class="anniversaries">
+          <view wx:for="{{anniversaries}}" wx:key="id" class="anniversary-row">
+            <input class="anniversary-title" aria-label="纪念日名称" value="{{item.title}}" placeholder="纪念日名称" maxlength="40" disabled="{{saving}}" data-index="{{index}}" bindinput="changeAnniversaryTitle" />
+            <picker mode="date" aria-label="纪念日日期" value="{{item.date || today}}" start="1900-01-01" end="2099-12-31" disabled="{{saving}}" data-index="{{index}}" bindchange="changeAnniversaryDate">
+              <view class="anniversary-date">{{item.dateLabel || '选择日期'}} <text class="profile-arrow">›</text></view>
+            </picker>
+            <button class="anniversary-remove" aria-label="移除纪念日" disabled="{{saving}}" data-index="{{index}}" bindtap="removeAnniversary">移除</button>
+          </view>
+        </view>
+        <button class="anniversary-add" disabled="{{saving || anniversaries.length >= anniversaryLimit}}" bindtap="addAnniversary">＋ 添加纪念日</button>
+      </view>
+
+      <view class="profile-section">
+        <view class="profile-heading">我的偏好</view>
+        <view class="profile-note">可多选</view>
+        <view class="preference-options">
+          <button wx:for="{{preferenceOptions}}" wx:key="label" class="preference-option {{item.selected ? 'preference-selected' : ''}}" aria-pressed="{{item.selected}}" disabled="{{saving}}" data-label="{{item.label}}" bindtap="togglePreference">{{item.label}}</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="profile-footer">
+      <view wx:if="{{saveError}}" class="profile-error" aria-role="alert">{{saveError}}</view>
+      <button class="profile-save" form-type="submit" loading="{{saving}}" disabled="{{saving}}">保存</button>
+      <view class="profile-footer-note">您的资料仅用于会员服务 · <navigator url="/pages/subscribe/index">通知设置</navigator></view>
+    </view>
+  </form>
+</view>

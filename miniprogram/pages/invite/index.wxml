@@ -1,0 +1,60 @@
+<view class="invite-page">
+  <view class="invite-hero">
+    <view class="pearl pearl-one"></view>
+    <view class="pearl pearl-two"></view>
+    <view class="pearl pearl-three"></view>
+    <view class="pearl pearl-four"></view>
+    <view class="invite-hero-copy">
+      <text class="brand-wordmark">TASAKI</text>
+      <text class="invite-hero-caption">私享邀请</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="invite-state" aria-live="polite">
+    <text>正在读取活动邀请…</text>
+  </view>
+  <view wx:elif="{{!invitation}}" class="invite-state">
+    <text class="invite-state-title">{{error || '暂无活动邀请'}}</text>
+    <navigator wx:if="{{needsJoin}}" class="invite-action invite-primary" url="/pages/join/index">完成授权</navigator>
+    <button wx:elif="{{error}}" class="invite-action invite-secondary" bindtap="load">重新读取</button>
+    <button class="invite-action invite-secondary" bindtap="returnFromInvite">返回</button>
+  </view>
+  <block wx:else>
+    <view class="invite-details">
+      <picker wx:if="{{choices.length > 1}}" mode="selector" range="{{choices}}" value="{{selectedIndex}}" disabled="{{saving}}" bindchange="chooseInvitation">
+        <view class="invite-picker"><text>选择活动</text><text class="invite-picker-value">{{choices[selectedIndex]}} ›</text></view>
+      </picker>
+      <text wx:if="{{demo}}" class="demo-label">演示活动 · 回执仅保存在本机</text>
+      <text class="invite-title">{{invitation.title}}</text>
+      <text wx:if="{{invitation.description}}" class="invite-description">{{invitation.description}}</text>
+      <view class="invite-meta">
+        <view class="invite-meta-line"><text class="invite-meta-label">活动时间</text><text>{{invitation.startLabel}}</text></view>
+        <view class="invite-meta-line"><text class="invite-meta-label">活动地点</text><text>{{invitation.store || '待公布'}}</text></view>
+        <view class="invite-meta-line"><text class="invite-meta-label">回执状态</text><text id="rsvp-status">{{invitation.statusLabel}}</text></view>
+      </view>
+
+      <view wx:if="{{invitation.can_respond}}" class="invite-rsvp">
+        <text class="invite-section-title">您的回执</text>
+        <view class="rsvp-options">
+          <button wx:for="{{replies}}" wx:key="value" class="rsvp-option {{draftStatus === item.value ? 'rsvp-selected' : ''}}"
+            data-status="{{item.value}}" aria-pressed="{{draftStatus === item.value}}" disabled="{{saving}}" bindtap="chooseReply">{{item.label}}</button>
+        </view>
+        <view wx:if="{{draftStatus === 'confirmed'}}" class="companion-row">
+          <label for="companion-toggle">携伴 +1</label>
+          <switch id="companion-toggle" checked="{{companion}}" disabled="{{saving}}" color="#426357" bindchange="changeCompanion" aria-label="携伴一位" />
+        </view>
+      </view>
+      <text wx:else class="invite-note">当前回执已锁定。</text>
+
+      <text wx:if="{{error}}" role="alert" class="invite-error">{{error}}</text>
+      <text wx:if="{{feedback}}" aria-live="polite" class="invite-feedback">{{feedback}}</text>
+      <text wx:if="{{invitation.status === 'confirmed' && !invitation.can_check_in}}" class="invite-note">签到码将在活动当天开放。</text>
+      <navigator wx:if="{{invitation.can_check_in && !saving}}" id="open-check-in" class="invite-action invite-secondary" url="/pages/checkin/index?id={{invitation.id}}">{{demo ? '查看签到页预览' : '查看签到码'}}</navigator>
+      <navigator class="invite-contact" url="/pages/advisor/index">联系专属顾问 ›</navigator>
+    </view>
+
+    <view wx:if="{{invitation.can_respond}}" class="invite-footer">
+      <button id="submit-rsvp" class="invite-action invite-primary" disabled="{{!draftStatus || saving}}" loading="{{saving}}" bindtap="submitReply">确认回执</button>
+    </view>
+  </block>
+</view>

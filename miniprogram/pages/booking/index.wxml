@@ -1,0 +1,111 @@
+<view class="booking-page">
+  <view wx:if="{{loading}}" class="booking-state" aria-live="polite">正在读取预约信息…</view>
+  <view wx:elif="{{loadError}}" class="booking-state">
+    <text role="alert">{{loadError}}</text>
+    <navigator wx:if="{{needsJoin}}" class="booking-action booking-secondary" url="/pages/join/index">完成授权</navigator>
+    <button wx:else class="booking-action booking-secondary" bindtap="load">重新读取</button>
+    <button class="booking-text-link" bindtap="openAppointments">查看我的预约</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{step < 3}}" class="booking-progress" aria-label="预约步骤">
+      <text class="{{step === 1 ? 'booking-current-step' : ''}}">1 {{editing ? '选择新时间' : '选择服务与时间'}}</text>
+      <view class="booking-progress-line" aria-hidden="true"></view>
+      <text class="{{step === 2 ? 'booking-current-step' : ''}}">2 确认</text>
+    </view>
+
+    <view wx:if="{{step === 1}}" class="booking-form">
+      <text wx:if="{{demo}}" class="booking-demo">本地演示 · 预约仅保存在本机</text>
+      <view wx:if="{{editing}}" class="booking-edit-label">为当前预约选择新的精品店和时间</view>
+      <block wx:else>
+        <text class="booking-label">服务类型</text>
+        <view class="booking-services">
+          <button wx:for="{{services}}" wx:key="id" class="booking-option {{service === item.id ? 'booking-selected' : ''}}"
+            data-service="{{item.id}}" aria-pressed="{{service === item.id}}" bindtap="chooseService">{{item.name}}</button>
+        </view>
+      </block>
+      <text wx:if="{{workName}}" class="booking-work">关联作品 · {{workName}}</text>
+
+      <view class="booking-field">
+        <text class="booking-label">精品店</text>
+        <picker wx:if="{{stores.length}}" mode="selector" range="{{stores}}" range-key="name" value="{{storeIndex}}" bindchange="chooseStore" aria-label="选择精品店">
+          <view class="booking-line booking-input"><text>{{stores[storeIndex].name}}</text><view class="booking-chevron" aria-hidden="true"></view></view>
+        </picker>
+        <view wx:else class="booking-empty">暂无接受预约的精品店。</view>
+      </view>
+
+      <block wx:if="{{stores.length}}">
+        <view class="booking-field">
+          <view class="booking-date-heading">
+            <text class="booking-label">日期</text>
+            <picker mode="date" start="{{today}}" value="{{date}}" bindchange="chooseCalendarDate" aria-label="通过日历选择日期">
+              <view class="booking-date-picker">{{date}} <view class="booking-chevron" aria-hidden="true"></view></view>
+            </picker>
+          </view>
+          <view class="booking-days">
+            <button wx:for="{{days}}" wx:key="date" class="booking-option booking-day {{date === item.date ? 'booking-selected' : ''}}"
+              data-date="{{item.date}}" aria-label="{{item.date}}" aria-pressed="{{date === item.date}}" bindtap="chooseDay">
+              <text>{{item.weekday}}</text><text>{{item.number}}</text>
+            </button>
+          </view>
+        </view>
+
+        <view class="booking-field">
+          <text class="booking-label">时间（北京时间）</text>
+          <view wx:if="{{slotsLoading}}" class="booking-empty" aria-live="polite">正在读取可约时段…</view>
+          <view wx:elif="{{slotError}}" class="booking-empty">
+            <text role="alert">{{slotError}}</text><button class="booking-text-link" bindtap="refreshSlots">重新读取</button>
+          </view>
+          <view wx:elif="{{!slots.length}}" class="booking-empty">这一天暂无时段，可以更换日期或精品店。</view>
+          <view wx:else class="booking-times">
+            <button wx:for="{{slots}}" wx:key="id" class="booking-option {{slotId === item.id ? 'booking-selected' : ''}}"
+              data-id="{{item.id}}" disabled="{{!item.available}}" aria-pressed="{{slotId === item.id}}" bindtap="chooseSlot">
+              <text>{{item.label}}</text><text wx:if="{{!item.available}}" class="booking-time-reason">{{item.reason}}</text>
+            </button>
+          </view>
+        </view>
+
+        <view wx:if="{{!editing}}" class="booking-field">
+          <label for="booking-note" class="booking-label">备注（选填）</label>
+          <input id="booking-note" class="booking-line booking-note" placeholder="例如：需要清洁 balance 项链" placeholder-class="booking-placeholder"
+            value="{{note}}" maxlength="300" bindinput="writeNote" />
+        </view>
+      </block>
+      <text wx:if="{{error}}" class="booking-error" role="alert">{{error}}</text>
+    </view>
+
+    <view wx:elif="{{step === 2}}" class="booking-review">
+      <text wx:if="{{demo}}" class="booking-demo">本地演示 · 预约仅保存在本机</text>
+      <view class="booking-review-title">{{editing ? '请确认新的预约信息' : '请确认预约信息'}}</view>
+      <view class="booking-review-lines">
+        <view class="booking-review-row"><text>服务</text><text>{{review.service}}</text></view>
+        <view wx:if="{{workName}}" class="booking-review-row"><text>作品</text><text>{{workName}}</text></view>
+        <view class="booking-review-row"><text>精品店</text><text>{{review.store}}</text></view>
+        <view class="booking-review-row"><text>时间</text><text>{{review.time}}（北京时间）</text></view>
+        <view wx:if="{{advisorName}}" class="booking-review-row"><text>接待顾问</text><text>{{advisorName}}</text></view>
+        <view wx:if="{{note}}" class="booking-review-row"><text>备注</text><text>{{note}}</text></view>
+      </view>
+      <text class="booking-hint">确认后，您可在「我的预约」中查看预约详情。</text>
+      <text wx:if="{{error}}" class="booking-error" role="alert">{{error}}</text>
+      <button wx:if="{{changeClosed}}" class="booking-text-link" bindtap="openAppointments">查看我的预约</button>
+    </view>
+
+    <view wx:else class="booking-success" aria-live="polite">
+      <view class="booking-tick" aria-hidden="true"><view></view></view>
+      <view class="booking-success-title">{{editing ? '预约已改期' : '预约已确认'}}</view>
+      <view class="booking-success-details">
+        <text>{{result.time}}（北京时间）</text>
+        <text>{{result.store_name}}</text>
+        <text wx:if="{{result.advisor_name}}">{{result.advisor_name}}将在精品店恭候您</text>
+      </view>
+      <text wx:if="{{demo}}" class="booking-demo">本地演示 · 预约仅保存在本机</text>
+      <button class="booking-text-link" bindtap="openAppointments">查看我的预约</button>
+      <navigator class="booking-text-link" url="/pages/member/index" open-type="reLaunch">返回会员中心</navigator>
+    </view>
+
+    <view wx:if="{{step < 3 && stores.length}}" class="booking-footer">
+      <button wx:if="{{step === 2}}" class="booking-action booking-secondary" disabled="{{saving}}" bindtap="back">上一步</button>
+      <button id="booking-advance" class="booking-action booking-primary" disabled="{{saving || !slotId || !service || changeClosed}}"
+        loading="{{saving}}" bindtap="advance">{{step === 1 ? '下一步' : editing ? '确认改期' : '确认预约'}}</button>
+    </view>
+  </block>
+</view>

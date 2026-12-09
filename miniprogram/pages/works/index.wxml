@@ -1,0 +1,41 @@
+<view class="collection">
+  <view wx:if="{{loading}}" class="collection-state">正在加载作品</view>
+  <view wx:elif="{{error}}" class="collection-state">
+    <text>{{error}}</text>
+    <navigator wx:if="{{unbound}}" class="collection-retry" url="/pages/join/index">前往授权入会</navigator>
+    <button wx:else class="collection-retry" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{demo}}" class="collection-preview">本地演示 · 示例作品档案</view>
+    <view class="collection-intro">
+      <text class="collection-caption" lang="en">MY COLLECTION</text>
+      <view class="collection-title">{{summary || '我的珍藏'}}</view>
+    </view>
+    <view wx:if="{{total}}" class="collection-tabs" aria-label="作品类别">
+      <button wx:for="{{categories}}" wx:key="id"
+        class="collection-tab {{category === item.id ? 'is-selected' : ''}}"
+        aria-pressed="{{category === item.id}}" data-category="{{item.id}}"
+        bindtap="selectCategory">{{item.name}}</button>
+    </view>
+    <view wx:if="{{works.length}}" class="collection-grid">
+      <view wx:for="{{works}}" wx:key="id" class="collection-item">
+        <view class="work-cover">
+          <image wx:if="{{item.imageUrl}}" class="work-image" src="{{item.imageUrl}}" mode="aspectFill"
+            lazy-load="{{true}}" aria-label="{{item.title}}" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage" />
+          <view wx:elif="{{demo}}" class="work-jewel" aria-hidden="true">
+            <view class="work-pearls">
+              <view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view>
+            </view>
+            <view class="work-metal {{item.metal}}"></view>
+          </view>
+          <text wx:else class="work-no-image">暂无作品图片</text>
+        </view>
+        <view class="work-title">{{item.title}}</view>
+        <view wx:if="{{item.details}}" class="work-meta">{{item.details}}</view>
+        <view wx:if="{{item.purchase}}" class="work-meta">{{item.purchase}}</view>
+        <navigator class="work-book" url="{{item.bookingUrl}}"><text>预约保养 ›</text></navigator>
+      </view>
+    </view>
+    <view wx:else class="collection-state">{{total ? '这个类别暂无作品' : '您的作品档案暂时没有购买记录'}}</view>
+  </block>
+</view>

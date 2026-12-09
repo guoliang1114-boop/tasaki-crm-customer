@@ -1,0 +1,49 @@
+<view class="advisor-page">
+  <view wx:if="{{loading}}" class="advisor-state">正在加载顾问名片</view>
+  <view wx:elif="{{error}}" class="advisor-state">
+    <text>{{error}}</text>
+    <navigator wx:if="{{unbound}}" class="advisor-retry" url="/pages/join/index">前往授权入会</navigator>
+    <button wx:else class="advisor-retry" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{demo}}" class="advisor-preview">本地演示 · 示例顾问名片</view>
+    <view wx:if="{{advisor}}" class="advisor-card">
+      <text class="brand-wordmark advisor-brand">TASAKI</text>
+      <image wx:if="{{advisor.avatarUrl}}" class="advisor-avatar" aria-label="{{advisor.name}}"
+        src="{{advisor.avatarUrl}}" mode="aspectFill" data-url="{{advisor.avatarUrl}}" binderror="hideBrokenAvatar" />
+      <view wx:else class="advisor-avatar advisor-initial" aria-hidden="true">{{advisor.initial}}</view>
+      <view class="advisor-name">{{advisor.name}}</view>
+      <view class="advisor-role">{{advisor.role}}</view>
+      <view wx:if="{{advisor.specialties.length}}" class="advisor-tags">
+        <text wx:for="{{advisor.specialties}}" wx:key="*this" class="advisor-tag">{{item}}</text>
+      </view>
+      <view wx:if="{{advisor.greeting}}" class="advisor-greeting">“{{advisor.greeting}}”</view>
+      <block wx:if="{{advisor.qrUrl}}">
+        <view class="advisor-qr-frame">
+          <image class="advisor-qr" src="{{advisor.qrUrl}}" mode="aspectFit"
+            aria-label="顾问企业微信二维码，轻触可放大" role="button" show-menu-by-longpress="{{true}}"
+            bindtap="contactAdvisor" data-url="{{advisor.qrUrl}}" binderror="hideBrokenQr" />
+        </view>
+        <view class="advisor-qr-caption">长按识别二维码，添加顾问企业微信</view>
+        <button wx:if="{{advisor.contactUrl}}" class="advisor-copy" bindtap="copyContact">复制企业微信链接</button>
+      </block>
+      <view wx:elif="{{demo}}" class="advisor-contact-note">真实顾问名片将提供企业微信联系方式</view>
+      <view wx:elif="{{!advisor.contactUrl}}" class="advisor-contact-note">顾问暂未提供企业微信名片，您可以预约到店</view>
+    </view>
+    <view wx:if="{{advisor && (advisor.address || advisor.hours)}}" class="advisor-store">
+      <view class="advisor-store-pin" aria-hidden="true"></view>
+      <view>
+        <view wx:if="{{advisor.address}}">{{advisor.address}}</view>
+        <view wx:if="{{advisor.hours}}" class="advisor-hours">营业时间 {{advisor.hours}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!advisor}}" class="advisor-state">您暂未分配专属顾问，可预约到店咨询。</view>
+    <view class="advisor-actions">
+      <navigator class="advisor-visit {{advisor && (advisor.qrUrl || advisor.contactUrl) ? '' : 'advisor-visit-alone'}}"
+        url="/pages/booking/index?service=visit">预约到店</navigator>
+      <button wx:if="{{advisor && (advisor.qrUrl || advisor.contactUrl)}}" class="advisor-contact" bindtap="contactAdvisor">
+        {{advisor.qrUrl ? '添加企业微信' : '复制企业微信链接'}}
+      </button>
+    </view>
+  </block>
+</view>
