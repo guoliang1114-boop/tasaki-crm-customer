@@ -12,7 +12,6 @@
 .join-benefits view { display: flex; align-items: center; gap: 22rpx; padding: 25rpx 2rpx; border-bottom: 1rpx solid #e1e1e1; font-size: 27rpx; }
 .join-benefit-mark { flex-shrink: 0; width: 19rpx; height: 19rpx; margin: 0 5rpx; border: 2rpx solid #8e7650; transform: rotate(45deg); }
 .join-actions { margin-top: auto; }
-.join-preview { background: #e3f0ea; color: #364a41; padding: 12rpx 17rpx; font-size: 22rpx; margin-bottom: 19rpx; }
 .policy-link { width: auto; display: inline-flex; margin: 0 0 10rpx; padding: 0; background: #fff; color: #323232; font-size: 23rpx; line-height: 1.7; text-decoration: underline; }
 .policy-body { height: 180rpx; margin-bottom: 17rpx; padding: 17rpx; border: 1rpx solid #e1e1e1; background: #f7f7f7; font-size: 23rpx; color: #585858; white-space: pre-wrap; }
 .join-agreement { display: flex; align-items: flex-start; color: #555; font-size: 23rpx; line-height: 1.6; }
@@ -23,3 +22,4 @@
 .join-skip { margin-top: 15rpx; min-height: 63rpx; background: #fff; font-size: 24rpx; color: #555; }
 .join-note, .join-error { text-align: center; color: #6b6b6b; font-size: 22rpx; margin-top: 13rpx; }
 .join-error { color: #962e2e; }
+.privacy-text { margin-top: 24rpx; white-space: pre-wrap; line-height: 1.65; }

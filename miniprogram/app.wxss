@@ -17,3 +17,5 @@ navigator { color: inherit; }
   font-size: 44rpx;
   letter-spacing: .28em;
 }
+
+.store-tab-page { padding-bottom: calc(104rpx + env(safe-area-inset-bottom)); }

@@ -1,36 +1,34 @@
 page { background: #fff; }
 .profile { min-height: 100vh; }
-.profile-form { padding: 24rpx 60rpx 64rpx; }
-.profile-demo { margin-bottom: 30rpx; padding: 14rpx 20rpx; background: #e3f0ea; color: #355b4a; font-size: 24rpx; }
-.profile-field { display: block; margin-top: 30rpx; }
-.profile-field:first-child { margin-top: 0; }
-.profile-label { display: block; color: #737373; font-size: 24rpx; }
-.profile-input,
-.profile-date-row { min-height: 69rpx; border-bottom: 1px solid #a5a5a5; font-size: 29rpx; }
-.profile-input { display: flex; align-items: center; width: 100%; }
-.profile-muted { color: #737373; }
-.profile-date-row { display: flex; align-items: center; gap: 12rpx; }
-.profile-date-row picker { flex: 1; min-width: 0; }
-.profile-date-value { display: flex; justify-content: space-between; align-items: center; min-height: 68rpx; }
-.profile-arrow { color: #737373; font-size: 34rpx; }
-.profile-clear,
-.anniversary-remove { flex: 0 0 auto; width: auto; margin: 0; padding: 14rpx 0 14rpx 12rpx; background: transparent; color: #737373; font-size: 24rpx; }
-.profile-section { margin-top: 68rpx; }
-.profile-heading { font-weight: 400; font-size: 34rpx; }
-.profile-note { margin-top: 6rpx; color: #737373; font-size: 24rpx; }
-.anniversaries { margin-top: 22rpx; }
-.anniversary-row { display: flex; align-items: center; min-height: 94rpx; gap: 18rpx; border-top: 1px solid #eee; }
-.anniversary-row:last-child { border-bottom: 1px solid #eee; }
+.profile-form { padding: 15rpx 38rpx 30rpx; }
+.profile-fields, .anniversaries { border-top: 1rpx solid #e8e8e5; }
+.profile-field { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; min-height: 96rpx; padding: 20rpx 0; border-bottom: 1rpx solid #e8e8e5; }
+.profile-label { flex: none; color: #6e6e6e; font-size: 28rpx; }
+.profile-input, .profile-date-row { flex: 1; min-width: 0; min-height: 56rpx; font-size: 28rpx; text-align: right; }
+.profile-input { display: flex; align-items: center; justify-content: flex-end; }
+.profile-muted { color: #6e6e6e; }
+.profile-date-row { display: flex; align-items: center; justify-content: flex-end; gap: 12rpx; }
+.profile-date-row picker { min-width: 0; }
+.profile-date-value { display: flex; align-items: center; gap: 8rpx; min-height: 56rpx; }
+.profile-arrow { color: #6e6e6e; font-size: 32rpx; }
+.profile-clear, .anniversary-remove, .anniversary-add { flex: none; width: auto; margin: 0; padding: 15rpx 0 15rpx 12rpx; background: transparent; color: #6e6e6e; font-size: 24rpx; }
+.profile-section { margin-top: 45rpx; }
+.profile-heading { margin-bottom: 21rpx; font-weight: 600; font-size: 31rpx; }
+.profile-heading-first { margin-top: 8rpx; }
+.profile-heading-actions { display: flex; align-items: center; justify-content: space-between; }
+.profile-note { margin-top: 6rpx; color: #6e6e6e; font-size: 25rpx; }
+.anniversary-row { display: flex; align-items: center; min-height: 94rpx; gap: 16rpx; border-bottom: 1rpx solid #e8e8e5; }
 .anniversary-title { flex: 1; min-width: 0; font-size: 27rpx; }
-.anniversary-date { display: flex; align-items: center; gap: 8rpx; color: #737373; font-size: 25rpx; white-space: nowrap; }
-.anniversary-add { margin: 22rpx 0 0; padding: 23rpx 12rpx; border: 1px dashed #a5a5a5; background: #fff; color: #323232; font-size: 27rpx; }
-.preference-options { display: flex; flex-wrap: wrap; gap: 18rpx; margin-top: 26rpx; }
-.preference-option { display: inline-flex; flex: 0 0 auto; width: auto; margin: 0; padding: 19rpx 26rpx; border: 1px solid #e1e1e1; background: #fff; color: #323232; font-size: 25rpx; }
-.preference-selected { border-color: #323232; background: #323232; color: #fff; }
-.profile-footer { padding: 26rpx 60rpx 44rpx; padding-bottom: calc(44rpx + env(safe-area-inset-bottom)); border-top: 1px solid #eee; }
-.profile-save { width: 100%; margin: 0; padding: 26rpx 16rpx; background: #323232; color: #fff; font-size: 29rpx; letter-spacing: .08em; }
-.profile-footer-note { margin-top: 18rpx; color: #737373; text-align: center; font-size: 22rpx; }
-.profile-footer-note navigator { display: inline; border-bottom: 1px solid #a5a5a5; }
-.profile-error { margin-bottom: 18rpx; color: #a22a2a; font-size: 25rpx; }
-.profile-state { padding: 56rpx 60rpx; color: #737373; text-align: center; }
-.profile-retry { display: block; width: fit-content; margin: 22rpx auto 0; padding: 16rpx 24rpx; border: 1px solid #323232; background: #fff; color: #323232; font-size: 26rpx; }
+.anniversary-date { display: flex; align-items: center; gap: 8rpx; color: #6e6e6e; font-size: 25rpx; white-space: nowrap; }
+.preference-options { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 20rpx; }
+.preference-option { width: auto; margin: 0; padding: 14rpx 21rpx; border: 1rpx solid #e8e8e5; border-radius: 20rpx; background: #fff; font-size: 24rpx; }
+.preference-selected { border-color: #2a2a2a; background: #e3f0ea; color: #2a2a2a; }
+.profile-footer { padding: 20rpx 38rpx calc(44rpx + env(safe-area-inset-bottom)); }
+.profile-save, .profile-retry { display: flex; align-items: center; justify-content: center; min-height: 92rpx; margin: 0; padding: 16rpx; border: 1rpx solid #2a2a2a; border-radius: 46rpx; background: #2a2a2a; color: #fff; font-size: 28rpx; }
+.profile-footer-note { margin-top: 18rpx; color: #6e6e6e; text-align: center; font-size: 23rpx; }
+.profile-footer-note navigator { display: inline; border-bottom: 1rpx solid #a5a5a5; }
+.profile-error { margin-bottom: 18rpx; color: #9a3c3b; font-size: 25rpx; }
+.profile-state { padding: 55rpx 38rpx; color: #6e6e6e; text-align: center; }
+.profile-retry { margin-top: 22rpx; background: #fff; color: #2a2a2a; }
+.profile button.anniversary-add, .profile button.anniversary-remove, .profile button.profile-clear, .profile button.preference-option { width: auto; font-weight: 400; }
+.profile button.profile-save { width: 100%; font-weight: 400; }

@@ -1,6 +1,12 @@
 {
   "pages": [
+    "pages/home/index",
+    "pages/benefits/index",
+    "pages/events/index",
+    "pages/appointments/index",
     "pages/member/index",
+    "pages/category-preview/index",
+    "pages/bag/index",
     "pages/join/index",
     "pages/profile/index",
     "pages/invite/index",
@@ -8,10 +14,49 @@
     "pages/subscribe/index",
     "pages/works/index",
     "pages/booking/index",
-    "pages/appointments/index",
     "pages/advisor/index",
-    "pages/category-preview/index"
+    "pages/member-code/index"
   ],
+  "tabBar": {
+    "custom": true,
+    "position": "bottom",
+    "color": "#737373",
+    "selectedColor": "#2a2a2a",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/member/home.png",
+        "selectedIconPath": "assets/member/home-active.png"
+      },
+      {
+        "pagePath": "pages/benefits/index",
+        "text": "礼遇",
+        "iconPath": "assets/member/benefits.png",
+        "selectedIconPath": "assets/member/benefits-active.png"
+      },
+      {
+        "pagePath": "pages/events/index",
+        "text": "活动",
+        "iconPath": "assets/member/events.png",
+        "selectedIconPath": "assets/member/events-active.png"
+      },
+      {
+        "pagePath": "pages/appointments/index",
+        "text": "预约",
+        "iconPath": "assets/member/bookings.png",
+        "selectedIconPath": "assets/member/bookings-active.png"
+      },
+      {
+        "pagePath": "pages/member/index",
+        "text": "我的",
+        "iconPath": "assets/member/me.png",
+        "selectedIconPath": "assets/member/me-active.png"
+      }
+    ]
+  },
   "window": {
     "navigationBarTitleText": "TASAKI 会员中心",
     "navigationBarBackgroundColor": "#FFFFFF",
@@ -19,5 +64,8 @@
     "backgroundColor": "#F7F7F7"
   },
   "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "ring-loading": "/components/ring-loading/index"
+  },
   "style": "v2"
 }

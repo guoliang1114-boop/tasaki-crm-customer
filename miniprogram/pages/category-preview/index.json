@@ -1,6 +1,3 @@
 {
-  "navigationBarTitleText": "分类",
-  "usingComponents": {
-    "activity-entry": "/components/activity-entry/index"
-  }
+  "navigationBarTitleText": "分类"
 }

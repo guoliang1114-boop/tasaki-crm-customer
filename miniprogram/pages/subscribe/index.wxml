@@ -1,30 +1,25 @@
 <view class="notifications">
-  <view wx:if="{{loading}}" class="notice-state">正在加载通知偏好</view>
+  <ring-loading wx:if="{{loading}}" text="正在加载通知偏好…" />
   <view wx:elif="{{error}}" class="notice-state">
     <view>{{error}}</view>
     <button class="notice-retry" bindtap="load">重新加载</button>
   </view>
   <view wx:elif="{{!editable}}" class="notice-state">
-    <view>{{member.status === 'pending' ? '会员资料正在等待门店确认。' : '请先完成入会授权。'}}</view>
-    <navigator class="notice-retry" url="/pages/join/index">{{member.status === 'pending' ? '重新核验手机号' : '完成授权'}}</navigator>
+    <view>{{member.status === 'pending' ? '请继续注册并填写姓名和生日。' : '请先完成入会授权。'}}</view>
+    <navigator class="notice-retry" url="{{member.status === 'pending' ? '/pages/join/index?mode=join' : '/pages/join/index'}}">{{member.status === 'pending' ? '继续注册' : '完成授权'}}</navigator>
   </view>
 
   <block wx:else>
-    <view class="notice-intro">选择您希望接收的通知。微信消息发送需另行取得订阅授权。</view>
-    <view wx:if="{{demo}}" class="notice-preview">本地演示，偏好仅保存在当前设备。</view>
-    <view wx:for="{{groups}}" wx:key="title" wx:for-item="group" class="notice-group">
-      <view class="notice-group-title">{{group.title}}</view>
-      <view wx:for="{{group.items}}" wx:key="key" wx:for-item="option" class="notice-row">
+    <view class="notice-intro">选择您希望接收的消息，可随时关闭。</view>
+      <view wx:for="{{options}}" wx:key="key" wx:for-item="option" class="notice-row">
         <view class="notice-copy">
           <view class="notice-label">{{option.label}}</view>
           <view class="notice-detail">{{option.detail}}</view>
         </view>
-        <switch aria-label="{{option.label}}" checked="{{preferences[option.key]}}" color="#323232" disabled="{{saving}}" data-key="{{option.key}}" bindchange="changePreference" />
+        <switch aria-label="{{option.label}}" checked="{{preferences[option.key]}}" color="#4f8570" disabled="{{saving}}" data-key="{{option.key}}" bindchange="changePreference" />
       </view>
-    </view>
     <view wx:if="{{saveError}}" class="notice-feedback notice-error" aria-role="alert">{{saveError}}</view>
     <view wx:elif="{{saving}}" class="notice-feedback">正在保存偏好</view>
     <view wx:elif="{{saved}}" class="notice-feedback">偏好已保存</view>
-    <view class="notice-footnote">您可随时在此修改偏好。</view>
   </block>
 </view>

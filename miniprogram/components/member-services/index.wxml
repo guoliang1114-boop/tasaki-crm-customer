@@ -10,7 +10,6 @@
 <view class="crm-services">
   <view class="section-heading">
     <text>会员服务</text>
-    <text wx:if="{{demo}}" class="demo-label">本地演示</text>
   </view>
 
   <view wx:if="{{loading}}" class="member-status" role="status">正在加载会员服务</view>
@@ -19,9 +18,9 @@
     <button class="action action-outline" bindtap="loadMember">重新加载</button>
   </view>
   <view wx:elif="{{!bound}}" class="member-status">
-    <view wx:if="{{status === 'pending'}}">会员资料待确认，请联系门店或重新核验手机号。</view>
+    <view wx:if="{{status === 'pending'}}">请继续注册并填写姓名和生日。</view>
     <view wx:else>授权手机号后，即可查看会员礼遇、活动邀请和服务预约。</view>
-    <navigator url="/pages/join/index" class="action action-primary">{{status === 'pending' ? '重新核验手机号' : (demo ? '体验授权入会' : '微信手机号授权入会')}}</navigator>
+    <navigator url="{{status === 'pending' ? '/pages/join/index?mode=join' : '/pages/join/index'}}" class="action action-primary">{{status === 'pending' ? '继续注册' : '登录或注册'}}</navigator>
   </view>
   <block wx:else>
     <navigator class="invitation-entry" url="/pages/invite/index">
@@ -70,7 +69,7 @@
           <view class="entry-title">{{item.name}}</view>
           <view wx:if="{{item.description}}" class="entry-detail">{{item.description}}</view>
         </view>
-        <text class="benefit-status">{{demo ? '示例' : '可使用'}}</text>
+        <text wx:if="{{!localData}}" class="benefit-status">可使用</text>
       </view>
     </view>
 

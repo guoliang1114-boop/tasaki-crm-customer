@@ -1,0 +1,3 @@
+@import "../../styles/member.wxss";
+.benefits-intro { display: block; margin: 16rpx 0 28rpx; }
+.benefit-row { align-items: flex-start; }

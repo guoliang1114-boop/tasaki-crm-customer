@@ -1,70 +1,31 @@
-.invite-page {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
-  background: #fff;
-}
-
-.invite-hero {
-  position: relative;
-  display: flex;
-  min-height: 338rpx;
-  padding: 48rpx;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: #fff;
-  background: #141b24;
-}
-
-.invite-hero-copy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.invite-hero .brand-wordmark { font-size: 54rpx; margin-inline-start: .28em; }
-.invite-hero-caption { margin-top: 15rpx; color: #d8e1e7; font-size: 23rpx; letter-spacing: .23em; }
-
-.pearl {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fff 10%, #eeeae7 54%, #a2a6ad 100%);
-}
-
-.pearl-one { width: 16rpx; height: 16rpx; top: 15%; left: 23%; }
-.pearl-two { width: 28rpx; height: 28rpx; top: 27%; right: 20%; }
-.pearl-three { width: 38rpx; height: 38rpx; bottom: 22%; left: 16%; }
-.pearl-four { width: 18rpx; height: 18rpx; bottom: 16%; right: 27%; }
-
-.invite-details { flex: 1; padding: 42rpx 44rpx; }
-.invite-title { display: block; font-size: 42rpx; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
-.invite-description { display: block; margin-top: 20rpx; color: #606260; line-height: 1.75; white-space: pre-wrap; }
-.invite-meta { margin-top: 32rpx; padding: 22rpx 0; border-block: 1rpx solid #e4e7e5; }
-.invite-meta-line { display: flex; gap: 20rpx; padding: 8rpx 0; align-items: baseline; }
-.invite-meta-line text:last-child { min-width: 0; overflow-wrap: break-word; }
-.invite-meta-label { flex: 0 0 118rpx; color: #6a6d6a; }
-.invite-section-title { display: block; margin: 32rpx 0 20rpx; font-size: 30rpx; font-weight: 500; }
-.rsvp-options { display: flex; gap: 16rpx; }
-.rsvp-option { flex: 1; min-height: 88rpx; margin: 0; padding: 0 8rpx; border: 1rpx solid #d7dbd9; color: #323232; background: #fff; font-size: 28rpx; }
-.rsvp-selected { border-color: #496859; color: #28483c; background: #e0eee7; }
-.rsvp-option[disabled] { color: #535553; }
-.companion-row { display: flex; min-height: 88rpx; margin-top: 20rpx; align-items: center; justify-content: space-between; }
-.companion-row label { flex: 1; padding: 22rpx 0; }
-.demo-label { display: block; margin-bottom: 16rpx; color: #53695d; font-size: 24rpx; }
-.invite-picker { display: flex; gap: 16rpx; min-height: 88rpx; margin-bottom: 28rpx; padding: 12rpx 18rpx; align-items: center; justify-content: space-between; border: 1rpx solid #d7dbd9; }
-.invite-picker text:first-child { flex-shrink: 0; }
-.invite-picker-value { color: #5d655f; text-align: end; }
-.invite-note, .invite-error, .invite-feedback { display: block; margin-top: 22rpx; font-size: 26rpx; }
-.invite-note { color: #606260; }
-.invite-error { color: #a22e36; }
-.invite-feedback { color: #365b47; }
-.invite-state { padding: 66rpx 44rpx; text-align: center; color: #606260; }
-.invite-state-title { display: block; color: #323232; font-weight: 500; }
-.invite-footer { position: sticky; z-index: 1; bottom: 0; padding: 20rpx 44rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid #e4e7e5; background: #fff; }
-.invite-action { display: flex; width: 100%; min-height: 88rpx; padding: 16rpx; align-items: center; justify-content: center; font-size: 28rpx; }
-.invite-primary { border: 1rpx solid #323232; color: #fff; background: #323232; }
-.invite-secondary { margin-top: 24rpx; border: 1rpx solid #323232; color: #323232; background: #fff; }
-.invite-contact { margin-top: 24rpx; color: #3a5449; font-size: 24rpx; text-align: center; }
+page { background: #fff; }
+.invite-page { min-height: 100vh; padding: 8rpx 38rpx calc(154rpx + env(safe-area-inset-bottom)); color: #2a2a2a; }
+.invite-hero { position: relative; overflow: hidden; margin: 0 -38rpx; padding: 50rpx 46rpx 46rpx; background: #131a26; color: #fff; }
+.invite-art { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.invite-hero-copy { position: relative; }
+.invite-hero-caption { color: #aeb8c6; font-size: 23rpx; }
+.invite-title { display: block; margin: 15rpx 0 27rpx; font: 50rpx/1.2 "Songti SC", "Noto Serif SC", serif; overflow-wrap: anywhere; }
+.invite-meta-line { display: grid; grid-template-columns: 84rpx minmax(0, 1fr); gap: 15rpx; margin-top: 10rpx; color: #d7dde6; font-size: 27rpx; }
+.invite-meta-label { color: #aeb8c6; }
+.invite-address { display: block; }
+.invite-picker { display: flex; justify-content: space-between; gap: 20rpx; padding: 25rpx 0; border-bottom: 1rpx solid #e8e8e5; }
+.invite-picker-value, .invite-description, .invite-note { color: #6e6e6e; }
+.invite-description { display: block; margin: 23rpx 0; font-size: 25rpx; }
+.invite-reply-status { padding: 55rpx 0 15rpx; text-align: center; }
+#rsvp-status { display: inline-flex; min-height: 50rpx; align-items: center; padding: 0 23rpx; border-radius: 26rpx; background: #e3f0ea; color: #2f5a49; font-size: 23rpx; }
+.invite-reply-title { display: block; margin-top: 18rpx; font: 46rpx/1.3 "Songti SC", serif; }
+.invite-section-title { display: block; margin: 28rpx 0 22rpx; font-size: 31rpx; font-weight: 600; }
+.rsvp-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15rpx; }
+.rsvp-options button.rsvp-option { display: flex; min-height: 92rpx; width: 100%; min-width: 0; align-items: center; justify-content: center; margin: 0; padding: 0; border: 1rpx solid #e8e8e5; border-radius: 23rpx; background: #fff; color: #2a2a2a; font-size: 28rpx; font-weight: 400; text-align: center; }
+.rsvp-options button.rsvp-option.rsvp-selected { border-color: #2a2a2a; background: #e3f0ea; }
+.companion-row { display: flex; align-items: center; justify-content: space-between; padding: 26rpx 0; border-bottom: 1rpx solid #e8e8e5; }
+.companion-row switch { flex: none; transform: scale(.82); transform-origin: right center; }
+.invite-note { display: block; margin-top: 10rpx; font-size: 25rpx; }
+.invite-note-center { margin-top: 18rpx; text-align: center; }
+.invite-error, .invite-feedback { display: block; margin-top: 18rpx; color: #4f7564; font-size: 25rpx; }
+.invite-error { color: #9a3c3b; }
+.invite-action { display: flex; min-height: 92rpx; align-items: center; justify-content: center; margin: 19rpx 0 0; border: 1rpx solid #2a2a2a; border-radius: 46rpx; font-size: 28rpx; }
+.invite-primary { background: #2a2a2a; color: #fff; }
+.invite-secondary { background: #fff; color: #2a2a2a; }
+.invite-page button.invite-action { width: 100%; font-weight: 400; }
+.invite-state { padding-top: 55rpx; text-align: center; color: #6e6e6e; }

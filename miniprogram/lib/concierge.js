@@ -1,10 +1,12 @@
-const { configured, request } = require('./transport');
+const { localData, request } = require('./transport');
 
 const categories = [
   { id: 'all', name: '全部' },
   { id: 'necklace', name: '项链' },
   { id: 'earrings', name: '耳环' },
   { id: 'ring', name: '戒指' },
+  { id: 'bracelet', name: '手链／手镯' },
+  { id: 'brooch', name: '胸针' },
   { id: 'other', name: '其他' },
 ];
 
@@ -33,39 +35,53 @@ function httpsUrl(value) {
 }
 
 function workView(work) {
-  const category = categories.find((item) => item.id === work.category) || categories[4];
+  const category = categories.find((item) => item.id === work.category) || categories[categories.length - 1];
   const name = work.name || work.series || category.name;
   const title = work.series || name;
   const description = name.startsWith(title + ' ') ? name.slice(title.length + 1) : name;
   const kind = description === title ? category.name : description;
   const date = /^(\d{4})-(\d{2})-\d{2}$/.exec(work.purchased_on || '');
   const material = work.material || '';
+  const illustration = { necklace: 'strand', earrings: 'bar', bracelet: 'bar', brooch: 'bar' }[category.id] || 'ring';
   return {
     id: work.id,
+    name,
     category: category.id,
     title,
     details: [kind, material].filter(Boolean).join(' · '),
-    purchase: [date && date[1] + '.' + date[2], work.store].filter(Boolean).join(' · '),
+    purchase: [date && date[1] + ' 年 ' + Number(date[2]) + ' 月购入', work.store].filter(Boolean).join(' · '),
+    lastCare: work.last_service?.date || '',
+    lastCareService: work.last_service?.service || '',
     year: date ? date[1] : '',
     metal: material.includes('樱花') ? 'sakura' : material.includes('黄金') ? 'gold' : 'white',
     imageUrl: httpsUrl(work.image_url),
+    illustration: '/assets/member/piece-' + illustration + '.png',
     bookingUrl: '/pages/booking/index?service=care&work_id=' + encodeURIComponent(work.id) + '&work_name=' + encodeURIComponent(name),
   };
 }
 
 async function getWorks() {
-  const { works } = configured ? await request('/api/customer/works/') : { works: demoWorks };
+  const { works } = localData ? { works: demoWorks } : await request('/api/customer/works/');
   return works.map(workView);
 }
 
+async function getServiceRecords() {
+  if (localData) return [];
+  const { services } = await request('/api/customer/services/');
+  if (!Array.isArray(services)) throw new Error('暂时无法读取门店服务记录。');
+  return services;
+}
+
 async function getAdvisor() {
-  const { advisor } = configured ? await request('/api/customer/advisor/') : { advisor: demoAdvisor };
+  const { advisor } = localData ? { advisor: demoAdvisor } : await request('/api/customer/advisor/');
   if (!advisor) return null;
   const url = httpsUrl(advisor.wecom_url);
   return {
     name: advisor.name,
     initial: Array.from(advisor.name.trim())[0] || '顾',
     role: ['客户顾问', advisor.store].filter(Boolean).join(' · '),
+    storeName: advisor.store || '',
+    phone: publishedPhone(advisor.store_phone || advisor.phone),
     greeting: advisor.greeting || '',
     specialties: Array.isArray(advisor.specialties) ? advisor.specialties : [],
     address: advisor.address || '',
@@ -76,4 +92,15 @@ async function getAdvisor() {
   };
 }
 
-module.exports = { categories, getWorks, getAdvisor };
+function publishedPhone(phone) {
+  return typeof phone === 'string' && /^\+?[0-9]{5,20}$/.test(phone) ? phone : '';
+}
+
+async function getAdvisorWecom() {
+  const result = await request('/api/customer/advisor/wecom/');
+  const qrUrl = httpsUrl(result?.qr_code);
+  if (!qrUrl) throw new Error('暂时无法读取顾问二维码。');
+  return { qrUrl, added: result.added === true };
+}
+
+module.exports = { categories, getWorks, getServiceRecords, getAdvisor, getAdvisorWecom, publishedPhone };

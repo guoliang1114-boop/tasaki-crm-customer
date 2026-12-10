@@ -1,47 +1,33 @@
 <view class="checkin-page">
-  <view wx:if="{{loading && !invitation}}" class="checkin-empty" aria-live="polite">
-    <text>正在读取签到信息…</text>
-  </view>
+  <ring-loading wx:if="{{loading && !invitation}}" text="正在读取签到信息…" />
   <view wx:elif="{{!invitation}}" class="checkin-empty">
-    <text class="checkin-empty-title">{{error || '暂无活动邀请'}}</text>
+    <text>{{error || '暂无活动邀请'}}</text>
     <navigator wx:if="{{needsJoin}}" class="checkin-action" url="/pages/join/index">完成授权</navigator>
     <button wx:elif="{{error}}" class="checkin-action" bindtap="load">重新读取</button>
     <button class="checkin-action" bindtap="openInvitation">查看活动邀请</button>
   </view>
   <block wx:else>
-    <view class="checkin-ticket">
-      <view class="checkin-heading">
-        <text class="brand-wordmark">TASAKI</text>
-        <text class="checkin-title">{{invitation.title}}</text>
-      </view>
-
-      <view class="checkin-code-area">
-        <block wx:if="{{hasCode}}">
-          <canvas type="2d" id="check-in-code" class="checkin-canvas {{codeReady ? '' : 'checkin-canvas-loading'}}" aria-label="活动签到二维码"></canvas>
-          <text wx:if="{{codeReady}}" class="checkin-code-hint">请出示签到码 · {{secondsLeft}} 秒后刷新</text>
-          <text wx:else class="checkin-code-hint" aria-live="polite">正在准备签到码…</text>
-        </block>
-        <view wx:elif="{{demo && invitation.can_check_in}}" class="checkin-preview">
-          <text class="checkin-preview-title">演示签到</text>
-          <text>此预览显示已确认出席状态。现场签到码将在会员服务接入后开放。</text>
-        </view>
-        <text wx:elif="{{loading}}" class="checkin-code-hint" aria-live="polite">正在获取签到码…</text>
-        <view wx:elif="{{error}}" class="checkin-code-state">
-          <text class="checkin-error" role="alert">{{error}}</text>
-          <button class="checkin-action" bindtap="load">重新获取</button>
-        </view>
-        <text wx:else class="checkin-code-hint">{{message}}</text>
-      </view>
-
-      <view class="checkin-tear"><view></view><view></view></view>
-
-      <view class="checkin-meta">
-        <view class="checkin-meta-row"><text>活动时间</text><text>{{invitation.startLabel}}</text></view>
-        <view class="checkin-meta-row"><text>活动地点</text><text>{{invitation.store || '待公布'}}</text></view>
-        <view class="checkin-meta-row"><text>出席状态</text><text>{{invitation.statusLabel}}{{invitation.companion_count ? ' · 携伴 1 位' : ''}}</text></view>
-      </view>
+    <view class="checkin-heading">
+      <text class="checkin-title">{{invitation.title}}</text>
+      <text class="checkin-note">{{invitation.startLabel}}</text>
     </view>
-    <navigator class="checkin-back" url="/pages/advisor/index">联系专属顾问</navigator>
-    <button class="checkin-back" bindtap="openInvitation">{{invitation.can_respond ? '修改回执' : '查看活动邀请'}}</button>
+    <view class="checkin-code-area">
+      <block wx:if="{{hasCode}}">
+        <canvas type="2d" id="check-in-code" class="checkin-canvas {{codeReady ? '' : 'checkin-canvas-loading'}}" aria-label="活动签到二维码"></canvas>
+        <text wx:if="{{codeReady}}" class="checkin-note">到店时请向门店同事出示 · {{secondsLeft}} 秒后刷新</text>
+        <text wx:else class="checkin-note" aria-live="polite">正在准备签到码…</text>
+      </block>
+      <text wx:elif="{{loading}}" class="checkin-note" aria-live="polite">正在获取签到码…</text>
+      <view wx:elif="{{error}}">
+        <text class="checkin-error" role="alert">{{error}}</text>
+        <button class="checkin-action" bindtap="load">重新获取</button>
+      </view>
+      <text wx:else class="checkin-note">{{message}}</text>
+    </view>
+    <view wx:if="{{attendeeName}}" class="checkin-attendee">
+      <text class="checkin-note">来宾</text>
+      <text>{{attendeeName}}{{invitation.companion_count ? ' + 1 位同伴' : ''}}</text>
+    </view>
+    <button wx:if="{{!hasCode && !loading}}" class="checkin-action" bindtap="openInvitation">查看活动邀请</button>
   </block>
 </view>

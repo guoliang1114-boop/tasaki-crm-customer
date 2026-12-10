@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>邀约旅程 · TASAKI CRM</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+  <script src="journey.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">TASAKI <span>CRM</span></a>
+    <div class="topbar-tools">
+      <a class="gallery-link" href="../index.html">设计总览</a>
+      <span class="operator"><span class="operator-avatar" aria-hidden="true">C</span><span>CRM 运营<small>CRM 专员</small></span></span>
+    </div>
+  </header>
+  <div class="workspace">
+    <nav class="sidebar" aria-label="CRM 导航">
+      <a href="../pages/PC_Home.dc.html">首页</a>
+      <a href="../pages/PC_Customers.dc.html">客户数据中心</a>
+      <a href="../pages/PC_Merge.dc.html">合并去重</a>
+      <a href="../pages/PC_Tags.dc.html">标签管理</a>
+      <a href="../pages/PC_Segments.dc.html">人群圈选</a>
+      <a href="list.html">活动管理</a>
+      <a href="journeys.html" class="active" aria-current="page">邀约旅程</a>
+      <a href="../pages/PC_Loyalty.dc.html">等级规则</a>
+      <a href="../pages/PC_Benefits.dc.html">权益目录</a>
+      <span class="sidebar-label">门店</span>
+      <a href="../pages/PC_Reports.dc.html">报表中心</a>
+    </nav>
+
+    <main class="journey-main">
+      <nav class="breadcrumbs" aria-label="当前位置"><a href="list.html">活动管理</a><span aria-hidden="true">/</span><span aria-current="page">邀约旅程</span></nav>
+      <div class="page-heading">
+        <div>
+          <h1 id="journey-title">邀约旅程</h1>
+          <p>关联活动 <a href="detail.html?id=private-viewing" id="journey-event"></a> <span id="journey-state" class="state">未启动</span></p>
+        </div>
+        <div class="heading-actions">
+          <a class="button" href="#assignment">查看分派规则</a>
+          <button class="button" id="simulate-journey" type="button">模拟运行</button>
+          <button class="button primary" id="start-journey" type="button">启动旅程</button>
+        </div>
+      </div>
+
+      <section class="panel launch-panel" aria-labelledby="launch-title">
+        <div class="section-heading">
+          <h2 id="launch-title">启动准备</h2>
+          <span class="state">评审演示</span>
+        </div>
+        <ol class="launch-steps">
+          <li><a id="journey-audience" href="#">核对活动信息</a><p id="launch-audience"></p></li>
+          <li><a href="#assignment">设置跟进规则</a><p id="launch-rules"></p></li>
+          <li><a href="#trigger-title">检查启动条件</a><p id="launch-readiness"></p></li>
+          <li><button type="button" class="text-button" id="prepare-launch">确认并启动</button><p>锁定名单及规则，开始发送邀请</p></li>
+        </ol>
+        <section id="launch-confirmation" class="launch-confirmation" aria-labelledby="confirm-title" tabindex="-1" hidden>
+          <h3 id="confirm-title">确认启动旅程</h3>
+          <p id="confirm-summary"></p>
+          <p class="field-hint">活动进入进行中状态后，来宾可在小程序查看已有邀请。启动旅程会额外开始主动触达和跟进计时。</p>
+          <div class="heading-actions">
+            <button class="button" type="button" id="cancel-launch">取消</button>
+            <button class="button primary" type="button" id="confirm-launch">确认启动</button>
+          </div>
+        </section>
+        <p id="journey-notice" class="notice" role="status" hidden></p>
+      </section>
+
+      <section class="panel flow-panel" aria-labelledby="flow-title">
+        <div class="section-heading">
+          <h2 id="flow-title">启动后的旅程画布</h2>
+          <p class="field-hint">小程序回执、企微任务和签到结果统一回到 CRM。</p>
+        </div>
+        <div class="flow-scroll" tabindex="0" aria-label="邀约旅程流程图">
+          <div class="flow-map">
+            <button class="flow-node flow-next flow-start" type="button" data-node="invite" aria-pressed="false">
+              <span>微信 · 触达</span><strong>发送活动邀请</strong><small>先校验授权和频控</small>
+            </button>
+            <button class="flow-node flow-next flow-invite" type="button" data-node="delivery" aria-pressed="false">
+              <span>CRM · 发送结果</span><strong>平台受理后开始计时</strong><small>失败或拦截单独处理</small>
+            </button>
+            <button class="flow-node flow-next flow-wait" type="button" data-node="wait" aria-pressed="false">
+              <span>小程序 → CRM</span><strong>回执更新或等待超时</strong><small>回执实时写回</small>
+            </button>
+            <button class="flow-node flow-next flow-route" type="button" data-node="route" aria-pressed="false">
+              <span>CRM · 判断</span><strong>按最新回执分流</strong><small>派单前再读一次状态</small>
+            </button>
+            <span class="flow-branch-line" aria-hidden="true"></span>
+            <button class="flow-node flow-next flow-branch flow-confirm" type="button" data-node="confirm" aria-pressed="false">
+              <span>确认出席</span><strong>确认及会前提醒</strong><small>默认不派会前跟进任务</small>
+            </button>
+            <button class="flow-node flow-next flow-before" type="button" data-node="checkin" aria-pressed="false">
+              <span>企微 · 活动当天</span><strong>扫码签到</strong><small>到场结果写回 CRM</small>
+            </button>
+            <button class="flow-node flow-followup" type="button" data-node="followup" aria-pressed="false">
+              <span>CRM · 活动结束</span><strong>会后对账与回访</strong><small>到场未购买才派回访</small>
+            </button>
+            <button class="flow-node flow-branch flow-next flow-tentative" type="button" data-node="tentative" aria-pressed="false">
+              <span>待定</span><strong>邀约二次确认</strong><small id="tentative-timing">回复待定满 24 小时</small>
+            </button>
+            <button class="flow-node flow-branch flow-next flow-task" type="button" data-node="task" aria-pressed="true">
+              <span>未回执</span><strong>提醒客户回执</strong><small id="task-timing">平台受理满 48 小时</small>
+            </button>
+            <button class="flow-node flow-next flow-assignment" type="button" data-node="assignment" aria-pressed="false">
+              <span>CRM · 分配跟进人</span><strong>优先客户归属 BA</strong><small>没有合格 BA 时待运营指派</small>
+            </button>
+            <button class="flow-node flow-task-result" type="button" data-node="task-result" aria-pressed="false">
+              <span>企微 → CRM</span><strong>BA 处理并回传结果</strong><small>待处理、已完成、已取消</small>
+            </button>
+            <button class="flow-node flow-branch flow-decline" type="button" data-node="decline" aria-pressed="false">
+              <span>婉拒</span><strong>结束本次提醒</strong><small>取消尚未完成的会前跟进</small>
+            </button>
+          </div>
+        </div>
+        <p class="flow-footnote">回执截止先到、活动结束或来宾已变更回执时，跳过尚未生成的会前跟进任务。</p>
+      </section>
+
+      <div class="journey-layout">
+        <section class="panel journey-settings" aria-labelledby="node-title">
+          <div class="section-heading"><h2 id="node-title">节点设置 · 提醒客户回执</h2></div>
+          <div id="task-settings">
+            <dl class="facts node-facts">
+              <div id="no-reply-setting"><dt>等待起点</dt><dd><label class="hours">平台受理后 <input type="number" id="reminder-hours" value="48" min="1" max="720" required aria-label="未回执等待小时数"> 小时</label></dd></div>
+              <div id="tentative-setting" hidden><dt>等待起点</dt><dd><label class="hours">回复待定后 <input type="number" id="tentative-hours" value="24" min="1" max="720" required aria-label="待定等待小时数"> 小时</label></dd></div>
+              <div><dt>到点检查</dt><dd id="task-condition">仍未回执且尚可回执</dd></div>
+              <div><dt>分给谁</dt><dd>活动范围内、在职的客户归属 BA</dd></div>
+              <div><dt>在哪里处理</dt><dd>企微「工作台待办 / 活动协同」</dd></div>
+            </dl>
+            <p class="field-hint">找不到可接任务的归属 BA 时，进入 PC「待分配」。</p>
+          </div>
+          <div id="other-settings" hidden>
+            <dl class="facts">
+              <div><dt>触发时间或条件</dt><dd id="node-when"></dd></div>
+              <div><dt>执行方式</dt><dd id="node-action"></dd></div>
+              <div class="wide"><dt>现有代码与待接入能力</dt><dd id="node-gap"></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="panel journey-trigger" aria-labelledby="trigger-title">
+          <div class="section-heading">
+            <h2 id="trigger-title">启动前检查</h2>
+            <span class="state">评审演示</span>
+          </div>
+          <dl class="facts checklist">
+            <div><dt>活动状态</dt><dd id="journey-event-state"></dd></div>
+            <div><dt>邀约名单</dt><dd id="checklist-audience"></dd></div>
+            <div><dt>微信模板及发送授权</dt><dd>模拟校验通过</dd></div>
+            <div><dt>BA 任务服务</dt><dd>模拟可用</dd></div>
+          </dl>
+          <label class="field scope-field" id="offsite-scope" hidden>
+            <span>非门店活动协作组</span>
+            <select id="scope-select">
+              <option value="">请选择负责团队</option>
+              <option value="shanghai">上海展览执行组</option>
+            </select>
+            <small>协作组用于限定 BA 跟进和现场核销权限。</small>
+          </label>
+          <p class="field-hint" id="start-hint"></p>
+        </section>
+      </div>
+
+      <section class="panel journey-result" id="assignment" aria-labelledby="assignment-title">
+        <div class="section-heading">
+          <h2 id="assignment-title">回执结果与分派规则</h2>
+          <a class="button edit" href="#execution" id="show-unassigned">查看待分配任务</a>
+        </div>
+        <p class="field-hint assignment-hint">派单时检查归属 BA 是否在职、是否有本活动权限。门店活动按活动门店校验，非门店活动按执行协作组校验。运营只可指派有本活动权限的 BA，本次指派与客户长期归属独立记录。</p>
+        <div class="table-scroll">
+          <table aria-label="回执结果与分派规则">
+            <thead><tr><th scope="col">回执结果</th><th scope="col">何时处理</th><th scope="col">处理动作</th><th scope="col">跟进人</th></tr></thead>
+            <tbody>
+              <tr><td>确认出席</td><td>确认后和活动前</td><td>回显确认结果，安排会前提醒及当天签到</td><td>会前默认无 BA 任务</td></tr>
+              <tr><td>待定</td><td id="tentative-rule-time">回复待定 24 小时后仍待定</td><td>生成「邀约二次确认」，截止先到则跳过</td><td>归属 BA，无合格 BA 则待分配</td></tr>
+              <tr><td>未回执</td><td id="unanswered-rule-time">平台受理邀请 48 小时后仍未回执</td><td>生成「提醒客户回执」，截止先到则跳过</td><td>归属 BA，无合格 BA 则待分配</td></tr>
+              <tr><td>婉拒</td><td>收到婉拒时</td><td>结束该活动的提醒，取消未完成邀约任务</td><td>无</td></tr>
+              <tr><td>发送失败或受限</td><td>收到发送结果时</td><td>短暂故障走重试。允许人工联系时走单独的补邀任务。明确拒绝或黑名单直接拦截。</td><td>仅补邀任务分派 BA</td></tr>
+              <tr><td>到场未购买</td><td>活动结束次日且 POS 对账完成</td><td>生成「会后回访」任务</td><td>归属 BA，无合格 BA 则待分配</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="field-hint">客户改回执时重新判断，取消已不适用的待办。同一活动、同一客户、同一种跟进任务只保留一笔有效待办。</p>
+      </section>
+
+      <section class="panel journey-result" id="journey-preview" aria-labelledby="preview-title" tabindex="-1" hidden>
+        <div class="section-heading"><h2 id="preview-title">模拟结果</h2></div>
+        <div class="preview-figures" id="preview-figures"></div>
+        <p class="field-hint" id="simulation-summary"></p>
+      </section>
+
+      <section class="panel journey-result" id="execution" aria-labelledby="execution-title">
+        <div class="section-heading">
+          <h2 id="execution-title">执行记录</h2>
+          <label class="filter"><span>类型</span><select id="record-filter">
+            <option value="">全部类型</option><option value="delivery">触达</option>
+            <option value="task">BA 任务</option><option value="unassigned">仅待分配</option><option value="attendance">签到</option>
+            <option value="settlement">会后结算</option>
+          </select></label>
+        </div>
+        <p class="field-hint" id="execution-empty">启动演示后，这里显示触达、任务、签到和会后对账记录。</p>
+        <div class="table-scroll" id="record-table" hidden>
+          <table aria-label="旅程执行记录">
+            <thead><tr><th scope="col">节点</th><th scope="col">对象</th><th scope="col">状态</th><th scope="col">跟进人</th><th scope="col">处理结果</th><th scope="col">操作</th></tr></thead>
+            <tbody id="record-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="panel review-notes">
+        <summary>三端代码核对与上线缺口</summary>
+        <ul>
+          <li><strong>可复用的链路</strong> PC 生成人群名单。小程序读邀请、提交回执和领取当天签到码。企微 H5 按顾问查询活动并扫码核销。三端回执与签到共用 CRM 邀约记录。</li>
+          <li><strong>旅程运营</strong> 当前旅程只保存节点配置。需要启动、暂停、名单与规则快照、定时执行、去重，以及可按活动和节点查询的执行记录。</li>
+          <li><strong>消息与 BA 任务</strong> CRM 有模板和频控配置，小程序保存通知偏好。还需接微信订阅授权、模板实际发送和频控校验。企微正式模式还需待办领取、处理结果回写及后台待分配。</li>
+          <li><strong>非门店协作</strong> 地址和执行组织独立管理。活动时区用于截止、提醒与签到。邀约人群仍受运营的数据权限和联系规则约束，协作组确定 BA 跟进与现场核销权限。</li>
+          <li><strong>会后闭环</strong> 需要活动结束时点、缺席结算、POS 同步截止标记以及购买匹配口径。完成后再生成未购买回访任务并补充转化报表。候补和超容量校验已有数据基础，自动递补可独立接入。</li>
+        </ul>
+        <p><a href="journey.html?event=exhibition">查看非门店活动的启动检查</a></p>
+      </details>
+    </main>
+  </div>
+</body>
+</html>

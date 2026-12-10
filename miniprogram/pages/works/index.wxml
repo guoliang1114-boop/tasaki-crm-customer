@@ -1,41 +1,34 @@
 <view class="collection">
-  <view wx:if="{{loading}}" class="collection-state">正在加载作品</view>
+  <ring-loading wx:if="{{loading}}" text="正在加载作品…" />
   <view wx:elif="{{error}}" class="collection-state">
     <text>{{error}}</text>
     <navigator wx:if="{{unbound}}" class="collection-retry" url="/pages/join/index">前往授权入会</navigator>
     <button wx:else class="collection-retry" bindtap="load">重新加载</button>
   </view>
   <block wx:else>
-    <view wx:if="{{demo}}" class="collection-preview">本地演示 · 示例作品档案</view>
-    <view class="collection-intro">
-      <text class="collection-caption" lang="en">MY COLLECTION</text>
-      <view class="collection-title">{{summary || '我的珍藏'}}</view>
+    <text class="collection-intro">您在 TASAKI 收藏的每一件作品，以及它们的保养记录。</text>
+    <view wx:if="{{recordError}}" class="collection-status">
+      <text>{{recordError}}</text><button class="work-record-toggle" bindtap="load">重试</button>
     </view>
-    <view wx:if="{{total}}" class="collection-tabs" aria-label="作品类别">
-      <button wx:for="{{categories}}" wx:key="id"
-        class="collection-tab {{category === item.id ? 'is-selected' : ''}}"
-        aria-pressed="{{category === item.id}}" data-category="{{item.id}}"
-        bindtap="selectCategory">{{item.name}}</button>
-    </view>
-    <view wx:if="{{works.length}}" class="collection-grid">
-      <view wx:for="{{works}}" wx:key="id" class="collection-item">
-        <view class="work-cover">
-          <image wx:if="{{item.imageUrl}}" class="work-image" src="{{item.imageUrl}}" mode="aspectFill"
-            lazy-load="{{true}}" aria-label="{{item.title}}" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage" />
-          <view wx:elif="{{demo}}" class="work-jewel" aria-hidden="true">
-            <view class="work-pearls">
-              <view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view><view class="work-pearl"></view>
-            </view>
-            <view class="work-metal {{item.metal}}"></view>
+    <view wx:for="{{works}}" wx:key="id" class="collection-item">
+      <image class="work-image" src="{{item.imageUrl || item.illustration}}" mode="{{item.imageUrl ? 'aspectFill' : 'aspectFit'}}"
+        lazy-load="{{true}}" aria-hidden="true" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage" />
+      <view class="work-copy">
+        <text class="work-title">{{item.name}}</text>
+        <text wx:if="{{item.details}}" class="work-meta">{{item.details}}</text>
+        <text wx:if="{{item.purchase}}" class="work-meta">{{item.purchase}}</text>
+        <text wx:if="{{item.lastCare}}" class="work-meta work-care">最近保养 {{item.lastCare}} {{item.lastCareService}}</text>
+        <navigator class="work-book" url="{{item.bookingUrl}}">预约保养</navigator>
+        <button wx:if="{{item.serviceRecords.length}}" class="work-record-toggle" data-id="{{item.id}}"
+          aria-expanded="{{item.servicesOpen}}" bindtap="toggleServiceRecords">{{item.servicesOpen ? '收起服务记录' : '查看服务记录'}}</button>
+        <view wx:if="{{item.servicesOpen}}" class="work-service-records">
+          <view wx:for="{{item.serviceRecords}}" wx:for-item="record" wx:key="id" class="work-meta work-service">
+            <text>{{record.service}} · {{record.status_name}}</text>
+            <text>{{record.date}} · {{record.store}}</text>
           </view>
-          <text wx:else class="work-no-image">暂无作品图片</text>
         </view>
-        <view class="work-title">{{item.title}}</view>
-        <view wx:if="{{item.details}}" class="work-meta">{{item.details}}</view>
-        <view wx:if="{{item.purchase}}" class="work-meta">{{item.purchase}}</view>
-        <navigator class="work-book" url="{{item.bookingUrl}}"><text>预约保养 ›</text></navigator>
       </view>
     </view>
-    <view wx:else class="collection-state">{{total ? '这个类别暂无作品' : '您的作品档案暂时没有购买记录'}}</view>
+    <view wx:if="{{!works.length}}" class="collection-state">您的作品档案暂时没有购买记录</view>
   </block>
 </view>

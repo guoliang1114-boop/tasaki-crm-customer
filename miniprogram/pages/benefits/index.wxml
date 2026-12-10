@@ -1,0 +1,23 @@
+<import src="../../templates/member-state.wxml" />
+<template name="benefit-content">
+  <view class="crm-row-body">
+    <text>{{item.name}}</text><text wx:if="{{item.description}}" class="crm-muted">{{item.description}}</text>
+  </view>
+  <text class="crm-pill">{{item.method}}</text>
+</template>
+<view class="crm-page crm-content store-tab-page">
+  <template is="member-state" data="{{loading, error, needsJoin}}" />
+  <block wx:if="{{member && !loading}}">
+    <text class="crm-muted benefits-intro">您的礼遇会随着与我们相处的时光增加。</text>
+    <view wx:if="{{benefits.length}}" class="crm-list">
+      <block wx:for="{{benefits}}" wx:key="id">
+        <navigator wx:if="{{item.url}}" class="crm-row benefit-row" url="{{item.url}}"
+          open-type="{{item.redemption === 'event' ? 'switchTab' : 'navigate'}}">
+          <template is="benefit-content" data="{{item}}" />
+        </navigator>
+        <view wx:else class="crm-row benefit-row"><template is="benefit-content" data="{{item}}" /></view>
+      </block>
+    </view>
+    <view wx:else class="crm-state crm-muted">暂无适用礼遇。</view>
+  </block>
+</view>

@@ -1,0 +1,75 @@
+<view class="crm-page store-tab-page home-hub">
+  <view class="hub-hero">
+    <image class="hub-strand" src="/assets/member/strand.png" mode="aspectFit" aria-hidden="true" />
+    <text wx:if="{{bound}}" class="hub-caption">每一颗珍珠，是您与 TASAKI 相伴的一季</text>
+  </view>
+  <view class="crm-content home-content">
+    <view class="intro-card">
+      <block wx:if="{{loading}}"><ring-loading text="正在加载会员服务…" /></block>
+      <block wx:elif="{{error}}">
+        <text class="crm-muted" role="alert">{{error}}</text>
+        <button class="crm-button crm-outline" bindtap="load">重新加载</button>
+      </block>
+      <block wx:elif="{{bound}}">
+        <view class="identity-row">
+          <view class="identity-text">
+            <text class="identity-name">{{member.name ? member.name + '，您好' : '您好'}}</text>
+            <text class="crm-muted">{{member.label}}</text>
+          </view>
+          <navigator wx:if="{{hasMemberCode}}" class="identity-code" url="/pages/member-code/index">
+            <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
+          </navigator>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="identity-name">您好</text>
+        <text class="crm-muted">{{member.status === 'pending' ? '手机号已验证，请继续填写姓名和生日。' : '登录或加入 TASAKI 会员，查看礼遇、活动邀请与预约。'}}</text>
+        <navigator wx:if="{{member.status === 'pending'}}" class="crm-button crm-outline" url="/pages/join/index?mode=join">继续注册</navigator>
+        <view wx:if="{{policy && member.status !== 'pending'}}" class="home-consent">
+          <checkbox-group bindchange="changeAgreement">
+            <label><checkbox color="#4f8570" value="accept" checked="{{agreed}}" />我已阅读并同意</label>
+          </checkbox-group>
+          <button bindtap="togglePolicy" class="crm-text-button">《{{policy.title}}》</button>
+          <button wx:if="{{!localData}}" bindtap="openWechatPolicy" class="crm-text-button">《小程序隐私保护指引》</button>
+        </view>
+        <scroll-view wx:if="{{policyOpen && policy}}" scroll-y class="home-policy"><text selectable>{{policy.body}}</text></scroll-view>
+        <text wx:if="{{policyError}}" class="crm-error" role="alert">{{policyError}}</text>
+        <button wx:if="{{!policy && policyError}}" class="crm-text-button" bindtap="loadPolicy">重新加载协议</button>
+        <phone-enrollment wx:if="{{member.status !== 'pending'}}" policy-version="{{policy.version}}" agreed="{{agreed}}"
+          test-mode="{{policy.sms_test_configured === true}}"
+          bind:joined="completeJoin" bind:policychange="reviewUpdatedPolicy" />
+      </block>
+    </view>
+
+    <block wx:if="{{bound && !loading}}">
+      <view class="crm-heading">为您保留</view>
+      <view wx:if="{{notices.length}}" class="hub-notices">
+        <navigator wx:for="{{notices}}" wx:key="key" class="crm-row" url="{{item.url}}" open-type="{{item.tab ? 'switchTab' : 'navigate'}}">
+          <text class="notice-label {{item.key === 'invite' ? 'notice-dark' : ''}}">{{item.tag}}</text>
+          <view class="crm-row-body"><text>{{item.title}}</text><text class="crm-muted">{{item.meta}}</text></view>
+          <text class="crm-chevron" aria-hidden="true">›</text>
+        </navigator>
+      </view>
+      <text wx:elif="{{!partial}}" class="crm-muted">暂无待处理的邀请或预约。</text>
+      <view wx:if="{{partial}}" class="crm-muted">部分会员信息暂时无法读取。<button class="crm-text-button" bindtap="load">重试</button></view>
+
+      <view wx:if="{{advisor}}" class="crm-heading">您的专属顾问</view>
+      <navigator wx:if="{{advisor}}" class="crm-row hub-advisor" url="/pages/advisor/index">
+        <image wx:if="{{advisor.avatarUrl}}" class="crm-avatar" src="{{advisor.avatarUrl}}" mode="aspectFill" />
+        <text wx:else class="crm-avatar">{{advisor.initial}}</text>
+        <view class="crm-row-body"><text>{{advisor.name}}</text><text class="crm-muted">{{advisor.storeName}}</text></view>
+        <text class="crm-pill crm-pill-line">添加顾问</text>
+      </navigator>
+    </block>
+
+    <block wx:elif="{{!loading && !error}}">
+      <view class="crm-heading">入会后，您可以</view>
+      <view class="crm-list">
+        <view class="crm-row"><view class="crm-row-body">会员礼遇<text class="crm-muted">生日、纪念日与保养礼遇</text></view></view>
+        <view class="crm-row"><view class="crm-row-body">私享活动<text class="crm-muted">新品鉴赏会与品牌活动邀请</text></view></view>
+        <view class="crm-row"><view class="crm-row-body">专属顾问<text class="crm-muted">一位熟悉您的顾问</text></view></view>
+        <view class="crm-row"><view class="crm-row-body">到店预约<text class="crm-muted">清洗保养、珍珠重穿、新品鉴赏</text></view></view>
+      </view>
+    </block>
+  </view>
+</view>

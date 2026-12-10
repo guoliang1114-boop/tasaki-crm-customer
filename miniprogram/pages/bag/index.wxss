@@ -1,0 +1,16 @@
+page { background: #f8f7f4; }
+
+.bag-empty {
+  display: flex;
+  min-height: 63vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28rpx;
+  padding: 48rpx 32rpx;
+  color: #172334;
+  text-align: center;
+}
+
+.bag-empty-icon { width: 104rpx; height: 104rpx; }
+.bag-empty-title { font-size: 36rpx; line-height: 1.4; }

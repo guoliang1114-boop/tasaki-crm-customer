@@ -38,7 +38,6 @@
   font-size: 32rpx;
 }
 
-.demo-label { color: #53655d; font-size: 22rpx; }
 .member-status { padding: 28rpx 0 0; color: #686868; font-size: 25rpx; }
 
 .action {

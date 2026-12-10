@@ -1,0 +1,11 @@
+<view wx:if="{{!hidden}}" class="store-tab-bar" aria-label="会员导航">
+  <button wx:for="{{entries}}" wx:key="route"
+    class="store-tab {{item.route === activeRoute ? 'store-tab-active' : ''}}"
+    aria-current="{{item.route === activeRoute ? 'page' : 'false'}}"
+    data-route="{{item.route}}" bindtap="selectEntry">
+    <image class="store-tab-icon" aria-hidden="true"
+      src="/assets/member/{{item.icon}}{{item.route === activeRoute ? '-active' : ''}}.png" />
+    <text>{{item.label}}</text>
+    <text wx:if="{{item.icon === 'events' && pendingInvites}}" class="store-tab-badge" aria-label="{{pendingInvites}} 个待回复邀请">{{pendingInvites > 99 ? '99+' : pendingInvites}}</text>
+  </button>
+</view>

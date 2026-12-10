@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>邀约旅程 · TASAKI CRM</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="journey-config.css">
+  <script src="review.js" defer></script>
+  <script src="journey-config.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">TASAKI <span>CRM</span></a>
+    <div class="topbar-tools">
+      <a class="gallery-link" href="../index.html">设计总览</a>
+      <span class="operator"><span class="operator-avatar" aria-hidden="true">C</span><span>CRM 运营<small>CRM 专员</small></span></span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="sidebar" aria-label="CRM 导航">
+      <a href="../pages/PC_Home.dc.html">首页</a>
+      <a href="../pages/PC_Customers.dc.html">客户数据中心</a>
+      <a href="../pages/PC_Merge.dc.html">合并去重</a>
+      <a href="../pages/PC_Tags.dc.html">标签管理</a>
+      <a href="../pages/PC_Segments.dc.html">人群圈选</a>
+      <a href="list.html">活动管理</a>
+      <a href="journeys.html" class="active" aria-current="page">邀约旅程</a>
+      <a href="../pages/PC_Loyalty.dc.html">等级规则</a>
+      <a href="../pages/PC_Benefits.dc.html">权益目录</a>
+      <span class="sidebar-label">门店</span>
+      <a href="../pages/PC_Reports.dc.html">报表中心</a>
+    </nav>
+
+    <main>
+      <nav class="breadcrumbs" id="journey-config-breadcrumbs" aria-label="当前位置" hidden>
+        <a href="journeys.html">邀约旅程</a><span aria-hidden="true">/</span><span id="journey-config-crumb" aria-current="page"></span>
+      </nav>
+      <div class="page-heading">
+        <div>
+          <h1 id="journey-config-title">邀约旅程</h1>
+          <p id="journey-config-description">配置活动的邀约、提醒或回访。</p>
+        </div>
+        <a class="button primary" id="journey-create-link" href="journeys.html?create=1">＋ 新建</a>
+      </div>
+
+      <section class="panel" id="journey-config-list" aria-label="邀约旅程列表">
+        <p class="notice form-notice" id="journey-config-notice" role="status" tabindex="-1" hidden></p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">旅程名称</th><th scope="col">活动</th><th scope="col">下发 / 发送时间</th>
+                <th scope="col">完成截止时间</th><th scope="col">沟通方式</th><th scope="col">状态</th><th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="journey-config-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="notice form-notice" id="journey-detail-notice" role="status" hidden></p>
+      <div id="journey-progress" class="panel journey-progress" aria-labelledby="journey-progress-heading" hidden>
+        <div class="section-heading">
+          <h2 id="journey-progress-heading">BA 执行进度</h2>
+          <span id="journey-progress-state" class="state"></span>
+        </div>
+        <dl class="journey-figures" id="journey-progress-figures"></dl>
+        <p class="field-hint" id="journey-progress-hint"></p>
+      </div>
+      <section class="panel journey-detail" id="journey-detail" aria-labelledby="journey-detail-heading" hidden>
+        <div class="section-heading">
+          <h2 id="journey-detail-heading">旅程信息</h2>
+          <span class="state" id="journey-detail-status"></span>
+        </div>
+        <dl class="facts" id="journey-detail-facts"></dl>
+        <div id="journey-detail-preview"></div>
+        <div class="form-actions editor-actions">
+          <a class="button primary" id="journey-detail-edit">编辑</a>
+          <a class="button" href="journeys.html">返回列表</a>
+        </div>
+      </section>
+
+      <form class="panel journey-editor" id="journey-config-form" hidden>
+        <h2>旅程信息</h2>
+        <div class="form-grid">
+          <label class="field">
+            <span>关联活动 <span class="required" aria-hidden="true">*</span></span>
+            <select name="activity" required><option value="">请选择活动</option></select>
+          </label>
+          <label class="field">
+            <span>旅程名称 <span class="required" aria-hidden="true">*</span></span>
+            <input name="name" type="text" placeholder="请输入旅程名称" required>
+          </label>
+          <label class="field">
+            <span>执行对象 <span class="required" aria-hidden="true">*</span></span>
+            <select name="audience" required></select>
+          </label>
+          <label class="field">
+            <span>沟通方式 <span class="required" aria-hidden="true">*</span></span>
+            <select name="channel" required>
+              <option value="" selected disabled hidden>请选择沟通方式</option>
+              <option value="wecom">企微</option>
+              <option value="wechat">小程序</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>沟通模板 <span class="required" aria-hidden="true">*</span></span>
+            <select name="template" required><option value="">请先选择沟通方式</option></select>
+          </label>
+          <label class="field" id="journey-assignment-field" hidden>
+            <span>跟进人 <span class="required" aria-hidden="true">*</span></span>
+            <select name="assignment">
+              <option value="owner">按客户归属 BA 分配</option>
+              <option value="designated">指定 BA</option>
+            </select>
+          </label>
+          <label class="field" id="journey-assignee-field" hidden>
+            <span>指定 BA <span class="required" aria-hidden="true">*</span></span>
+            <select name="assignee"><option value="">请选择 BA</option></select>
+          </label>
+          <label class="field">
+            <span><span id="journey-schedule-label">下发时间</span> <span class="required" aria-hidden="true">*</span></span>
+            <input name="executeAt" type="datetime-local" required>
+            <small id="journey-time-zone">GMT+8</small>
+          </label>
+          <label class="field" id="journey-deadline-field">
+            <span>完成截止时间 <span class="required" aria-hidden="true">*</span></span>
+            <input name="dueAt" type="datetime-local">
+          </label>
+        </div>
+        <div id="journey-form-preview"></div>
+        <div class="form-actions editor-actions">
+          <button type="submit" class="button" data-action="save-draft" formnovalidate>保存为草稿</button>
+          <button type="submit" class="button primary" data-action="publish">发布</button>
+          <a class="button" id="journey-config-cancel" href="journeys.html">取消</a>
+        </div>
+      </form>
+
+      <template id="journey-audience-preview">
+        <section class="journey-audience-preview" aria-label="沟通名单">
+          <div class="section-heading">
+            <h2>沟通名单</h2>
+            <span class="state">示例名单</span>
+          </div>
+          <p class="field-hint" data-roster-message></p>
+          <div class="table-scroll" data-roster-table hidden>
+            <table aria-label="沟通客户名单">
+              <thead>
+                <tr>
+                  <th scope="col">客户姓名</th><th scope="col">回执状态</th>
+                  <th scope="col" data-roster-owner>跟进 BA</th><th scope="col">沟通状态</th>
+                </tr>
+              </thead>
+              <tbody data-roster-rows></tbody>
+            </table>
+          </div>
+          <nav class="list-footer" data-roster-footer aria-label="沟通名单分页" hidden>
+            <span data-roster-count role="status"></span>
+            <div class="pagination-buttons">
+              <button class="button edit" type="button" data-roster-previous>上一页</button>
+              <button class="button edit" type="button" data-roster-next>下一页</button>
+            </div>
+          </nav>
+        </section>
+      </template>
+    </main>
+  </div>
+</body>
+</html>

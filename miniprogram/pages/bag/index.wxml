@@ -1,0 +1,6 @@
+<view class="store-tab-page">
+  <view class="bag-empty">
+    <image class="bag-empty-icon" src="/assets/tabs/bag-selected.png" aria-hidden="true" />
+    <text class="bag-empty-title">您的购物袋为空</text>
+  </view>
+</view>

@@ -1,8 +1,8 @@
-const { configured } = require('../../lib/transport');
-const { getAdvisor } = require('../../lib/concierge');
+const { getAdvisor, getAdvisorWecom } = require('../../lib/concierge');
+const { localData } = require('../../lib/transport');
 
 Page({
-  data: { demo: !configured, loading: true, error: '', unbound: false, advisor: null },
+  data: { loading: true, error: '', unbound: false, advisor: null },
 
   onLoad() {
     return this.load();
@@ -17,7 +17,11 @@ Page({
     this.fetching = true;
     this.setData({ loading: true, error: '', unbound: false });
     try {
-      this.setData({ advisor: await getAdvisor() });
+      const advisor = await getAdvisor();
+      this.setData({ advisor });
+      if (advisor && !localData) {
+        await this.loadContactQr();
+      }
     } catch (error) {
       this.setData({
         advisor: null,
@@ -57,6 +61,24 @@ Page({
     } else {
       this.copyContact();
     }
+  },
+
+  async loadContactQr() {
+    if (this.data.contactLoading || !this.data.advisor) return;
+    this.setData({ contactLoading: true, contactError: '' });
+    try {
+      const contact = await getAdvisorWecom();
+      if (this.data.advisor) this.setData({ advisor: { ...this.data.advisor, ...contact } });
+    } catch (error) {
+      this.setData({ contactError: error.message || '暂时无法读取顾问二维码。' });
+    } finally {
+      this.setData({ contactLoading: false });
+    }
+  },
+
+  callStore() {
+    const phone = this.data.advisor?.phone;
+    if (phone) wx.makePhoneCall({ phoneNumber: phone });
   },
 
   copyContact() {

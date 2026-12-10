@@ -1,5 +1,4 @@
-const { configured } = require('../../lib/transport');
-const { dateToday, formatMonthDay, getMember, isBound, preferenceLabels, saveProfile } = require('../../lib/membership');
+const { dateToday, displayMember, formatMonthDay, getMember, isBound, preferenceLabels, saveProfile } = require('../../lib/membership');
 
 const anniversaryLimit = 12;
 const preferenceLimit = 20;
@@ -9,7 +8,7 @@ function profileData(member) {
   const birthday = member.birthday || '';
   const anniversaries = member.anniversaries || [];
   return {
-    member,
+    member: displayMember(member),
     name: member.name || '',
     birthday,
     birthdayLabel: formatMonthDay(birthday),
@@ -23,7 +22,7 @@ function profileData(member) {
 
 Page({
   data: {
-    demo: !configured, loading: true, loadError: '', saveError: '', saving: false,
+    loading: true, loadError: '', saveError: '', saving: false,
     member: null, editable: false, today: '', name: '', birthday: '', birthdayLabel: '',
     preferences: [], preferenceOptions: [], anniversaries: [], anniversaryLimit, nextAnniversaryId: 0,
   },
@@ -108,9 +107,10 @@ Page({
   },
 
   async save() {
-    const { name, birthday, preferences, anniversaries, saving, editable } = this.data;
+    const { name, birthday, preferences, anniversaries, saving, editable, member } = this.data;
     if (saving || !editable) return;
-    if (!name.trim()) {
+    const changedName = name.trim() !== (member.name || '');
+    if (changedName && !name.trim()) {
       this.setData({ saveError: '请输入姓名。' });
       return;
     }
@@ -119,11 +119,18 @@ Page({
       this.setData({ saveError: '请填写每个纪念日的名称和日期。' });
       return;
     }
+    const changes = {};
+    if (changedName) changes.name = name.trim();
+    if ((birthday || null) !== (member.birthday || null)) changes.birthday = birthday || null;
+    if (JSON.stringify(preferences) !== JSON.stringify(member.preferences || [])) changes.preferences = preferences;
+    const savedDates = (member.anniversaries || []).map(({ title, date }) => ({ title, date }));
+    if (JSON.stringify(dates) !== JSON.stringify(savedDates)) changes.anniversaries = dates;
+    if (!Object.keys(changes).length) return;
 
     this.setData({ saving: true, saveError: '' });
     try {
-      const member = await saveProfile({ name: name.trim(), birthday: birthday || null, preferences, anniversaries: dates });
-      this.setData(profileData(member));
+      const saved = await saveProfile(changes);
+      this.setData(profileData(saved));
       wx.showToast({ title: '资料已保存', icon: 'success' });
     } catch (error) {
       this.setData({ saveError: error.message || '资料暂时无法保存，请重试。' });

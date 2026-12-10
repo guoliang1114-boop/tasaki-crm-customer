@@ -1,4 +1,4 @@
-const { configured } = require('../../lib/transport');
+const { localData } = require('../../lib/transport');
 const { getMember, isBound } = require('../../lib/membership');
 
 const demoAdvisor = { name: '王瑶', store: '上海恒隆广场精品店' };
@@ -15,7 +15,7 @@ Component({
   },
 
   data: {
-    demo: !configured,
+    localData,
     bound: false,
     loading: true,
     error: '',
@@ -60,7 +60,7 @@ Component({
         if (!this.mounted) return;
 
         const bound = Boolean(member && isBound(member));
-        const advisor = configured ? member?.advisor : demoAdvisor;
+        const advisor = localData ? demoAdvisor : member?.advisor;
         const advisorName = visibleName(advisor?.name);
         this.setData({
           bound,

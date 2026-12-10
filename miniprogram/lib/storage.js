@@ -14,4 +14,20 @@ function write(key, value) {
   return value;
 }
 
-module.exports = { read, write };
+const previewAccountKey = 'preview-account';
+
+function previewKey(key, account = read(previewAccountKey, '')) {
+  return account ? 'account:' + account + ':' + key : key;
+}
+
+function readPreview(key, fallback, account) {
+  return read(previewKey(key, account), fallback);
+}
+
+function writePreview(key, value, account) {
+  return write(previewKey(key, account), value);
+}
+
+function setPreviewAccount(account) { write(previewAccountKey, account); }
+
+module.exports = { read, write, readPreview, writePreview, setPreviewAccount };

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员中心重设计原型</title>
+<meta name="claude:search" content="A clickable phone prototype of a jewellery brand's WeChat mini-program member center. Tap through the member card, an event invitation with RSVP and check-in code, benefits, a booking flow, purchased pieces, the advisor card, anniversaries and message subscriptions. White and pale mint screens with a drawn pearl strand on the member card. Also called a member hub, loyalty page or my account screen.">
+<style>
+/* VOICE everyday, hushed luxury: a member's own mini-program, a service desk that remembers her
+   IDEA a jewellery case: the header is a pearl strand, each pearl one season since joining
+   PICTURE the shop's pale product-photo header, drawn as an Akoya strand hanging from the top edge
+   COLOUR white paper, graphite ink, brand pale mint for state, deep night blue for the invitation only
+   TYPE Tasaki Serif for names and titles, Tasaki Sans for everything else, Chinese system fallbacks
+   LAYOUT laptop: the phone centred with a slim screen index beside it; phone: the prototype fills the screen */
+@font-face{font-family:"Tasaki Sans";src:url(fonts/TasakiSans-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Tasaki Sans";src:url(fonts/TasakiSans-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Tasaki Serif";src:url(fonts/TasakiSerif-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Tasaki Serif";src:url(fonts/TasakiSerif-Bold.woff2) format("woff2");font-weight:700}
+:root{color-scheme:light;--bg:#e9eeeb;--paper:#fff;--ink:#2a2a2a;--soft:#6e6e6e;--faint:#a3a3a3;--line:#e8e8e5;--mint:#e3f0ea;--mintd:#4f8570;--gold:#a8864d;--night:#131a26;--sans:"Tasaki Sans","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;--serif:"Tasaki Serif","Songti SC","Noto Serif SC",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[data-go]:focus-visible{outline:2px solid var(--mintd);outline-offset:2px}
+.stage{min-height:100%;display:flex;justify-content:center;align-items:center;gap:56px;padding:32px 16px}
+.index{width:250px;align-self:center}
+.index h1{font:400 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0 0 6px}
+.index p{margin:0 0 22px;color:var(--soft);font-size:14px}
+.index ol{list-style:none;margin:0;padding:0;border-top:1px solid #d5ddd8}
+.index li button{display:flex;justify-content:space-between;width:100%;padding:10px 2px;border-bottom:1px solid #d5ddd8;font-size:14px;text-align:left}
+.index li button:hover,.index li button[aria-current=true]{color:var(--mintd)}
+.index small{display:block;margin-top:18px;color:var(--soft);font-size:13px}
+.phone{position:relative;width:390px;height:844px;flex:none;background:var(--paper);border-radius:46px;overflow:hidden;border:1px solid #cfd7d2}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+.status{height:47px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font:600 15px var(--sans)}
+.nav{height:44px;flex:none;display:grid;grid-template-columns:64px 1fr 96px;align-items:center;padding:0 8px}
+.nav h2{margin:0;text-align:center;font-size:16px;font-weight:400}
+.back{width:44px;height:44px;font-size:22px}
+.capsule{justify-self:end;display:flex;align-items:center;gap:12px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;font-size:13px}
+.capsule i{width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;display:inline-block}
+.body{flex:1;overflow-y:auto;padding:4px 20px 28px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.tabs{height:82px;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;border-top:1px solid var(--line);padding-top:7px;background:#fff}
+.tabs button{display:grid;justify-items:center;gap:2px;font-size:11px;color:#9a9a9a}
+.tabs svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.1}
+.tabs .fill{fill:transparent;stroke:none}
+.tabs [aria-current=page]{color:var(--ink)}
+.tabs [aria-current=page] .fill{fill:var(--mint)}
+.notice{border:1px solid var(--line);border-radius:12px;margin-top:22px;overflow:hidden}
+.notice .item{padding:13px 14px;border-bottom:1px solid var(--line)}
+.notice .item:last-child{border-bottom:0}
+.notice .tag{flex:none;font-size:11px;padding:2px 7px;border-radius:4px;background:var(--night);color:#fff}
+.notice .tag.mint{background:var(--mint);color:#2f5a49}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:20px;padding:20px 4px 18px;border:1px solid var(--line);border-radius:12px}
+.menu button{position:relative;display:grid;justify-items:center;gap:8px;font-size:12px}
+.menu .ic{width:48px;height:48px;border-radius:50%;background:#f4f6f5;display:grid;place-items:center}
+.menu svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-3px;left:calc(50% + 11px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.badge.dot{min-width:9px;width:9px;height:9px;padding:0;top:2px;left:calc(50% + 15px);background:var(--gold)}
+.hello .edit{color:var(--soft);margin-left:6px;vertical-align:2px}
+.past{opacity:.7}
+.index .mode{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9d3cd;border-radius:20px;padding:3px;margin:0 0 18px}
+.index .mode button{height:32px;border-radius:16px;font-size:13px}
+.index .mode button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.top{position:relative;height:300px;margin:0 -20px;background:linear-gradient(180deg,#f6f5f4,#efeeed)}
+.top svg{position:absolute;inset:0;width:100%;height:100%}
+.top .cap{position:absolute;left:20px;bottom:56px;font-size:12px;color:var(--soft)}
+.overlay{position:absolute;top:0;left:0;right:0;z-index:2;transition:background .2s}
+.overlay.solid{background:#fff;border-bottom:1px solid var(--line)}
+.overlay .nav{grid-template-columns:1fr 96px}
+.hello{position:relative;margin:-44px 0 0;padding:20px;background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.06);display:flex;align-items:center;gap:12px}
+.hello div{flex:1}
+.hello b{display:block;font:400 24px/1.2 var(--serif)}
+.hello span{font-size:13px;color:var(--soft)}
+.hello .code{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--soft)}
+.hello .code svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.3}
+.join{margin-top:14px}
+.join label{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--soft);margin-top:10px}
+.join input{margin:2px 0 0;accent-color:var(--mintd)}
+.join a{color:var(--ink)}
+.quick.shop{margin-top:20px;border-bottom:2px solid var(--mint)}
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.works button{display:grid;gap:6px;text-align:left;font-size:12px;color:var(--soft)}
+.works svg{width:100%;aspect-ratio:1;background:#f6f6f5;border-radius:4px}
+.works b{display:block;font-weight:400;color:var(--ink);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.tiles button{position:relative;overflow:hidden;height:150px;text-align:left;border-radius:2px}
+.tiles button.tall{grid-row:span 2;height:310px}
+.tiles svg{position:absolute;inset:0;width:100%;height:100%}
+.tiles span{position:absolute;left:12px;bottom:10px;font-size:15px}
+.tiles .dark span{color:#fff}
+.settings{margin-top:22px}
+.card{position:relative;height:214px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#f4f6f4 55%,var(--mint) 100%);border:1px solid #e1e9e4}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+.card .who{position:absolute;left:22px;bottom:20px}
+.card .who b{display:block;font:400 26px/1.1 var(--serif);letter-spacing:-.01em}
+.card .who span{color:var(--soft);font-size:13px}
+.card .code{position:absolute;right:16px;bottom:18px;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--ink);color:#fff;font-size:13px}
+.card .wm{position:absolute;left:0;right:0;top:34px;text-align:center;font:400 15px var(--serif);letter-spacing:.32em;padding-left:.32em}
+.card .code svg{position:static;width:16px;height:16px}
+h3{font-size:16px;font-weight:700;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+h3 button{font-size:13px;font-weight:400;color:var(--soft)}
+.invite{display:block;width:100%;text-align:left;border-radius:16px;overflow:hidden;background:var(--night);color:#fff;position:relative;padding:20px 20px 18px;min-height:150px}
+.invite svg{position:absolute;inset:0;width:100%;height:100%}
+.invite *{position:relative}
+.invite small{color:#aeb8c6;font-size:12px}
+.invite b{display:block;font:400 21px/1.25 var(--serif);margin:6px 0 10px;max-width:15em}
+.invite .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#d7dde6}
+.pill{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;font-size:12px;white-space:nowrap}
+.pill.mint{background:var(--mint);color:#2f5a49}
+.pill.line{border:1px solid currentColor}
+.pill.gray{background:#f1f1ef;color:var(--soft)}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px;border-bottom:1px solid var(--line)}
+.quick button{padding:14px 0 12px;font-size:13px;display:grid;justify-items:center;gap:6px}
+.quick svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.3}
+.list{border-top:1px solid var(--line)}
+.item{display:flex;gap:14px;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+.item div{flex:1}
+.item b{display:block;font-weight:400;font-size:15px}
+.item span{color:var(--soft);font-size:13px}
+.piece{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;background:#f7f8f7;margin-bottom:10px;width:100%;text-align:left}
+.piece svg{width:64px;height:64px;flex:none;border-radius:10px;background:#fff}
+.piece b{display:block;font:400 16px var(--serif)}
+.piece span{display:block;color:var(--soft);font-size:13px}
+.piece em{display:block;font-style:normal;color:var(--mintd);font-size:13px;margin-top:4px}
+.advisor{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font:400 20px var(--serif);flex:none}
+.advisor div{flex:1}
+.advisor b{display:block;font-weight:400}
+.advisor span{font-size:13px;color:var(--soft)}
+.btn{display:flex;justify-content:center;align-items:center;height:48px;width:100%;border-radius:24px;background:var(--ink);color:#fff;font-size:15px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn.small{height:36px;width:auto;padding:0 16px;font-size:13px}
+.btn[disabled]{opacity:.35;cursor:default}
+.foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:26px;font-size:13px;color:var(--soft)}
+.hero{margin:0 -20px;padding:26px 24px 24px;background:var(--night);color:#fff;position:relative;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero *{position:relative}
+.hero b{display:block;font:400 26px/1.2 var(--serif);margin:8px 0 14px}
+.hero dl{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;margin:0;font-size:14px;color:#d7dde6}
+.hero dt{color:#8f9bad}
+.hero dd{margin:0}
+.choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.choice button{height:48px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.choice button[aria-pressed=true]{border-color:var(--ink);background:var(--mint)}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+.switch i{width:46px;height:28px;border-radius:14px;background:#dadad7;position:relative;flex:none;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked=true] i{background:var(--mintd)}
+.switch[aria-checked=true] i::after{transform:translateX(18px)}
+.switch span{display:block;color:var(--soft);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;width:58px;padding:8px 0;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--soft);display:grid;justify-items:center}
+.chips button b{font-size:17px;color:var(--ink);font-weight:400}
+.chips button[aria-pressed=true],.slots button[aria-pressed=true],.svc button[aria-pressed=true]{border-color:var(--ink);background:var(--mint)}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pick button{display:grid;justify-items:center;gap:4px;padding:8px 4px 10px;border:1px solid var(--line);border-radius:12px;font-size:12px;text-align:center}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--mint)}
+.pick svg{width:52px;height:52px;border-radius:8px;background:#fff}
+.pick b{font-weight:400;font-size:12px;line-height:1.3}
+.pick span{color:var(--soft);font-size:11px}
+.pick .pill{height:20px;padding:0 7px;font-size:11px;color:#2f5a49}
+.pick .other{display:grid;place-items:center;width:52px;height:52px;border-radius:8px;border:1px dashed #c9c9c6;font-size:22px;color:var(--soft)}
+.note-field{display:grid;gap:6px;font-size:13px;color:var(--soft);margin-bottom:8px}
+.note-field textarea{font:16px/1.5 var(--sans);color:var(--ink);padding:10px 12px;border:1px solid #cfcfcc;border-radius:10px;resize:none}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slots button{height:40px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.slots button[disabled]{color:#c9c9c6;text-decoration:line-through;cursor:default}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.svc button{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:15px}
+.svc span{display:block;font-size:12px;color:var(--soft)}
+.qr{width:220px;height:220px;margin:8px auto;display:block}
+.center{text-align:center}
+.note{font-size:13px;color:var(--soft)}
+.done{padding:30px 0 10px;text-align:center}
+.done b{display:block;font:400 24px var(--serif);margin:10px 0 6px}
+.field{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.field span{color:var(--soft)}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(30,30,30,.88);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:860px){.index{display:none}}
+@media(max-width:520px){.stage{padding:0;display:block}.phone{width:100%;height:100svh;border:0;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.switch i,.switch i::after,.toast,.overlay{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="index" aria-label="页面">
+    <h1>TASAKI 会员</h1>
+    <p>独立的会员小程序。最常用的功能放在底部五个标签里，首页只留会员卡、待办和专属顾问。点击手机里的内容即可操作。</p>
+    <div class="mode" role="group" aria-label="身份"><button data-act="mode" data-v="member" id="mode-member">会员</button><button data-act="mode" data-v="guest" id="mode-guest">未入会</button></div>
+    <ol id="index"></ol>
+    <small>示意数据，以 2026 年 12 月 9 日（周三）为今天。会员不会看到内部等级。购物、订单与心愿单留在商城小程序，从「我的」跳转。</small>
+  </aside>
+  <div class="phone" id="phone" aria-live="polite"></div>
+</div>
+<script>
+{
+const TODAY = new Date(2026, 11, 9);
+const WEEK = '日一二三四五六';
+const state = {
+  member: true, consent: false,
+  rsvp: null, guest: false, rsvpSent: false,
+  bookings: [{ id: 1, service: '珍珠清洗保养', date: new Date(2026, 11, 14), time: '14:00', work: 'balance 项链' }],
+  draft: { service: null, work: null, note: '', day: null, time: null },
+  subs: { invite: true, booking: true, benefit: true, launch: false },
+  stack: ['home'],
+};
+const member = { name: '陈女士', since: new Date(2021, 4, 16), store: '上海恒隆广场精品店' };
+const store = { name: '上海恒隆广场精品店', address: '上海市静安区南京西路 1266 号 恒隆广场', phone: '021 0000 1266', hours: '10:00–22:00' };
+const advisor = { name: '陈羽', initial: '陈', since: '2021 年起为您服务' };
+const event = { title: '珠韵华章 · 新系列私享鉴赏会', date: new Date(2026, 11, 22), time: '15:30–17:30', place: store.name, dress: '日间正装' };
+const benefits = [
+  { name: '珍珠项链免费重穿', note: '每年 1 次 · 今年尚未使用', state: '可预约', tone: 'mint', service: '珍珠项链重穿' },
+  { name: '新品优先鉴赏', note: '新系列发布前为您预留鉴赏时段', state: '可使用', tone: 'mint' },
+  { name: '专属活动邀请', note: '品牌私享会、新品鉴赏会', state: '1 份待回复', tone: 'mint', go: 'invite' },
+  { name: '终身清洗保养', note: '在任一精品店免费清洗与检查', state: '可预约', tone: 'mint', service: '珍珠清洗保养' },
+  { name: '生日礼遇', note: '3 月 1 日至 31 日可至任一精品店领取', state: '3 月开放', tone: 'gray' },
+  { name: '纪念日礼遇', note: '10 月 8 日结婚纪念日 · 已于 10 月领取', state: '已领取', tone: 'gray' },
+];
+const pieces = [
+  { kind: 'strand', name: 'Akoya 珍珠项链', spec: '7.5 mm · 18K 白金扣 · 45 cm', bought: '2021 年 5 月 · 上海恒隆广场', care: '已佩戴 4 年半，建议重穿', service: '珍珠项链重穿' },
+  { kind: 'bar', name: 'balance 项链', spec: 'Akoya 珍珠 · 18K 黄金', bought: '2023 年 12 月 · 上海恒隆广场', care: '上次保养：2025 年 9 月', service: '珍珠清洗保养' },
+  { kind: 'ring', name: '南洋白珠戒指', spec: '11 mm · 铂金', bought: '2025 年 10 月 · 结婚纪念日', care: '入手刚满 1 年', service: '珍珠清洗保养' },
+];
+const services = [['珍珠清洗保养', '约 30 分钟'], ['珍珠项链重穿', '约 1 小时 · 可留店'], ['新品鉴赏', '约 45 分钟'], ['尺寸调整与维修', '先检查再报价']];
+// Services for a piece she brings in; for these she may name the piece (optional), for 新品鉴赏 she brings nothing.
+const CARE = new Set(['珍珠清洗保养', '珍珠项链重穿', '尺寸调整与维修']);
+const anniversaries = [['生日', '3 月 12 日'], ['结婚纪念日', '10 月 8 日'], ['女儿生日', '6 月 2 日']];
+
+const $ = (id) => document.getElementById(id);
+const fmt = (d) => `${d.getMonth() + 1} 月 ${d.getDate()} 日（周${WEEK[d.getDay()]}）`;
+const months = (TODAY.getFullYear() - member.since.getFullYear()) * 12 + TODAY.getMonth() - member.since.getMonth();
+let seed = 7;
+const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+/* Drawings */
+function pearl(x, y, r, id) {
+  return `<circle cx="${x}" cy="${y + r * .35}" r="${r * .95}" fill="#000" opacity=".07"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`;
+}
+const pearlGrad = (id) => `<radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f3f0ee"/><stop offset=".85" stop-color="#d4d0d6"/><stop offset="1" stop-color="#c3bfc8"/></radialGradient>`;
+function strandOnCard() {
+  // One pearl per season since joining, strung on a silk thread across the card.
+  const n = state.member ? Math.max(2, Math.floor(months / 3)) : 18, pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    pts.push([6 + t * 338, -4 + Math.sin(t * Math.PI) * 92, 6.6 + Math.sin(t * Math.PI) * 2]);
+  }
+  const thread = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L');
+  return `<svg viewBox="0 0 350 214" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${pearlGrad('p')}</defs><path d="${thread}" fill="none" stroke="#c9b58c" stroke-width=".8" opacity=".7"/>${pts.map(([x, y, r]) => pearl(x, y, r, 'p')).join('')}</svg>`;
+}
+function night(w, h, count) {
+  seed = 11; let dots = '';
+  for (let i = 0; i < count; i++) dots += `<circle cx="${(rand() * w).toFixed(1)}" cy="${(rand() * h).toFixed(1)}" r="${(1 + rand() * 3.2).toFixed(1)}" fill="#fff" opacity="${(.35 + rand() * .6).toFixed(2)}"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="glow" cx="80%" cy="20%" r="70%"><stop offset="0" stop-color="#2c3a52"/><stop offset="1" stop-color="#131a26"/></radialGradient></defs><rect width="${w}" height="${h}" fill="url(#glow)"/>${dots}</svg>`;
+}
+function pieceArt(kind) {
+  const g = pearlGrad('g' + kind);
+  if (kind === 'strand') {
+    let s = ''; for (let i = 0; i < 11; i++) { const a = Math.PI * (.12 + .76 * i / 10); s += pearl(32 - Math.cos(a) * 22, 14 + Math.sin(a) * 30, 4, 'g' + kind); }
+    return `<svg viewBox="0 0 64 64"><defs>${g}</defs>${s}</svg>`;
+  }
+  if (kind === 'bar') {
+    let s = ''; for (let i = 0; i < 5; i++) s += pearl(15 + i * 8.5, 32, 4.2, 'g' + kind);
+    return `<svg viewBox="0 0 64 64"><defs>${g}</defs><path d="M14 10 L24 27 M50 10 L40 27" stroke="#c7a560" stroke-width=".8"/><rect x="10" y="36" width="44" height="2.4" rx="1" fill="#c7a560"/>${s}</svg>`;
+  }
+  return `<svg viewBox="0 0 64 64"><defs>${g}</defs><ellipse cx="32" cy="40" rx="15" ry="13" fill="none" stroke="#b9bcc2" stroke-width="3"/>${pearl(32, 24, 9, 'g' + kind)}</svg>`;
+}
+function qr(text, size = 29) {
+  // A stand-in pattern for the dynamic code; the real one comes from the server.
+  seed = [...text].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483646 + 1;
+  const cell = 220 / size; let s = '';
+  const finder = (x, y) => (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!finder(x, y) && rand() > .52) s += `<rect x="${(x * cell).toFixed(2)}" y="${(y * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}"/>`;
+  const box = (x, y) => `<rect x="${x * cell + cell / 2}" y="${y * cell + cell / 2}" width="${cell * 6}" height="${cell * 6}" fill="none" stroke="#2a2a2a" stroke-width="${cell}"/><rect x="${(x + 2) * cell}" y="${(y + 2) * cell}" width="${cell * 3}" height="${cell * 3}"/>`;
+  return `<svg class="qr" viewBox="0 0 220 220" role="img" aria-label="示意二维码"><g fill="#2a2a2a">${s}${box(0, 0)}${box(size - 7, 0)}${box(0, size - 7)}</g></svg>`;
+}
+function facade() {
+  let w = '';
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) w += `<rect x="${10 + c * 26}" y="${14 + r * 30}" width="16" height="22" fill="#dfe8f5" opacity="${(.25 + ((r * 7 + c * 3) % 5) * .12).toFixed(2)}"/>`;
+  return `<svg viewBox="0 0 170 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="170" height="310" fill="#24375a"/>${w}<rect x="58" y="236" width="54" height="74" fill="#f2d9a6" opacity=".85"/><text x="85" y="106" text-anchor="middle" fill="#fff" font-family="Tasaki Serif, serif" font-size="17" letter-spacing="5">TASAKI</text></svg>`;
+}
+function swirl(bg) {
+  let p = '';
+  for (let i = 0; i < 26; i++) { const t = i / 25; p += `<circle cx="${(10 + t * 160).toFixed(1)}" cy="${(48 + Math.sin(t * 7) * 22).toFixed(1)}" r="5" fill="url(#sw)"/>`; }
+  return `<svg viewBox="0 0 170 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${pearlGrad('sw')}</defs><rect width="170" height="150" fill="${bg}"/>${p}</svg>`;
+}
+const icon = {
+  gift: '<svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5"/><path d="M2.5 9h19v-3h-19zM12 6v14.5M12 6c-2-3.5-6-3-5 0M12 6c2-3.5 6-3 5 0"/></svg>',
+  invite: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13.5"/><path d="M3 6l9 7 9-7"/><circle cx="17.5" cy="17" r="2.4" fill="#fff"/></svg>',
+  pendant: '<svg viewBox="0 0 24 24"><path d="M4 3.5c1.5 6 4.5 8.5 8 8.5s6.5-2.5 8-8.5"/><circle cx="12" cy="16" r="3.8"/></svg>',
+  advisor: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6M10.5 14.6l1.5 2.4 1.5-2.4"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15"/><path d="M3.5 10h17M8 3v5M16 3v5M9.5 15l1.8 1.8 3.4-3.6"/></svg>',
+  anniversary: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15"/><path d="M3.5 10h17M8 3v5M16 3v5M12 18.2s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 1.8-3 3.6-3 3.6z"/></svg>',
+  qr: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5"/><rect x="14" y="3.5" width="6.5" height="6.5"/><rect x="3.5" y="14" width="6.5" height="6.5"/><path d="M14 14h3v3h-3zM20.5 17v3.5H17"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
+  order: '<svg viewBox="0 0 26 26"><path d="M13 3l9 5-9 5-9-5z"/><path d="M4 13l9 5 9-5M4 18l9 5 9-5"/></svg>',
+  heart: '<svg viewBox="0 0 26 26"><path d="M13 21s-8-5-8-10.5A4.5 4.5 0 0 1 13 8a4.5 4.5 0 0 1 8 2.5C21 16 13 21 13 21z"/></svg>',
+  pin: '<svg viewBox="0 0 26 26"><path d="M13 23s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="13" cy="11" r="2.5"/></svg>',
+  book: '<svg viewBox="0 0 26 26"><rect x="4" y="6" width="18" height="16" rx="2"/><path d="M4 11h18M9 3v5M17 3v5"/></svg>',
+  works: '<svg viewBox="0 0 26 26"><circle cx="13" cy="15" r="7"/><circle cx="13" cy="6" r="3"/></svg>',
+  date: '<svg viewBox="0 0 26 26"><path d="M13 22s-8-5-8-11a4.5 4.5 0 0 1 8-2.6A4.5 4.5 0 0 1 21 11c0 6-8 11-8 11z"/></svg>',
+  code: '<svg viewBox="0 0 26 26"><rect x="4" y="4" width="7" height="7"/><rect x="15" y="4" width="7" height="7"/><rect x="4" y="15" width="7" height="7"/><path d="M15 15h3v3h-3zM19 19h3v3"/></svg>',
+};
+
+const tabIcons = {
+  // Five pearls over a ring, the brand's home mark.
+  home: '<svg viewBox="0 0 28 28"><circle class="fill" cx="14" cy="18" r="5.5"/><circle cx="14" cy="18" r="5.5"/><path d="M6 11.5h16"/><circle cx="7.5" cy="9" r="2"/><circle cx="10.75" cy="9" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="17.25" cy="9" r="2"/><circle cx="20.5" cy="9" r="2"/></svg>',
+  benefits: '<svg viewBox="0 0 28 28"><rect class="fill" x="5" y="11" width="18" height="13"/><rect x="5" y="11" width="18" height="13"/><path d="M3.5 11h21V7.5h-21zM14 7.5V24M14 7.5c-2.3-4-7-3.4-5.8 0M14 7.5c2.3-4 7-3.4 5.8 0"/></svg>',
+  events: '<svg viewBox="0 0 28 28"><rect class="fill" x="3.5" y="6.5" width="21" height="15.5"/><rect x="3.5" y="6.5" width="21" height="15.5"/><path d="M3.5 7l10.5 8 10.5-8"/></svg>',
+  bookings: '<svg viewBox="0 0 28 28"><rect class="fill" x="4" y="6.5" width="20" height="17.5"/><rect x="4" y="6.5" width="20" height="17.5"/><path d="M4 11.5h20M9.5 4v5M18.5 4v5M10.5 17.5l2.3 2.2 4.4-4.6"/></svg>',
+  me: '<svg viewBox="0 0 28 28"><path class="fill" d="M5.5 24c.8-5 4.2-7.5 8.5-7.5s7.7 2.5 8.5 7.5z"/><circle class="fill" cx="14" cy="9.5" r="4.5"/><circle cx="14" cy="9.5" r="4.5"/><path d="M5.5 24c.8-5 4.2-7.5 8.5-7.5s7.7 2.5 8.5 7.5z"/></svg>',
+};
+const TABS = [['home', '首页'], ['benefits', '礼遇'], ['events', '活动'], ['bookings', '预约'], ['me', '我的']];
+const pastEvents = [
+  { title: '秋季珍珠鉴赏会', date: new Date(2025, 9, 18), state: '已出席' },
+  { title: '新年私享茶叙', date: new Date(2025, 0, 11), state: '已婉拒' },
+];
+
+/* Screens: each returns [title, body html, options] */
+const rsvpLabel = { attend: '已确认出席', maybe: '待定', decline: '已婉拒' };
+const screens = {
+  home: () => {
+    const pending = !state.rsvpSent;
+    const hello = state.member ? `
+      <div class="hello"><div><b>${member.name}，您好</b><span>TASAKI 会员 · ${member.since.getFullYear()} 年 ${member.since.getMonth() + 1} 月入会</span></div>
+        <button class="code" data-go="code">${icon.code}会员码</button></div>` : `
+      <div class="hello" style="display:block"><b>您好</b><span>加入 TASAKI 会员，礼遇、活动邀请与专属顾问都会为您保留。</span>
+        <div class="join"><button class="btn" data-act="join">手机号一键加入</button>
+        <label><input type="checkbox" id="consent" data-act="consent" ${state.consent ? 'checked' : ''}>我已阅读并同意 <a href="#" data-act="toast" data-msg="打开《会员隐私协议》">《会员隐私协议》</a></label></div></div>`;
+    if (!state.member) return ['TASAKI 会员', `<div class="top">${strandOnCard()}</div>${hello}
+      <h3>入会后，您可以</h3><div class="list">${[['会员礼遇', '生日、纪念日与保养礼遇'], ['私享活动', '新品鉴赏会与品牌活动邀请'], ['专属顾问', '一位熟悉您的顾问'], ['到店预约', '清洗保养、珍珠重穿、新品鉴赏']].map(([t, n]) => `<div class="item"><div><b>${t}</b><span>${n}</span></div></div>`).join('')}</div>`, { bare: true }];
+    const next = state.bookings[0];
+    const notices = [
+      pending ? `<button class="item" data-go="invite"><span class="tag">邀请</span><div><b>${event.title}</b><span>${fmt(event.date)} · 待您回复</span></div><span class="note">›</span></button>` : '',
+      next ? `<button class="item" data-go="bookings"><span class="tag mint">预约</span><div><b>${next.service}</b><span>${fmt(next.date)} ${next.time}</span></div><span class="note">›</span></button>` : '',
+      `<button class="item" data-act="book-piece" data-v="0"><span class="tag mint">保养</span><div><b>${pieces[0].name}</b><span>${pieces[0].care} · 可用一次免费重穿</span></div><span class="note">›</span></button>`,
+    ].join('');
+    return ['TASAKI 会员', `
+      <div class="top">${strandOnCard()}<span class="cap">每一颗珍珠，是您与 TASAKI 相伴的一季</span></div>
+      ${hello}
+      <h3>为您保留</h3>
+      <div class="notice" style="margin-top:0">${notices}</div>
+      <h3>您的专属顾问</h3>
+      ${advisorCard()}
+      <div class="quick" style="margin-top:12px;border-top:1px solid var(--line)"><button data-go="advisor">${icon.advisor}企业微信</button><button data-act="toast" data-msg="拨打 ${store.phone}">${icon.phone}致电门店</button><button data-act="book-service" data-v="新品鉴赏">${icon.calendar}预约到店</button><button data-act="toast" data-msg="打开门店导航">${icon.pin}门店导航</button></div>`, { bare: true }];
+  },
+
+  me: () => {
+    const row = (go, label, note = '') => `<button class="item" ${go}><div><b>${label}</b>${note ? `<span>${note}</span>` : ''}</div><span class="note">›</span></button>`;
+    return ['我的', `
+      <div class="hello" style="margin-top:10px"><div><b>${member.name}</b><span>${member.store} · ${member.since.getFullYear()} 年入会</span></div><button class="code" data-go="code">${icon.code}会员码</button></div>
+      <h3>我的作品 <button data-go="works">已购作品与保养记录 ›</button></h3>
+      <div class="works">${pieces.map((x) => `<button data-go="works">${pieceArt(x.kind)}<span><b>${x.name}</b>${x.bought.split(' · ')[0]}</span></button>`).join('')}</div>
+      <h3>资料与设置</h3>
+      <div class="list">
+        ${row('data-go="profile"', '个人资料与纪念日', '生日、结婚纪念日等 3 个日子')}
+        ${row('data-go="subscribe"', '消息订阅', `已开启 ${Object.values(state.subs).filter(Boolean).length} 项`)}
+        ${row('data-go="advisor"', '专属顾问', `${advisor.name} · ${store.name}`)}</div>
+      <h3>更多</h3>
+      <div class="list">
+        ${row('data-act="toast" data-msg="跳转 TASAKI 商城小程序"', '前往 TASAKI 商城', '购物、订单、心愿单')}
+        ${row('data-act="toast" data-msg="打开寻找精品店"', '寻找精品店')}
+        ${row('data-act="toast" data-msg="打开帮助中心"', '帮助中心')}
+        ${row('data-act="toast" data-msg="打开《会员隐私协议》"', '隐私协议')}</div>`];
+  },
+
+  events: () => ['活动', `
+    <p class="note">品牌为您保留的私享活动。回复后可随时修改。</p>
+    <button class="invite" data-go="invite">${night(350, 160, 18)}<small>专属邀请函 · ${fmt(event.date)}</small><b>${event.title}</b>
+      <span class="row"><span>${event.time} · ${event.place}</span><span class="pill ${state.rsvpSent ? 'mint' : 'line'}">${state.rsvpSent ? rsvpLabel[state.rsvp] : '待回复'}</span></span></button>
+    <h3>往期活动</h3>
+    <div class="list">${pastEvents.map((e) => `<div class="item past"><div><b>${e.title}</b><span>${e.date.getFullYear()} 年 ${fmt(e.date)}</span></div><span class="pill gray">${e.state}</span></div>`).join('')}</div>`],
+
+  invite: () => ['邀请函', `
+    <div class="hero">${night(390, 300, 26)}<small style="color:#aeb8c6;font-size:12px">${member.name}，诚邀您莅临</small><b>${event.title}</b>
+      <dl><dt>时间</dt><dd>${fmt(event.date)} ${event.time}</dd><dt>地点</dt><dd>${event.place}<br>${store.address}</dd><dt>着装</dt><dd>${event.dress}</dd></dl></div>
+    ${state.rsvpSent ? `
+      <div class="done"><span class="pill mint">${rsvpLabel[state.rsvp]}${state.rsvp === 'attend' && state.guest ? ' · 携伴 1 位' : ''}</span>
+        <b>${state.rsvp === 'decline' ? '期待下次相见' : '我们已为您预留席位'}</b>
+        <p class="note">${state.rsvp === 'decline' ? `已告知您的顾问${advisor.name}。` : `${advisor.name}会在活动前一天与您确认。`}</p></div>
+      ${state.rsvp === 'attend' ? '<button class="btn" data-go="checkin">出示签到码</button>' : ''}
+      <button class="btn ghost" style="margin-top:10px" data-act="rsvp-edit">修改回复</button>` : `
+      <h3>您是否出席？</h3>
+      <div class="choice">${Object.entries({ attend: '出席', maybe: '待定', decline: '婉拒' }).map(([k, v]) => `<button data-act="rsvp" data-v="${k}" aria-pressed="${state.rsvp === k}">${v}</button>`).join('')}</div>
+      ${state.rsvp === 'attend' ? `<button class="switch" role="switch" aria-checked="${state.guest}" data-act="guest"><div>携伴 1 位<span>本场每位来宾可携 1 位同伴</span></div><i></i></button>` : ''}
+      <button class="btn" style="margin-top:18px" data-act="rsvp-send" ${state.rsvp ? '' : 'disabled'}>确认回复</button>
+      <p class="note center">回复后可随时修改</p>`}`],
+
+  checkin: () => ['签到码', `
+    <p class="center" style="margin:18px 0 0;font:400 20px var(--serif)">${event.title}</p>
+    <p class="center note">${fmt(event.date)} ${event.time}</p>
+    ${qr('checkin' + Math.floor(Date.now() / 30000))}
+    <p class="center note">到店时请向门店同事出示 · 每 30 秒自动刷新</p>
+    <div class="field"><span>来宾</span><b style="font-weight:400">${member.name}${state.guest ? ' + 1 位同伴' : ''}</b></div>`],
+
+  code: () => ['会员码', `
+    <div class="card" style="height:130px;margin-top:8px">${strandOnCard()}<div class="who"><b>${member.name}</b><span>${member.store}</span></div></div>
+    ${qr('member' + Math.floor(Date.now() / 60000))}
+    <p class="center note">到店出示，顾问即可为您调出资料与礼遇 · 每分钟刷新</p>`],
+
+  benefits: () => ['礼遇', `
+    <p class="note">您的礼遇会随着与我们相处的时光增加。</p>
+    <div class="list">${benefits.map(benefitRow).join('')}</div>`],
+
+  works: () => ['我的作品', `
+    <p class="note">您在 TASAKI 收藏的每一件作品，以及它们的保养记录。</p>
+    ${pieces.map((p) => `<div class="piece">${pieceArt(p.kind)}<div><b>${p.name}</b><span>${p.spec}</span><span>${p.bought}</span><em>${p.care}</em>
+      <button class="btn small" style="margin-top:8px" data-act="book-piece" data-v="${pieces.indexOf(p)}">预约${p.service.replace('珍珠', '')}</button></div></div>`).join('')}`],
+
+  booking: () => {
+    const d = state.draft, days = Array.from({ length: 7 }, (_, i) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1 + i));
+    const full = (day, t) => (day.getDate() * 7 + t.length * 3 + Number(t.slice(0, 2))) % 5 === 0;
+    const times = ['11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '19:00', '20:00'];
+    return ['预约到店', `
+      <h3 style="margin-top:8px">服务</h3>
+      <div class="svc">${services.map(([s, n]) => `<button data-act="svc" data-v="${s}" aria-pressed="${d.service === s}">${s}<span>${n}</span></button>`).join('')}</div>
+      ${CARE.has(d.service) ? `
+      <h3>带来的作品 <span class="note" style="font-weight:400">可不选</span></h3>
+      <div class="pick">${pieces.map((p, i) => `<button data-act="work" data-v="${i}" aria-pressed="${d.work === i}">${pieceArt(p.kind)}<b>${p.name}</b>${d.service === '珍珠项链重穿' && p.kind === 'strand' ? '<span class="pill mint">本次免费</span>' : `<span>${p.bought.split(' · ')[0]}</span>`}</button>`).join('')}
+        <button data-act="work" data-v="other" aria-pressed="${d.work === 'other'}"><span class="other">＋</span><b>其他作品</b><span>不在列表中</span></button></div>
+      ${d.work === 'other' ? `<label class="note-field" for="booking-note">简单描述一下
+        <textarea id="booking-note" maxlength="300" rows="2" placeholder="例如：母亲送的珍珠耳环，扣头有些松">${d.note}</textarea></label>` : ''}
+      <p class="note">${d.work === null ? '选一件作品，门店会提前准备；不确定也可以直接选时间。' : '如需同时带来其他作品，可在到店时告诉顾问。'}</p>` : ''}
+      <h3>门店</h3>
+      <div class="field" style="border-top:1px solid var(--line)"><span>${store.name}</span><span>${store.hours}</span></div>
+      <h3>日期</h3>
+      <div class="chips">${days.map((day, i) => `<button data-act="day" data-v="${i}" aria-pressed="${d.day === i}">周${WEEK[day.getDay()]}<b>${day.getDate()}</b>${day.getMonth() + 1}月</button>`).join('')}</div>
+      <h3>时间</h3>
+      ${d.day === null ? '<p class="note">先选日期，再选时间。</p>' : `<div class="slots">${times.map((t) => `<button data-act="time" data-v="${t}" aria-pressed="${d.time === t}" ${full(days[d.day], t) ? 'disabled aria-label="已约满"' : ''}>${t}</button>`).join('')}</div>`}
+      <button class="btn" style="margin-top:22px" data-act="book" ${d.service && d.day !== null && d.time ? '' : 'disabled'}>确认预约</button>
+      <p class="note center">${advisor.name}会提前为您准备。如需改期，可在“我的预约”中操作。</p>`];
+  },
+
+  bookings: () => ['预约', `
+    <div class="list">${state.bookings.map((b) => `<div class="item"><div><b>${b.service}</b><span>${fmt(b.date)} ${b.time}<br>${store.name}${b.work ? `<br>带来：${b.work}` : ''}</span></div><button class="btn small ghost" data-act="cancel" data-v="${b.id}">取消</button></div>`).join('') || '<p class="note">暂无预约。</p>'}</div>
+    <button class="btn" style="margin-top:20px" data-go="booking">新的预约</button>`],
+
+  advisor: () => ['专属顾问', `
+    <div class="center" style="padding:18px 0 6px"><div class="avatar" style="width:76px;height:76px;margin:0 auto;font-size:28px">${advisor.initial}</div>
+      <p style="margin:12px 0 0;font:400 22px var(--serif)">${advisor.name}</p><p class="note" style="margin:2px 0">${store.name} · ${advisor.since}</p></div>
+    ${qr('advisor-wecom')}
+    <p class="center note">长按识别，添加${advisor.name}的企业微信</p>
+    <div class="field"><span>门店地址</span><span style="text-align:right;color:var(--ink)">${store.address}</span></div>
+    <div class="field"><span>营业时间</span><span style="color:var(--ink)">${store.hours}</span></div>
+    <button class="btn ghost" style="margin-top:18px" data-act="toast" data-msg="拨打 ${store.phone}">致电门店 ${store.phone}</button>`],
+
+  profile: () => ['个人资料与纪念日', `
+    <h3 style="margin-top:8px">资料</h3>
+    <div class="list">${[['称呼', member.name], ['手机号', '138 **** 2716'], ['生日', '3 月 12 日'], ['常去门店', member.store]].map(([k, v]) => `<div class="field"><span>${k}</span><span style="color:var(--ink)">${v}</span></div>`).join('')}</div>
+    <h3>纪念日 <button data-act="toast" data-msg="添加纪念日">＋ 添加</button></h3>
+    <div class="list">${anniversaries.map(([k, v]) => `<div class="field"><span>${k}</span><span style="color:var(--ink)">${v}</span></div>`).join('')}</div>
+    <p class="note">告诉我们您的重要日子，顾问会提前为您准备，礼遇也会按时为您开放。</p>`],
+
+  subscribe: () => ['消息订阅', `
+    <p class="note">只发您同意接收的消息。可随时关闭。</p>
+    ${[['invite', '活动邀请', '新品鉴赏会、私享活动'], ['booking', '预约提醒', '到店前一天提醒'], ['benefit', '礼遇提醒', '生日与纪念日礼遇开放时'], ['launch', '新品资讯', '新系列发布']].map(([k, t, n]) => `<button class="switch" role="switch" aria-checked="${state.subs[k]}" data-act="sub" data-v="${k}"><div>${t}<span>${n}</span></div><i></i></button>`).join('')}`],
+};
+function benefitRow(b) {
+  const go = b.go ? `data-go="${b.go}"` : b.service ? `data-act="book-service" data-v="${b.service}"` : '';
+  return `<button class="item" ${go}><div><b>${b.name}</b><span>${b.note}</span></div><span class="pill ${b.tone}">${b.state}</span></button>`;
+}
+function advisorCard() {
+  return `<button class="advisor" data-go="advisor" style="width:100%;text-align:left"><span class="avatar">${advisor.initial}</span><div><b>${advisor.name}</b><span>${store.name} · ${advisor.since}</span></div><span class="pill line">添加顾问</span></button>`;
+}
+
+const titles = { home: '首页（标签）', benefits: '礼遇（标签）', events: '活动（标签）', bookings: '预约（标签）', me: '我的（标签）', invite: '邀请函与回复', checkin: '签到码', code: '会员码', works: '我的作品', booking: '预约到店', advisor: '专属顾问', profile: '资料与纪念日', subscribe: '消息订阅' };
+function render() {
+  const name = state.stack[state.stack.length - 1];
+  const [title, html, opts = {}] = screens[name]();
+  const isRoot = state.stack.length === 1;
+  opts.root = isRoot; opts.tabs = isRoot && state.member;
+  $('phone').innerHTML = `<section class="screen" aria-label="${title}">
+    ${opts.bare ? '<div class="overlay"><div class="status"><span>9:41</span><span>••• ▮</span></div><div class="nav"><span></span><span class="capsule">•••<i></i></span></div></div>'
+      : `<div class="status"><span>9:41</span><span>••• ▮</span></div><div class="nav">${opts.root ? '<span></span>' : '<button class="back" data-act="back" aria-label="返回">‹</button>'}<h2>${title}</h2><span class="capsule">•••<i></i></span></div>`}
+    <div class="body"${opts.bare ? ' style="padding-top:0"' : ''}>${html}</div>
+    ${opts.tabs ? `<nav class="tabs" aria-label="会员导航">${TABS.map(([k, label]) =>
+      `<button data-act="tab" data-v="${k}" ${k === name ? 'aria-current="page"' : ''} style="position:relative">${tabIcons[k]}${label}${k === 'events' && !state.rsvpSent ? '<span class="badge" style="top:0;left:calc(50% + 6px)">1</span>' : ''}</button>`).join('')}</nav>` : ''}
+    <div class="toast" id="toast"></div></section>`;
+  // On the header page the clock and capsule float over the picture, then turn solid once it scrolls away.
+  const body = $('phone').querySelector('.body'), bar = $('phone').querySelector('.overlay');
+  if (bar) body.addEventListener('scroll', () => bar.classList.toggle('solid', body.scrollTop > 120), { passive: true });
+  const pages = state.member ? Object.entries(titles) : [['home', titles.home], ['booking', titles.booking]];
+  $('index').innerHTML = pages.map(([k, v]) => `<li><button data-jump="${k}" aria-current="${k === name}"><span>${v}</span><span>›</span></button></li>`).join('');
+  $('mode-member').setAttribute('aria-pressed', state.member); $('mode-guest').setAttribute('aria-pressed', !state.member);
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1600); }
+const go = (name) => { state.stack.push(name); render(); };
+document.addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-jump]');
+  if (jump) { const k = jump.dataset.jump; state.stack = TABS.some(([t]) => t === k) ? [k] : ['home', k]; render(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g && !e.target.closest('[data-act]')) {
+    // A plain 新的预约 starts empty; presets come only from book-service / book-piece.
+    if (g.dataset.go === 'booking') state.draft = { service: null, work: null, note: '', day: null, time: null };
+    go(g.dataset.go); return;
+  }
+  const a = e.target.closest('[data-act]');
+  if (!a || a.disabled) return;
+  const v = a.dataset.v, d = state.draft;
+  switch (a.dataset.act) {
+    case 'back': state.stack.pop(); break;
+    case 'tab': state.stack = [v]; break;
+    case 'mode': state.member = v === 'member'; state.stack = ['home']; state.consent = false; break;
+    case 'consent': state.consent = a.checked; return;
+    case 'join':
+      if (!state.consent) { toast('请先阅读并同意隐私协议'); return; }
+      state.member = true; render(); toast('欢迎加入 TASAKI 会员'); return;
+    case 'toast': toast(a.dataset.msg); return;
+    case 'rsvp': state.rsvp = v; if (v !== 'attend') state.guest = false; break;
+    case 'guest': state.guest = !state.guest; break;
+    case 'rsvp-send': state.rsvpSent = true; break;
+    case 'rsvp-edit': state.rsvpSent = false; break;
+    case 'book-service': state.draft = { ...{ service: null, work: null, note: '', day: null, time: null }, service: v }; go('booking'); return;
+    case 'book-piece': state.draft = { ...{ service: null, work: null, note: '', day: null, time: null }, service: pieces[v].service, work: Number(v) }; go('booking'); return;
+    case 'work': { const next = v === 'other' ? 'other' : Number(v); d.work = d.work === next ? null : next; break; }
+    case 'svc': d.service = v; if (!CARE.has(v)) { d.work = null; d.note = ''; } break;
+    case 'day': d.day = Number(v); d.time = null; break;
+    case 'time': d.time = v; break;
+    case 'book': {
+      const day = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1 + d.day);
+      const work = d.work === 'other' ? (d.note.trim() ? `其他作品（${d.note.trim()}）` : '其他作品') : d.work === null ? null : pieces[d.work].name;
+      state.bookings.push({ id: Date.now(), service: d.service, date: day, time: d.time, work });
+      state.bookings.sort((x, y) => x.date - y.date || x.time.localeCompare(y.time));
+      state.draft = { service: null, work: null, note: '', day: null, time: null };
+      state.stack = ['bookings']; render(); toast('已预约，顾问会提前为您准备'); return;
+    }
+    case 'cancel': state.bookings = state.bookings.filter((b) => String(b.id) !== v); render(); toast('已取消预约'); return;
+    case 'sub': state.subs[v] = !state.subs[v]; break;
+  }
+  render();
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'booking-note') state.draft.note = e.target.value; });
+setInterval(() => { const top = state.stack[state.stack.length - 1]; if (top === 'checkin' || top === 'code') render(); }, 30000);
+render();
+}
+</script>
+</body>
+</html>

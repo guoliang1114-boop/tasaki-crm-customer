@@ -1,5 +1,5 @@
-const { configured, request } = require('./transport');
-const { read, write } = require('./storage');
+const { localData, request } = require('./transport');
+const { readPreview, writePreview } = require('./storage');
 
 const appointmentsPath = '/api/customer/appointments/';
 const demoStorage = 'service-appointments';
@@ -10,6 +10,7 @@ const demoStores = [
 const demoServices = [
   { id: 'visit', name: '到店鉴赏' },
   { id: 'care', name: '保养清洁' },
+  { id: 'restring', name: '珍珠项链重穿' },
   { id: 'repair', name: '维修' },
   { id: 'resize', name: '尺寸调整' },
 ];
@@ -21,15 +22,13 @@ function chinaDate(timestamp = Date.now()) {
   return new Date(timestamp + chinaOffset).toISOString().slice(0, 10);
 }
 
-function bookingDays(firstDate) {
-  const first = Date.parse(firstDate + 'T00:00:00Z');
+function bookingDays(today, selected) {
+  const end = Date.parse(today + 'T00:00:00Z') + 6 * dayLength;
+  const start = Date.parse(selected + 'T00:00:00Z') > end ? selected : today;
+  const first = Date.parse(start + 'T00:00:00Z');
   return Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(first + index * dayLength);
-    return {
-      date: day.toISOString().slice(0, 10),
-      number: day.getUTCDate(),
-      weekday: '周' + '日一二三四五六'[day.getUTCDay()],
-    };
+    const value = new Date(first + index * dayLength);
+    return { date: value.toISOString().slice(0, 10), weekday: '周' + '日一二三四五六'[value.getUTCDay()], day: value.getUTCDate(), month: value.getUTCMonth() + 1 };
   });
 }
 
@@ -70,14 +69,14 @@ function demoAppointment(id, service, store, day, index, values = {}) {
 }
 
 function demoAppointments() {
-  const stored = read(demoStorage, null);
+  const stored = readPreview(demoStorage, null);
   if (Array.isArray(stored)) return stored;
   const seeds = [
     demoAppointment(1, 'care', demoStores[0], chinaDate(Date.now() + 3 * dayLength), 1, { work_name: 'balance 项链' }),
     demoAppointment(2, 'visit', demoStores[0], chinaDate(Date.now() - 15 * dayLength), 0, { status: 'completed' }),
     demoAppointment(3, 'repair', demoStores[1], chinaDate(Date.now() - 92 * dayLength), 0, { status: 'completed' }),
   ];
-  return write(demoStorage, seeds);
+  return writePreview(demoStorage, seeds);
 }
 
 function demoView(appointment) {
@@ -116,13 +115,13 @@ function findDemoSlot(value) {
 }
 
 async function loadBookingOptions() {
-  if (configured) return request('/api/customer/booking/options/');
+  if (!localData) return request('/api/customer/booking/options/');
   return { stores: demoStores, services: demoServices };
 }
 
 async function loadSlots(store, day) {
   const storeId = bookingId(store);
-  if (configured) {
+  if (!localData) {
     const result = await request(`/api/customer/booking/slots/?store=${storeId}&date=${encodeURIComponent(day)}`);
     if (!result || !Array.isArray(result.slots)) throw new Error('暂时无法读取预约时段。');
     return result.slots;
@@ -131,7 +130,7 @@ async function loadSlots(store, day) {
 }
 
 async function listAppointments() {
-  if (!configured) return demoAppointments().map(demoView);
+  if (localData) return demoAppointments().map(demoView);
   const result = await request(appointmentsPath);
   if (!result || !Array.isArray(result.appointments)) throw new Error('暂时无法读取预约记录。');
   return result.appointments;
@@ -139,14 +138,14 @@ async function listAppointments() {
 
 async function loadAppointment(value) {
   const id = bookingId(value);
-  if (configured) return request(`${appointmentsPath}${id}/`);
+  if (!localData) return request(`${appointmentsPath}${id}/`);
   return findDemoAppointment(id);
 }
 
 async function createAppointment(input) {
   const data = { service: input.service, slot: bookingId(input.slot), note: input.note || '' };
   if (input.work_id) data.work_id = bookingId(input.work_id);
-  if (configured) return request(appointmentsPath, { method: 'POST', data });
+  if (!localData) return request(appointmentsPath, { method: 'POST', data });
   const slot = findDemoSlot(data.slot);
   const records = demoAppointments();
   const repeated = records.find((item) => item.slot === slot.id && item.status === 'confirmed'
@@ -159,19 +158,19 @@ async function createAppointment(input) {
     work_name: data.work_id ? input.work_name || '' : '',
     note: data.note,
   });
-  write(demoStorage, records.concat(appointment));
+  writePreview(demoStorage, records.concat(appointment));
   return demoView(appointment);
 }
 
 function saveDemoAppointment(appointment) {
-  write(demoStorage, demoAppointments().map((item) => item.id === appointment.id ? appointment : item));
+  writePreview(demoStorage, demoAppointments().map((item) => item.id === appointment.id ? appointment : item));
   return demoView(appointment);
 }
 
 async function rescheduleAppointment(value, slotValue) {
   const id = bookingId(value);
   const slot = bookingId(slotValue);
-  if (configured) return request(`${appointmentsPath}${id}/reschedule/`, { method: 'POST', data: { slot } });
+  if (!localData) return request(`${appointmentsPath}${id}/reschedule/`, { method: 'POST', data: { slot } });
   const appointment = findDemoAppointment(id);
   if (!appointment.can_change) throw new Error('这条预约已无法改期。');
   if (appointment.slot === slot) return appointment;
@@ -188,7 +187,7 @@ async function rescheduleAppointment(value, slotValue) {
 
 async function cancelAppointment(value) {
   const id = bookingId(value);
-  if (configured) return request(`${appointmentsPath}${id}/cancel/`, { method: 'POST' });
+  if (!localData) return request(`${appointmentsPath}${id}/cancel/`, { method: 'POST' });
   const appointment = findDemoAppointment(id);
   if (appointment.status === 'cancelled') return appointment;
   if (!appointment.can_change) throw new Error('这条预约已无法取消。');
@@ -196,6 +195,7 @@ async function cancelAppointment(value) {
 }
 
 module.exports = {
-  chinaDate, bookingDays, bookingTime, loadBookingOptions, loadSlots, listAppointments,
+  bookingDays,
+  chinaDate, bookingTime, loadBookingOptions, loadSlots, listAppointments,
   loadAppointment, createAppointment, rescheduleAppointment, cancelAppointment,
 };

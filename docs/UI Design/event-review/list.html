@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>活动管理 · TASAKI CRM</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">TASAKI <span>CRM</span></a>
+    <div class="topbar-tools">
+      <a class="gallery-link" href="../index.html">设计总览</a>
+      <span class="operator"><span class="operator-avatar" aria-hidden="true">C</span><span>CRM 运营<small>CRM 专员</small></span></span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="sidebar" aria-label="CRM 导航">
+      <a href="../pages/PC_Home.dc.html">首页</a>
+      <a href="../pages/PC_Customers.dc.html">客户数据中心</a>
+      <a href="../pages/PC_Merge.dc.html">合并去重</a>
+      <a href="../pages/PC_Tags.dc.html">标签管理</a>
+      <a href="../pages/PC_Segments.dc.html">人群圈选</a>
+      <a href="list.html" class="active" aria-current="page">活动管理</a>
+      <a href="journeys.html">邀约旅程</a>
+      <a href="../pages/PC_Loyalty.dc.html">等级规则</a>
+      <a href="../pages/PC_Benefits.dc.html">权益目录</a>
+      <span class="sidebar-label">门店</span>
+      <a href="../pages/PC_Reports.dc.html">报表中心</a>
+    </nav>
+
+    <main>
+      <div class="page-heading">
+        <div>
+          <h1>活动管理</h1>
+          <p>管理活动、邀约名单和出席记录。</p>
+        </div>
+        <details class="create-menu" id="create-menu">
+          <summary class="button primary"><span aria-hidden="true">＋</span> 新建活动 <span class="chevron" aria-hidden="true"></span></summary>
+          <div class="create-options">
+            <a href="new.html?type=store">门店活动</a>
+            <a href="new.html?type=external">非门店活动</a>
+          </div>
+        </details>
+      </div>
+
+      <div class="metrics" aria-label="活动统计">
+        <div class="panel metric"><h2>活动管理</h2><p id="metric-total"></p></div>
+        <div class="panel metric"><h2>进行中的活动</h2><p id="metric-open"></p></div>
+        <div class="panel metric"><h2>邀约总人数</h2><p id="metric-invited"></p></div>
+        <div class="panel metric"><h2>已到场</h2><p id="metric-attended"></p></div>
+      </div>
+
+      <div class="panel list-panel">
+        <div class="list-heading">
+          <label class="filter">
+            <span>状态</span>
+            <select id="status-filter">
+              <option value="">全部状态</option>
+              <option value="unpublished">草稿</option>
+              <option value="draft">未开始</option>
+              <option value="open">进行中</option>
+              <option value="closed">已结束</option>
+              <option value="stopped">已停止</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table aria-label="活动列表">
+            <thead>
+              <tr>
+                <th scope="col">活动名称</th>
+                <th scope="col">门店</th>
+                <th scope="col">活动时间</th>
+                <th scope="col">状态</th>
+                <th scope="col">活动容量</th>
+                <th scope="col">邀约总人数</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="event-rows"></tbody>
+          </table>
+        </div>
+        <nav class="list-footer" aria-label="活动列表分页">
+          <span id="list-count"></span>
+          <div class="pagination-buttons" id="list-pages"></div>
+        </nav>
+      </div>
+      <p class="notice" id="notice" role="status" tabindex="-1" hidden></p>
+    </main>
+  </div>
+
+</body>
+</html>

@@ -1,5 +1,8 @@
 {
-  "navigationBarTitleText": "活动邀请",
-  "navigationBarBackgroundColor": "#141b24",
-  "navigationBarTextStyle": "white"
+  "navigationBarTitleText": "邀请函",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "member-tab-bar": "/custom-tab-bar/index"
+  }
 }

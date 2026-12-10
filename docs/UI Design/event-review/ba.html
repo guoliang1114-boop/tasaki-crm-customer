@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企微 BA 工作台 · TASAKI CRM</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="communication.css">
+  <script src="communication.js" defer></script>
+</head>
+<body class="ba-preview">
+  <main class="ba-workspace" id="ba-workspace">
+    <header class="ba-header">
+      <div class="ba-topline">
+        <a class="brand" href="../index.html">TASAKI</a>
+        <a class="gallery-link" href="followups.html">返回 PC</a>
+      </div>
+      <h1 id="ba-title">今日待办</h1>
+      <div class="ba-profile" id="ba-profile">
+        <span id="ba-greeting"></span>
+        <label class="ba-account"><span class="visually-hidden">切换演示顾问</span>
+          <select id="ba-account"></select>
+        </label>
+      </div>
+      <a class="gallery-link" id="ba-back" href="ba.html" hidden>返回今日待办</a>
+    </header>
+
+    <p id="ba-notice" class="notice" role="status" hidden></p>
+    <section class="ba-list" id="ba-list" aria-labelledby="ba-list-heading">
+      <div class="section-heading">
+        <h2 id="ba-list-heading">待处理任务</h2>
+        <span id="ba-task-count"></span>
+      </div>
+      <div id="ba-tasks"></div>
+    </section>
+
+    <article class="ba-task-detail" id="ba-task-detail" hidden>
+      <section class="ba-card" aria-labelledby="ba-customer">
+        <div class="ba-task-context">
+          <div class="contact-avatar" aria-hidden="true" id="ba-avatar"></div>
+          <div><h2 id="ba-customer"></h2><p id="ba-context"></p></div>
+          <span class="state" id="ba-task-status"></span>
+        </div>
+        <dl class="ba-facts">
+          <div><dt>沟通方式</dt><dd id="ba-method"></dd></div>
+          <div><dt>截止日期</dt><dd id="ba-due"></dd></div>
+        </dl>
+        <section class="ba-script" id="ba-script" aria-labelledby="script-title" hidden>
+          <h3 id="script-title">邀约话术</h3>
+          <p id="ba-template-text"></p>
+          <div class="heading-actions">
+            <button type="button" class="button edit" id="copy-template">复制话术</button>
+            <button type="button" class="button edit" id="preview-invite" aria-expanded="false" aria-controls="ba-invite-card">预览邀请函</button>
+          </div>
+          <div class="ba-invite-card" id="ba-invite-card" hidden>
+            <h3 id="ba-invite-name"></h3>
+            <p id="ba-invite-time"></p>
+            <p id="ba-invite-place"></p>
+          </div>
+        </section>
+      </section>
+
+      <form class="ba-card ba-result-form" id="ba-result-form">
+        <h2>填写跟进结果</h2>
+        <label class="field">
+          <span>沟通方式</span>
+          <select name="channel" required><option>企微消息</option><option>电话</option><option>到店</option><option>其他</option></select>
+        </label>
+        <label class="field">
+          <span>沟通结果</span>
+          <select name="result" required>
+            <option value="">请选择沟通结果</option>
+            <option>尚未联系上</option><option>客户有兴趣</option><option>已约下次联系</option><option>客户婉拒</option><option>已完成沟通</option>
+          </select>
+        </label>
+        <label class="ba-check" id="sent-field"><input type="checkbox" name="sent"> 本次已发送邀请</label>
+        <label class="field"><span>沟通备注</span><textarea name="note" rows="3" maxlength="500" placeholder="记录客户反馈或下一步安排"></textarea></label>
+        <label class="field"><span>下次跟进日期</span><input type="date" name="next"><small>选填，保存后生成下一次待办。</small></label>
+        <button class="button primary" type="submit">保存跟进结果</button>
+      </form>
+
+      <section class="ba-card" id="ba-completed" hidden>
+        <h2>跟进已完成</h2>
+        <p id="ba-completed-note"></p>
+        <a class="button primary" id="ba-open-record">查看 PC 沟通记录</a>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

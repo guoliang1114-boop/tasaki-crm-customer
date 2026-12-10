@@ -1,9 +1,11 @@
-const { configured, request } = require('./transport');
-const { read, write } = require('./storage');
+const { localData, request } = require('./transport');
+const { readPreview, writePreview } = require('./storage');
+const { chinaDate } = require('./booking');
 
 const invitationsPath = '/api/customer/invitations/';
 const demoId = 1;
 const demoKey = 'event-rsvp';
+const demoStart = '2026-12-20T14:00:00+08:00';
 const replyLabels = {
   invited: '待回执',
   confirmed: '确认出席',
@@ -23,24 +25,25 @@ function invitationId(value) {
 }
 
 function demoInvitation() {
-  const reply = read(demoKey, {});
+  const reply = readPreview(demoKey, {});
   const status = reply && ['confirmed', 'tentative', 'declined'].includes(reply.status)
     ? reply.status : 'invited';
+  const now = Date.now();
   return {
     id: demoId,
     title: '珠韵华章 · 私享鉴赏会',
-    starts_at: '2026-12-20T14:00:00+08:00',
+    starts_at: demoStart,
     store: '上海恒隆广场门店',
     description: '诚邀您近距离鉴赏 TASAKI 珠宝作品，探索珍珠在当代设计中的不同表达。',
     status,
     companion_count: status === 'confirmed' && reply.companion_count === 1 ? 1 : 0,
-    can_respond: true,
-    can_check_in: status === 'confirmed',
+    can_respond: now < Date.parse(demoStart),
+    can_check_in: status === 'confirmed' && chinaDate(now) === chinaDate(Date.parse(demoStart)),
   };
 }
 
 async function loadInvitations() {
-  if (!configured) return [demoInvitation()];
+  if (localData) return [demoInvitation()];
   const result = await request(invitationsPath);
   if (!result || !Array.isArray(result.invitations)) throw new Error('暂时无法读取活动邀请。');
   return result.invitations.slice().sort((first, second) =>
@@ -49,7 +52,7 @@ async function loadInvitations() {
 
 async function loadInvitation(value) {
   const id = invitationId(value);
-  if (configured) return request(`${invitationsPath}${id}/`);
+  if (!localData) return request(`${invitationsPath}${id}/`);
   if (id !== demoId) throw new Error('这条活动邀请暂时无法查看。');
   return demoInvitation();
 }
@@ -61,13 +64,16 @@ async function saveRsvp(value, status, companions) {
     status,
     companion_count: status === 'confirmed' && companions === 1 ? 1 : 0,
   };
-  if (configured) return request(`${invitationsPath}${id}/rsvp/`, { method: 'POST', data });
+  if (!localData) return request(`${invitationsPath}${id}/rsvp/`, { method: 'POST', data });
   if (id !== demoId) throw new Error('这条活动邀请暂时无法查看。');
-  write(demoKey, data);
+  if (!demoInvitation().can_respond) {
+    throw Object.assign(new Error('活动回执已截止。'), { code: 'rsvp_closed' });
+  }
+  writePreview(demoKey, data);
   return demoInvitation();
 }
 
-function validateCheckInCode(result, now = Date.now()) {
+function validateCheckInCode(result, now = Date.now(), label = '签到码') {
   const matrix = result && result.matrix;
   const expiresAt = Date.parse(result && result.expires_at);
   if (
@@ -76,14 +82,14 @@ function validateCheckInCode(result, now = Date.now()) {
       Array.isArray(row) && row.length === matrix.length && row.every((cell) => typeof cell === 'boolean'))
     || !Number.isFinite(expiresAt) || expiresAt <= now
   ) {
-    throw new Error('签到码已失效，请重新获取。');
+    throw new Error(label + '已失效，请重新获取。');
   }
   return { matrix, expiresAt };
 }
 
 async function loadCheckInCode(value) {
   const id = invitationId(value);
-  if (!configured) throw new Error('本地演示无法生成签到码。');
+  if (localData) throw new Error('现场签到码暂不可用。');
   const result = await request(`${invitationsPath}${id}/check-in-code/`, { method: 'POST' });
   return validateCheckInCode(result);
 }

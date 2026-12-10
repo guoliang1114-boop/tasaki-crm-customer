@@ -1,0 +1,46 @@
+<view class="phone-modes" role="tablist" aria-label="会员入口">
+  <button class="phone-mode {{mode === 'login' ? 'phone-mode-active' : ''}}" role="tab"
+    aria-selected="{{mode === 'login'}}" disabled="{{busy || sending || profilePending}}" data-mode="login" bindtap="selectMode">登录</button>
+  <button class="phone-mode {{mode === 'join' ? 'phone-mode-active' : ''}}" role="tab"
+    aria-selected="{{mode === 'join'}}" disabled="{{busy || sending || profilePending}}" data-mode="join" bindtap="selectMode">注册</button>
+</view>
+<view wx:if="{{pending}}" class="phone-pending" role="status">手机号已验证，CRM 暂未完成建档，请稍后重新注册。</view>
+<view wx:elif="{{mode === 'login' && !localData}}" class="phone-enrollment">
+  <text wx:if="{{error}}" class="phone-error" role="alert">{{error}}</text>
+  <button class="phone-submit" bindtap="signIn" loading="{{busy}}" disabled="{{busy}}">微信登录</button>
+</view>
+<form wx:else bindsubmit="submit" class="phone-enrollment">
+  <label wx:if="{{!profilePending}}" class="phone-field" for="enrollment-phone">
+    <text class="phone-label">手机号</text>
+    <input id="enrollment-phone" name="phone" type="text" maxlength="32" value="{{phone}}"
+      disabled="{{busy || sending}}" placeholder="{{testMode || localData ? '请输入测试号码' : '请输入手机号（境外号码加区号）'}}" bindinput="changePhone" />
+  </label>
+  <label wx:if="{{!profilePending}}" class="phone-field" for="enrollment-code">
+    <text class="phone-label">验证码</text>
+    <view class="phone-code-row">
+      <input id="enrollment-code" name="code" type="number" maxlength="8" value="{{code}}"
+        disabled="{{busy}}" placeholder="请输入验证码" bindinput="changeCode" />
+      <button wx:if="{{!localData}}" class="phone-send" loading="{{sending}}"
+        disabled="{{busy || sending || !agreed || resendSeconds}}"
+        bindtap="sendCode">{{resendSeconds ? resendSeconds + ' 秒后重发' : (testMode ? '获取联调验证码' : '获取验证码')}}</button>
+    </view>
+  </label>
+  <block wx:if="{{mode === 'join'}}">
+    <label class="phone-field" for="enrollment-name">
+      <text class="phone-label">姓名</text>
+      <input id="enrollment-name" type="text" maxlength="120" value="{{memberName}}"
+        disabled="{{busy || sending}}" placeholder="请输入姓名" bindinput="changeMemberName" />
+    </label>
+    <view class="phone-field">
+      <text class="phone-label">生日</text>
+      <picker mode="date" aria-label="生日" value="{{birthday || today}}" start="1900-01-01" end="{{today}}"
+        disabled="{{busy || sending}}" bindchange="changeBirthday">
+        <view class="phone-picker {{birthday ? '' : 'phone-picker-placeholder'}}">{{birthday || '请选择生日'}}</view>
+      </picker>
+    </view>
+  </block>
+  <text wx:if="{{notice && !error}}" class="phone-pending" role="status">{{notice}}</text>
+  <text wx:if="{{error}}" class="phone-error" role="alert">{{error}}</text>
+  <button class="phone-submit" form-type="submit" loading="{{busy}}"
+    disabled="{{busy || sending || !agreed || !policyVersion}}">{{profilePending ? '保存资料' : (mode === 'login' ? '登录' : '注册会员')}}</button>
+</form>

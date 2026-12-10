@@ -1,4 +1,7 @@
 {
-  "navigationBarTitleText": "授权入会",
-  "navigationBarBackgroundColor": "#F7F7F7"
+  "navigationBarTitleText": "会员登录",
+  "navigationBarBackgroundColor": "#F7F7F7",
+  "usingComponents": {
+    "phone-enrollment": "/components/phone-enrollment/index"
+  }
 }

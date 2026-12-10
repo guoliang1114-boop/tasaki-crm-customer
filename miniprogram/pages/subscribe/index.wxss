@@ -1,19 +1,12 @@
-page { background: #f7f7f7; }
-.notifications { padding-bottom: 44rpx; padding-bottom: calc(44rpx + env(safe-area-inset-bottom)); }
-.notice-intro,
-.notice-preview,
-.notice-feedback,
-.notice-footnote { margin: 24rpx 46rpx 0; color: #737373; font-size: 25rpx; line-height: 1.65; }
-.notice-preview { margin-top: 16rpx; padding: 14rpx 20rpx; background: #e3f0ea; color: #355b4a; font-size: 24rpx; }
-.notice-group { margin-top: 38rpx; padding: 8rpx 46rpx; background: #fff; }
-.notice-group-title { padding: 24rpx 0 12rpx; color: #737373; font-size: 23rpx; letter-spacing: .1em; }
-.notice-row { display: flex; align-items: center; gap: 24rpx; min-height: 122rpx; padding: 24rpx 0; border-top: 1px solid #f0f0f0; }
+page { background: #fff; }
+.notifications { padding: 8rpx 38rpx calc(54rpx + env(safe-area-inset-bottom)); }
+.notice-intro, .notice-feedback { margin: 20rpx 0; color: #6e6e6e; font-size: 25rpx; line-height: 1.55; }
+.notice-row { display: flex; align-items: center; gap: 22rpx; min-height: 104rpx; padding: 24rpx 0; border-bottom: 1rpx solid #e8e8e5; }
 .notice-copy { flex: 1; min-width: 0; }
-.notice-label { font-size: 29rpx; }
-.notice-detail { margin-top: 6rpx; color: #737373; font-size: 24rpx; }
+.notice-label { font-size: 28rpx; }
+.notice-detail { margin-top: 2rpx; color: #6e6e6e; font-size: 25rpx; }
 .notice-row switch { flex: none; transform: scale(.84); transform-origin: right center; }
-.notice-footnote { margin-top: 36rpx; font-size: 24rpx; }
 .notice-feedback { color: #355b4a; }
-.notice-error { color: #a22a2a; }
-.notice-state { padding: 56rpx 46rpx; color: #737373; text-align: center; }
-.notice-retry { display: block; width: fit-content; margin: 22rpx auto 0; padding: 16rpx 24rpx; border: 1px solid #323232; background: #fff; color: #323232; font-size: 26rpx; }
+.notice-error { color: #9a3c3b; }
+.notice-state { padding: 55rpx 0; color: #6e6e6e; text-align: center; }
+.notice-retry { display: flex; align-items: center; justify-content: center; min-height: 92rpx; margin: 22rpx 0 0; padding: 16rpx; border: 1rpx solid #2a2a2a; border-radius: 46rpx; background: #fff; color: #2a2a2a; font-size: 27rpx; }

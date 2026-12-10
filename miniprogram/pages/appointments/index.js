@@ -1,10 +1,14 @@
-const { configured } = require('../../lib/transport');
-const { cancelAppointment, listAppointments } = require('../../lib/booking');
+const { cancelAppointment, chinaDate, listAppointments } = require('../../lib/booking');
 const { formatStart, loadInvitations } = require('../../lib/events');
+const { getServiceRecords } = require('../../lib/concierge');
+const { syncMemberTabBar } = require('../../lib/member-tab');
 
 function serviceRow(item, now) {
   const timestamp = Date.parse(item.starts_at);
   const upcoming = item.status === 'confirmed' && timestamp > now;
+  const advisorAvailable = upcoming && item.can_contact_advisor === true;
+  const phone = typeof item.store_phone === 'string' ? item.store_phone.replace(/[\s()-]/g, '') : '';
+  const storePhone = upcoming && !advisorAvailable && /^\+?\d{5,20}$/.test(phone) ? phone : '';
   return {
     ...item,
     key: 'service-' + item.id,
@@ -16,14 +20,21 @@ function serviceRow(item, now) {
     statusLabel: upcoming ? '已确认' : ({ completed: '已完成', cancelled: '已取消' }[item.status] || '已过预约时间'),
     upcoming,
     timestamp,
-    primaryLabel: '联系顾问',
-    primaryUrl: '/pages/advisor/index',
+    primaryLabel: advisorAvailable ? '联系顾问' : storePhone ? '联系门店' : '',
+    primaryUrl: advisorAvailable ? '/pages/advisor/index' : '',
+    storePhone,
+    canEdit: upcoming && item.can_change === true,
   };
 }
 
 function eventRow(item, now) {
   const timestamp = Date.parse(item.starts_at);
-  const upcoming = item.status === 'confirmed' && (timestamp > now || item.can_check_in);
+  const active = item.status === 'confirmed' && item.event_status !== 'closed';
+  const checkInOpen = active && item.can_check_in === true && Number.isFinite(timestamp)
+    && chinaDate(timestamp) === chinaDate(now);
+  const upcoming = active && (timestamp > now || checkInOpen);
+  const canReply = upcoming && timestamp > now && item.can_respond === true;
+  const detailUrl = `/pages/invite/index?id=${item.id}`;
   const companions = item.companion_count ? ' · 携伴 1 位' : '';
   return {
     key: 'event-' + item.id,
@@ -32,11 +43,12 @@ function eventRow(item, now) {
     title: item.title,
     when: formatStart(item.starts_at) + companions,
     where: item.store,
-    statusLabel: upcoming ? '已确认' : item.status === 'attended' ? '已出席' : '活动已结束',
+    statusLabel: upcoming ? '已确认' : ({ attended: '已出席', no_show: '未出席' }[item.status] || '活动已结束'),
     upcoming,
     timestamp,
-    primaryLabel: item.can_check_in ? '查看签到码' : '查看活动',
-    primaryUrl: item.can_check_in ? `/pages/checkin/index?id=${item.id}` : `/pages/invite/index?id=${item.id}`,
+    primaryLabel: upcoming ? (checkInOpen ? '查看签到码' : '查看活动') : '',
+    primaryUrl: checkInOpen ? `/pages/checkin/index?id=${item.id}` : detailUrl,
+    replyUrl: canReply ? detailUrl + '&reply=1' : '',
   };
 }
 
@@ -51,20 +63,23 @@ function visibleItems(services, invitations, tab) {
 
 Page({
   data: {
-    demo: !configured,
     tab: 'upcoming',
     loading: true,
     needsJoin: false,
     error: '',
-    eventError: '',
+    recordError: '',
+    serviceRecords: [],
     cancelError: '',
     cancelling: null,
     items: [],
   },
 
   onShow() {
+    syncMemberTabBar(this);
     return this.load();
   },
+
+  onReady() { syncMemberTabBar(this); },
 
   async onPullDownRefresh() {
     try {
@@ -81,19 +96,17 @@ Page({
   async load() {
     if (this.data.cancelling) return;
     const cycle = this.loadCycle = (this.loadCycle || 0) + 1;
-    this.setData({ loading: true, needsJoin: false, error: '', eventError: '' });
+    this.setData({ loading: true, needsJoin: false, error: '', recordError: '', serviceRecords: [] });
     try {
-      const [services, eventResult] = await Promise.all([
-        listAppointments(),
-        loadInvitations().then((invitations) => ({ invitations })).catch(() => ({
-          invitations: [],
-          error: '活动预约暂时无法显示。',
-        })),
-      ]);
+      const [appointments, invitations, records] = await Promise.allSettled([listAppointments(), loadInvitations(), getServiceRecords()]);
       if (this.closed || this.loadCycle !== cycle) return;
-      this.services = services;
-      this.invitations = eventResult.invitations;
-      this.setData({ eventError: eventResult.error || '' });
+      this.services = appointments.value || [];
+      this.invitations = invitations.value || [];
+      this.setData({
+        recordError: records.status === 'rejected' && records.reason.status !== 404 ? records.reason.message : '',
+        serviceRecords: records.value || [],
+      });
+      if (appointments.status === 'rejected') throw appointments.reason;
       this.updateItems();
     } catch (error) {
       if (!this.closed && this.loadCycle === cycle) this.setData({
@@ -107,7 +120,7 @@ Page({
 
   selectTab(event) {
     const tab = event.currentTarget.dataset.tab;
-    if (tab !== 'upcoming' && tab !== 'history') return;
+    if (!['upcoming', 'history', 'services'].includes(tab)) return;
     this.setData({ tab, cancelError: '' });
     this.updateItems();
   },
@@ -116,10 +129,19 @@ Page({
     this.setData({ items: visibleItems(this.services || [], this.invitations || [], this.data.tab) });
   },
 
+  callStore(event) {
+    const id = Number(event.currentTarget.dataset.id);
+    const item = this.data.items.find((row) => row.type === 'service' && row.id === id);
+    if (item?.storePhone && item.timestamp > Date.now()) {
+      wx.makePhoneCall({ phoneNumber: item.storePhone });
+    }
+  },
+
   async cancelBooking(event) {
     if (this.data.cancelling || this.data.loading) return;
     const id = Number(event.currentTarget.dataset.id);
-    if (!this.data.items.some((item) => item.type === 'service' && item.id === id && item.can_change)) return;
+    if (!this.data.items.some((item) => item.type === 'service' && item.id === id && item.canEdit
+      && item.timestamp > Date.now())) return;
     this.setData({ cancelling: id, cancelError: '' });
     try {
       const approved = await new Promise((resolve) => wx.showModal({

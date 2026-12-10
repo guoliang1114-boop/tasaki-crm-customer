@@ -1,19 +1,21 @@
-<view class="category-preview">
-  <view class="category-header">
-    <text class="brand-wordmark">TASAKI</text>
-    <text class="category-preview-caption">分类接入预览</text>
-  </view>
-  <view class="category-layout">
-    <view class="category-reference-nav" aria-label="现有分类栏位置">
-      <text class="category-nav-label">现有分类</text>
+<view class="store-tab-page category-page">
+  <text class="category-title">商品分类</text>
+  <view class="category-list" aria-label="珠宝作品分类">
+    <view class="category-item">
+      <text class="category-name">戒指</text>
+      <text class="category-description">珍珠戒指、钻石戒指</text>
     </view>
-    <view class="category-main">
-      <view class="category-existing">
-        <text class="category-existing-title">品牌活动</text>
-        <text class="category-existing-caption">现有公开活动区</text>
-      </view>
-      <activity-entry />
+    <view class="category-item">
+      <text class="category-name">耳饰</text>
+      <text class="category-description">耳钉、耳环</text>
+    </view>
+    <view class="category-item">
+      <text class="category-name">项链</text>
+      <text class="category-description">吊坠、珍珠项链</text>
+    </view>
+    <view class="category-item">
+      <text class="category-name">手链与手镯</text>
+      <text class="category-description">珍珠手链、珠宝手镯</text>
     </view>
   </view>
-  <button class="category-back" bindtap="goToMember">返回「我的」</button>
 </view>

@@ -1,34 +1,41 @@
-<view class="account-preview">
-  <view class="preview-navigation">
-    <text>我的页面 · 接入预览</text>
-    <navigator url="/pages/category-preview/index">查看分类页 <text aria-hidden="true">›</text></navigator>
-  </view>
-
-  <view class="account-hero">
-    <text class="brand-wordmark">TASAKI</text>
-    <view class="account-jewel" aria-hidden="true">
-      <view class="account-pearls">
-        <view class="account-pearl"></view><view class="account-pearl"></view><view class="account-pearl"></view><view class="account-pearl"></view><view class="account-pearl"></view>
-      </view>
-      <view class="account-gold"></view>
+<import src="../../templates/member-state.wxml" />
+<view class="crm-page crm-content store-tab-page my-account">
+  <template is="member-state" data="{{loading, error, needsJoin}}" />
+  <block wx:if="{{member && !loading}}">
+    <view class="intro-card identity-row account-card">
+      <view class="identity-text"><text class="identity-name">{{member.name || '您好'}}</text><text class="crm-muted">{{member.label}}</text></view>
+      <navigator wx:if="{{hasMemberCode}}" class="identity-code" url="/pages/member-code/index">
+        <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
+      </navigator>
     </view>
-  </view>
+    <view class="crm-heading account-heading"><text>我的作品</text><navigator class="account-works-link" url="/pages/works/index">已购作品与保养记录 ›</navigator></view>
+    <navigator wx:if="{{works.length}}" url="/pages/works/index" class="account-works">
+      <view wx:for="{{works}}" wx:key="id" class="account-work">
+        <image src="{{item.imageUrl || item.illustration}}" mode="aspectFit" aria-hidden="true" />
+        <text>{{item.name}}</text><text wx:if="{{item.year}}" class="crm-muted">{{item.year}} 年</text>
+      </view>
+    </navigator>
+    <text wx:else class="crm-muted">{{worksError || '暂无已购作品。'}}</text>
 
-  <member-services show-greeting="{{true}}" bind:statechange="onServiceState">
-    <view class="account-shortcuts" aria-label="我的商城入口">
-      <view class="account-shortcut preview-context" aria-label="我的订单，现有商城入口">
-        <view class="account-icon order-icon" aria-hidden="true"></view>
-        <text>我的订单</text>
-      </view>
-      <button class="account-shortcut" disabled="{{services.loading || services.failed}}" bindtap="openAppointments">
-        <view class="account-icon calendar-icon" aria-hidden="true"></view>
-        <text>我的预约</text>
-      </button>
-      <view class="account-shortcut preview-context" aria-label="地址簿，现有商城入口">
-        <view class="account-icon address-icon" aria-hidden="true"></view>
-        <text>地址簿</text>
-      </view>
+    <view class="crm-heading">资料与设置</view>
+    <view class="crm-list">
+      <navigator url="/pages/profile/index" class="crm-row">
+        <view class="crm-row-body"><text>个人资料与纪念日</text><text class="crm-muted">{{anniversaryCount ? '已记录 ' + anniversaryCount + ' 个纪念日' : '管理个人资料和重要日子'}}</text></view>
+        <text class="crm-chevron" aria-hidden="true">›</text>
+      </navigator>
+      <navigator url="/pages/subscribe/index" class="crm-row">
+        <view class="crm-row-body"><text>消息订阅</text><text class="crm-muted">已开启 {{subscriptionCount}} 项通知偏好</text></view>
+        <text class="crm-chevron" aria-hidden="true">›</text>
+      </navigator>
+      <navigator url="/pages/advisor/index" class="crm-row">
+        <view class="crm-row-body"><text>专属顾问</text><text wx:if="{{member.advisor}}" class="crm-muted">{{member.advisor.name}} · {{member.advisor.store}}</text></view>
+        <text class="crm-chevron" aria-hidden="true">›</text>
+      </navigator>
     </view>
-    <view class="preview-context-note">订单与地址簿由现有商城页面提供</view>
-  </member-services>
+    <view class="crm-heading">更多</view>
+    <view class="crm-list">
+      <navigator url="/pages/join/index?privacy=1" class="crm-row"><text class="crm-row-body">隐私协议</text><text class="crm-chevron" aria-hidden="true">›</text></navigator>
+    </view>
+    <button class="crm-button crm-outline" bindtap="logout">退出登录</button>
+  </block>
 </view>

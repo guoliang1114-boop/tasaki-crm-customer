@@ -1,14 +1,19 @@
-const { read, write } = require('./storage');
-const { configured, request } = require('./transport');
+const { read, write, readPreview, writePreview, setPreviewAccount } = require('./storage');
+const { isSignedOut, localData, request, setSignedOut } = require('./transport');
 
 const key = 'member';
-const defaultSubscriptions = { appointment: false, activity: false, order: false, marketing: false };
+const defaultSubscriptions = { appointment: false, activity: false, order: false, benefit: false, marketing: false };
 const preferenceLabels = ['珍珠', '钻石', '彩色宝石', '樱花金', '黄金', '婚嫁', '礼赠', '高级珠宝'];
 const demoPolicy = {
   version: 'preview',
-  title: '演示隐私说明',
-  body: '本地演示使用虚构会员资料，只在当前设备保存体验结果。请在个人资料中使用示例信息。正式服务以发布后的会员条款和隐私政策为准。',
+  title: '隐私说明',
+  body: '授权后可以使用会员服务。您可以在「我的」中管理个人资料和通知设置。',
 };
+const sampleBenefits = [
+  { id: 1, name: '生日礼遇', description: '生日当月可向精品店了解礼遇' },
+  { id: 2, name: '新品优先鉴赏', description: '预约鉴赏新系列作品' },
+  { id: 3, name: '珍珠项链养护', description: '可预约精品店养护服务' },
+];
 
 function guest() {
   return {
@@ -18,49 +23,133 @@ function guest() {
 }
 
 function isBound(member) {
-  return ['prospect', 'member'].includes(member.status);
+  return ['prospect', 'member'].includes(member?.status);
 }
 
-function demoMember() {
-  return read(key, guest());
+function displayMember(member) {
+  const since = /^(\d{4})-(\d{2})-\d{2}$/.exec(member.member_since || '');
+  const store = typeof member.store === 'string' ? { name: member.store } : member.store || null;
+  return {
+    ...member,
+    store,
+    label: [
+      member.status === 'member' ? 'TASAKI 会员' : 'TASAKI 客户',
+      store?.name,
+      since ? `${since[1]} 年 ${Number(since[2])} 月入会` : '',
+    ].filter(Boolean).join(' · '),
+  };
 }
 
-function enrollDemo(agreed) {
-  if (configured || !agreed) throw new Error('请阅读并同意演示隐私说明。');
-  const current = demoMember();
+async function getPrivacyPolicy() {
+  const policy = localData ? demoPolicy : await request('/api/customer/privacy/current/', { anonymous: true });
+  if (!policy?.version) throw new Error('会员协议正在准备中。');
+  return policy;
+}
+
+function enteredPhone(phone) {
+  const value = phone.trim();
+  if (!value) throw new Error('请输入手机号。');
+  return value;
+}
+
+function previewPhone(phone) {
+  const compact = phone.replace(/[\s\-()]/g, '').replace(/^00/, '+');
+  if (!/^\+?[0-9]{1,15}$/.test(compact)) throw new Error('请输入数字测试号码。');
+  return compact.replace(/^\+86(?=1[0-9]{10}$)/, '');
+}
+
+async function sendPhoneCode(phone) {
+  return request('/api/customer/phone/code/', { method: 'POST', data: { phone: enteredPhone(phone) } });
+}
+
+async function signInWithWechat() {
+  const member = await request('/api/customer/me/', { restoreSession: true });
+  setSignedOut(false);
+  return member;
+}
+
+async function enrollWithPhone(phone, code, policyVersion, { profile } = {}) {
+  phone = enteredPhone(phone);
+  if (!/^[0-9]{4,8}$/.test(code)) throw new Error('请输入验证码。');
+  if (!policyVersion) throw new Error('请阅读并同意隐私说明。');
+  let member;
+  if (localData) {
+    if (code !== '6666') throw new Error('验证码不正确，请重新输入。');
+    phone = previewPhone(phone);
+    const account = previewAccountForPhone(phone);
+    member = enrollPreviewMember(phone, account, profile);
+    setPreviewAccount(account);
+  } else {
+    const data = { phone, sms_code: code, policy_version: policyVersion };
+    member = await request('/api/customer/join/', { method: 'POST', data });
+  }
+  if (isBound(member) || member.status === 'pending') setSignedOut(false);
+  return member;
+}
+
+function maskPhone(phone) {
+  if (phone.length < 8) return '****' + (phone.length < 5 ? '' : phone.slice(-2));
+  return phone.slice(0, 3) + ' **** ' + phone.slice(-4);
+}
+
+function previewAccountForPhone(phone) {
+  const legacyPhone = read('preview-legacy-phone', '');
+  if (legacyPhone) return legacyPhone === phone ? '' : phone;
+
+  const legacyMember = read(key, null);
+  if (isBound(legacyMember) && legacyMember.phone_masked === maskPhone(phone)) {
+    write('preview-legacy-phone', phone);
+    return '';
+  }
+  return phone;
+}
+
+function demoMember(account) {
+  const member = readPreview(key, guest(), account);
+  return member.status === 'member' ? { ...member, benefits: sampleBenefits } : member;
+}
+
+function enrollPreviewMember(phone, account, profile) {
+  const current = demoMember(account);
   if (isBound(current)) return current;
-  return write(key, {
+  return writePreview(key, {
     ...guest(),
     status: 'member',
-    name: '陈女士',
-    phone_masked: '138 **** 5678',
-    birthday: '1990-03-12',
+    name: profile?.name || '陈女士',
+    phone_masked: maskPhone(phone),
+    birthday: profile?.birthday || '1990-03-12',
     preferences: ['珍珠', '礼赠'],
     anniversaries: [{ title: '结婚纪念日', date: '2020-12-10' }],
-    benefits: [
-      { id: 1, name: '生日礼遇', description: '演示礼遇，向您致以生日祝福' },
-      { id: 2, name: '新品优先鉴赏', description: '演示礼遇，新系列鉴赏体验' },
-      { id: 3, name: '珍珠项链养护', description: '演示礼遇，珍爱您的珠宝作品' },
-    ],
-  });
+    benefits: sampleBenefits,
+  }, account);
 }
 
 async function getMember() {
-  return configured ? request('/api/customer/me/') : demoMember();
+  if (isSignedOut()) return guest();
+  return localData ? demoMember() : request('/api/customer/me/');
 }
 
+async function getBenefits(member) {
+  if (localData) return member.benefits || [];
+  const result = await request('/api/customer/benefits/');
+  if (!Array.isArray(result?.benefits)) throw new Error('暂时无法读取礼遇。');
+  return result.benefits;
+}
+
+function logoutMember() { setSignedOut(true); }
+
 async function saveProfile(profile) {
-  if (configured) return request('/api/customer/profile/', { method: 'POST', data: profile });
+  if (!localData) return request('/api/customer/profile/', { method: 'PATCH', data: profile });
   const member = demoMember();
-  if (!isBound(member)) throw new Error('请先完成体验入会。');
-  return write(key, { ...member, ...profile });
+  if (isSignedOut() || !isBound(member)) throw new Error('请先登录会员账号。');
+  return writePreview(key, { ...member, ...profile });
 }
 
 async function saveSubscriptions(preferences) {
-  if (configured) return request('/api/customer/subscriptions/', { method: 'POST', data: preferences });
+  if (!localData) return request('/api/customer/subscriptions/', { method: 'PATCH', data: preferences });
   const member = demoMember();
-  if (!isBound(member)) throw new Error('请先完成体验入会。');
-  return write(key, { ...member, subscriptions: { ...defaultSubscriptions, ...member.subscriptions, ...preferences } });
+  if (isSignedOut() || !isBound(member)) throw new Error('请先登录会员账号。');
+  return writePreview(key, { ...member, subscriptions: { ...defaultSubscriptions, ...member.subscriptions, ...preferences } });
 }
 
 function formatMonthDay(date) {
@@ -76,4 +165,4 @@ function dateToday() {
   return today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
 }
 
-module.exports = { dateToday, defaultSubscriptions, demoPolicy, enrollDemo, formatMonthDay, getMember, isBound, preferenceLabels, saveProfile, saveSubscriptions };
+module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getBenefits, getMember, getPrivacyPolicy, isBound, logoutMember, preferenceLabels, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };

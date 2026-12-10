@@ -1,0 +1,22 @@
+<import src="../../templates/member-state.wxml" />
+<view class="crm-page crm-content store-tab-page">
+  <template is="member-state" data="{{loading, error, needsJoin}}" />
+  <block wx:if="{{member && !loading}}">
+    <text class="crm-muted events-intro">为您保留的私享活动，可在回执截止前修改回复。</text>
+    <navigator wx:for="{{current}}" wx:key="id" url="/pages/invite/index?id={{item.id}}" class="event-card">
+      <image class="event-art" src="/assets/member/event-night.png" mode="aspectFill" aria-hidden="true" />
+      <text class="event-kicker">专属邀请函 · {{item.startLabel}}</text>
+      <text class="event-title">{{item.title}}</text>
+      <view class="event-footer"><text>{{item.store}}</text><text class="crm-pill {{item.status === 'invited' ? 'crm-pill-line' : ''}}">{{item.statusLabel}}</text></view>
+    </navigator>
+    <view wx:if="{{!current.length}}" class="crm-muted crm-state">暂无待参加的活动。</view>
+    <view class="crm-heading">往期活动</view>
+    <view wx:if="{{history.length}}" class="crm-list">
+      <navigator wx:for="{{history}}" wx:key="id" url="/pages/invite/index?id={{item.id}}" class="crm-row">
+        <view class="crm-row-body"><text>{{item.title}}</text><text class="crm-muted">{{item.startLabel}}</text></view>
+        <text class="crm-pill crm-pill-neutral">{{item.statusLabel}}</text>
+      </navigator>
+    </view>
+    <text wx:else class="crm-muted">暂无往期活动。</text>
+  </block>
+</view>

@@ -1,0 +1,11 @@
+<template name="member-state">
+  <ring-loading wx:if="{{loading}}" text="正在载入…" />
+  <view wx:elif="{{needsJoin}}" class="crm-state">
+    <text class="crm-muted">请登录会员账号后继续。</text>
+    <navigator class="crm-button" url="/pages/home/index" open-type="switchTab">前往首页登录</navigator>
+  </view>
+  <view wx:elif="{{error}}" class="crm-state">
+    <text class="crm-error" role="alert">{{error}}</text>
+    <button class="crm-button crm-outline" bindtap="load">重新加载</button>
+  </view>
+</template>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>活动详情 · TASAKI CRM</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">TASAKI <span>CRM</span></a>
+    <div class="topbar-tools">
+      <a class="gallery-link" href="../index.html">设计总览</a>
+      <span class="operator"><span class="operator-avatar" aria-hidden="true">C</span><span>CRM 运营<small>CRM 专员</small></span></span>
+    </div>
+  </header>
+  <div class="workspace">
+    <nav class="sidebar" aria-label="CRM 导航">
+      <a href="../pages/PC_Home.dc.html">首页</a>
+      <a href="../pages/PC_Customers.dc.html">客户数据中心</a>
+      <a href="../pages/PC_Merge.dc.html">合并去重</a>
+      <a href="../pages/PC_Tags.dc.html">标签管理</a>
+      <a href="../pages/PC_Segments.dc.html">人群圈选</a>
+      <a href="list.html" class="active">活动管理</a>
+      <a href="journeys.html">邀约旅程</a>
+      <a href="../pages/PC_Loyalty.dc.html">等级规则</a>
+      <a href="../pages/PC_Benefits.dc.html">权益目录</a>
+      <span class="sidebar-label">门店</span>
+      <a href="../pages/PC_Reports.dc.html">报表中心</a>
+    </nav>
+
+    <main id="event-detail">
+      <nav class="breadcrumbs" aria-label="当前位置">
+        <a href="list.html">活动管理</a><span aria-hidden="true">/</span><span id="detail-crumb" aria-current="page">活动详情</span>
+      </nav>
+      <div class="page-heading">
+        <div>
+          <h1 id="detail-title">活动详情</h1>
+          <p id="detail-subtitle"></p>
+        </div>
+        <div class="heading-actions">
+          <a class="button" href="list.html">返回活动列表</a>
+          <a class="button primary" id="edit-event-link" hidden>编辑活动</a>
+        </div>
+      </div>
+      <div id="notice" class="notice form-notice" role="status" hidden></div>
+      <form class="panel activity-editor" id="edit-form" hidden>
+        <h2>活动信息</h2>
+        <div class="form-grid">
+          <label class="field wide">
+            <span>活动名称 <span class="required" aria-hidden="true">*</span></span>
+            <input name="name" maxlength="150" required>
+          </label>
+          <label class="field">
+            <span>活动类型 <span class="required" aria-hidden="true">*</span></span>
+            <select name="venue" required>
+              <option value="store">门店活动</option>
+              <option value="external">非门店活动</option>
+            </select>
+          </label>
+          <label class="field" data-venue="store" hidden>
+            <span>门店 <span class="required" aria-hidden="true">*</span></span>
+            <select name="store" required disabled>
+              <option value="">请选择门店</option>
+            </select>
+          </label>
+          <label class="field" data-venue="external" hidden>
+            <span>活动地址 <span class="required" aria-hidden="true">*</span></span>
+            <input name="address" maxlength="250" required disabled>
+          </label>
+          <label class="field">
+            <span>起始日期 <span class="required" aria-hidden="true">*</span></span>
+            <input name="date" type="datetime-local" required>
+          </label>
+          <label class="field">
+            <span>截止日期 <span class="required" aria-hidden="true">*</span></span>
+            <input name="endDate" type="datetime-local" required>
+            <small id="missing-end-date" hidden>此前未设置截止日期。</small>
+          </label>
+          <label class="field">
+            <span>活动容量 <span class="required" aria-hidden="true">*</span></span>
+            <input name="capacity" type="number" min="1" max="100000" required>
+          </label>
+          <label class="field wide">
+            <span>邀约人群</span>
+            <select name="audience" aria-describedby="editor-audience-hint">
+              <option value="">稍后添加来宾</option>
+            </select>
+            <small id="editor-audience-hint"></small>
+          </label>
+          <label class="field wide">
+            <span>说明</span>
+            <textarea name="notes" rows="3" maxlength="3000"></textarea>
+          </label>
+        </div>
+        <div class="form-actions editor-actions" id="editor-actions">
+          <button class="button" type="submit" data-action="save-draft">保存为草稿</button>
+          <button class="button primary" type="submit">发布</button>
+          <a class="button" id="cancel-edit">取消</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

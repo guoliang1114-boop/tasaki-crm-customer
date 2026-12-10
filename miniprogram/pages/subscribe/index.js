@@ -1,27 +1,16 @@
-const { configured } = require('../../lib/transport');
 const { defaultSubscriptions, getMember, isBound, saveSubscriptions } = require('../../lib/membership');
 
-const groups = [
-  {
-    title: '服务通知',
-    items: [
-      { key: 'appointment', label: '预约与到店提醒', detail: '预约确认、改期与到店提醒' },
-      { key: 'activity', label: '活动签到与回执', detail: '邀请函回执确认与活动提醒' },
-      { key: 'order', label: '订单与售后进度', detail: '订单、保养与维修进度更新' },
-    ],
-  },
-  {
-    title: '礼遇与资讯',
-    items: [
-      { key: 'marketing', label: '礼遇与品牌资讯', detail: '生日与纪念日礼遇、新品发布与品牌活动' },
-    ],
-  },
+const options = [
+  { key: 'activity', label: '活动邀请', detail: '新品鉴赏会、私享活动' },
+  { key: 'appointment', label: '预约提醒', detail: '预约确认、改期与到店提醒' },
+  { key: 'benefit', label: '礼遇提醒', detail: '生日与纪念日礼遇开放时' },
+  { key: 'marketing', label: '新品资讯', detail: '新系列发布' },
 ];
 
 Page({
   data: {
-    demo: !configured, loading: true, error: '', saveError: '', saving: false, saved: false,
-    editable: false, member: null, preferences: { ...defaultSubscriptions }, groups,
+    loading: true, error: '', saveError: '', saving: false, saved: false,
+    editable: false, member: null, preferences: { ...defaultSubscriptions }, options,
   },
 
   onLoad() {

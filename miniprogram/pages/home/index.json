@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "TASAKI 会员",
+  "navigationBarBackgroundColor": "#F6F5F4",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "phone-enrollment": "/components/phone-enrollment/index"
+  }
+}

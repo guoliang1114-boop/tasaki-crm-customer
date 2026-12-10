@@ -1,0 +1,14 @@
+<view class="crm-page crm-content">
+  <view wx:if="{{member}}" class="member-pass">
+    <image src="/assets/member/strand.png" mode="widthFix" aria-hidden="true" />
+    <view class="member-pass-name"><text class="identity-name">{{member.name}}</text><text class="crm-muted">{{member.store.name}}</text></view>
+  </view>
+  <ring-loading wx:if="{{loading}}" text="正在读取会员码…" />
+  <view wx:elif="{{error}}" class="crm-state">
+    <text class="crm-error" role="alert">{{error}}</text><button class="crm-button crm-outline" bindtap="load">重新获取</button>
+  </view>
+  <block wx:elif="{{hasCode}}">
+    <canvas type="2d" id="member-code" class="member-code-canvas" aria-label="动态会员二维码" />
+    <view class="crm-muted member-pass-caption">到店出示，顾问可查看您的资料与礼遇 · {{secondsLeft}} 秒后刷新</view>
+  </block>
+</view>

@@ -1,5 +1,7 @@
-const { configured } = require('../../lib/transport');
+const { drawQrCode } = require('../../lib/qr-canvas');
+const { localData } = require('../../lib/transport');
 const { invitationView, loadInvitation, loadInvitations, loadCheckInCode } = require('../../lib/events');
+const { getMember } = require('../../lib/membership');
 
 function unavailableMessage(invitation) {
   if (invitation.status === 'attended') return '您已完成签到。';
@@ -9,11 +11,11 @@ function unavailableMessage(invitation) {
 
 Page({
   data: {
-    demo: !configured,
     loading: true,
     error: '',
     needsJoin: false,
     invitation: null,
+    attendeeName: '',
     hasCode: false,
     codeReady: false,
     secondsLeft: 0,
@@ -58,6 +60,9 @@ Page({
     const generation = this.generation = (this.generation || 0) + 1;
     this.clearCode();
     this.setData({ loading: true, error: '', needsJoin: false, hasCode: false, codeReady: false, secondsLeft: 0 });
+    getMember().then((member) => {
+      if (this.generation === generation) this.setData({ attendeeName: member.name || '' });
+    }).catch(() => {});
     try {
       let invitation;
       if (this.invitationId) {
@@ -71,7 +76,11 @@ Page({
         invitation: invitation ? invitationView(invitation) : null,
         message: invitation ? unavailableMessage(invitation) : '',
       });
-      if (!configured || !invitation || !invitation.can_check_in) return;
+      if (!invitation || !invitation.can_check_in) return;
+      if (localData) {
+        this.setData({ message: '现场签到码暂不可用，请联系顾问。' });
+        return;
+      }
 
       try {
         const result = await loadCheckInCode(invitation.id);
@@ -128,25 +137,7 @@ Page({
         return;
       }
       try {
-        const result = results && results[0];
-        if (!result || !result.node) throw new Error('Canvas unavailable');
-        const windowInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-        const width = Math.floor(Math.min(result.width, result.height) * windowInfo.pixelRatio);
-        const moduleSize = Math.floor(width / (code.matrix.length + 8));
-        if (moduleSize < 1) throw new Error('Canvas too small');
-        const origin = Math.floor((width - moduleSize * code.matrix.length) / 2);
-        const canvas = result.node;
-        canvas.width = width;
-        canvas.height = width;
-        const context = canvas.getContext('2d');
-        context.fillStyle = '#ffffff';
-        context.fillRect(0, 0, width, width);
-        context.fillStyle = '#141b24';
-        code.matrix.forEach((row, y) => {
-          row.forEach((dark, x) => {
-            if (dark) context.fillRect(origin + x * moduleSize, origin + y * moduleSize, moduleSize, moduleSize);
-          });
-        });
+        drawQrCode(results?.[0], code.matrix);
         this.setData({ codeReady: true });
       } catch {
         this.clearCode();

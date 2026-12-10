@@ -1,5 +1,5 @@
-const { configured } = require('../../lib/transport');
 const { invitationView, loadInvitation, loadInvitations, saveRsvp } = require('../../lib/events');
+const { getMember } = require('../../lib/membership');
 
 const replies = [
   { value: 'confirmed', label: '出席' },
@@ -9,22 +9,24 @@ const replies = [
 
 Page({
   data: {
-    demo: !configured,
     loading: true,
     saving: false,
     needsJoin: false,
     error: '',
     feedback: '',
     invitation: null,
+    memberName: '',
     choices: [],
     selectedIndex: 0,
     replies,
     draftStatus: '',
     companion: false,
+    editingReply: false,
   },
 
   onLoad(query = {}) {
     this.invitationId = query.id || '';
+    this.focusReply = query.reply === '1';
   },
 
   onShow() {
@@ -41,12 +43,15 @@ Page({
 
   returnFromInvite() {
     if (getCurrentPages().length > 1) wx.navigateBack();
-    else wx.reLaunch({ url: '/pages/member/index' });
+    else wx.switchTab({ url: '/pages/events/index' });
   },
 
   async load() {
     const generation = this.generation = (this.generation || 0) + 1;
     this.setData({ loading: true, saving: false, needsJoin: false, error: '', feedback: '' });
+    getMember().then((member) => {
+      if (this.generation === generation) this.setData({ memberName: member.name || '' });
+    }).catch(() => {});
     try {
       if (this.invitationId) {
         const invitation = await loadInvitation(this.invitationId);
@@ -65,7 +70,13 @@ Page({
       if (this.generation !== generation) return;
       this.showError(error);
     } finally {
-      if (this.generation === generation) this.setData({ loading: false });
+      if (this.generation === generation) {
+        this.setData({ loading: false }, () => {
+          if (this.generation !== generation || !this.focusReply || !this.data.invitation?.can_respond) return;
+          this.focusReply = false;
+          wx.pageScrollTo({ selector: '#invite-rsvp', duration: 0 });
+        });
+      }
     }
   },
 
@@ -82,9 +93,15 @@ Page({
     this.selectedId = invitation ? invitation.id : undefined;
     this.setData({
       invitation: invitation ? invitationView(invitation) : null,
+      replyTitle: { confirmed: '我们已为您预留席位', tentative: '已记录您的回复', declined: '期待下次相见', waitlist: '已为您登记候补' }[status] || '',
       draftStatus: replies.some((reply) => reply.value === status) ? status : '',
       companion: status === 'confirmed' && invitation.companion_count === 1,
+      editingReply: Boolean(invitation?.can_respond && (status === 'invited' || this.focusReply)),
     });
+  },
+
+  editReply() {
+    if (this.data.invitation?.can_respond) this.setData({ editingReply: true, feedback: '' });
   },
 
   chooseInvitation(event) {
@@ -123,7 +140,7 @@ Page({
       if (this.generation !== generation) return;
       if (this.invitations) this.invitations[this.data.selectedIndex] = updated;
       this.setInvitation(updated);
-      this.setData({ feedback: configured ? '回执已提交。' : '回执已保存在本机。' });
+      this.setData({ feedback: '回执已提交。' });
     } catch (error) {
       if (this.generation !== generation) return;
       if (error.code === 'rsvp_closed') {

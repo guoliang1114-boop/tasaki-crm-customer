@@ -1,0 +1,3 @@
+<view class="ring-loading" role="status" aria-live="polite" aria-label="{{text || '正在加载'}}">
+  <image class="ring-loading-ring" src="/assets/member/loading-ring.png" mode="aspectFit" aria-hidden="true" />
+</view>

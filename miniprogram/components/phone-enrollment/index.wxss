@@ -1,0 +1,46 @@
+.phone-enrollment { margin-top: 24rpx; }
+.phone-field { display: block; margin-bottom: 20rpx; }
+.phone-label { display: block; margin-bottom: 8rpx; color: #323232; font-size: 26rpx; }
+.phone-field input, .phone-picker {
+  box-sizing: border-box;
+  width: 100%;
+  height: 78rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #d8dedb;
+  border-radius: 14rpx;
+  background: #fff;
+  color: #2a2a2a;
+  font-size: 28rpx;
+}
+.phone-picker { display: flex; align-items: center; }
+.phone-picker-placeholder { color: #777; }
+.phone-error, .phone-pending { display: block; margin: 14rpx 0; font-size: 25rpx; }
+.phone-error { color: #9a3c3b; }
+.phone-pending { color: #486f5f; }
+.phone-submit {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 86rpx;
+  align-items: center;
+  justify-content: center;
+  margin: 22rpx 0 0;
+  padding: 16rpx 22rpx;
+  border-radius: 46rpx;
+  background: #2a2a2a;
+  color: #fff;
+  font-size: 28rpx;
+  line-height: 1.3;
+}
+.phone-submit::after { border: 0; }
+.phone-submit[disabled] { background: #efefed; color: #646864; }
+.phone-modes { display: flex; margin-top: 25rpx; border-bottom: 1rpx solid #d8dedb; }
+.phone-mode { flex: 1; margin: 0; padding: 19rpx 8rpx; border-radius: 0; border-bottom: 3rpx solid transparent; background: transparent; color: #646864; font-size: 27rpx; }
+.phone-mode-active { border-bottom-color: #2a2a2a; color: #2a2a2a; font-weight: 600; }
+.phone-mode::after, .phone-send::after { border: 0; }
+.phone-code-row { display: flex; align-items: center; gap: 12rpx; }
+.phone-code-row input { flex: 1; min-width: 0; }
+.phone-send { flex: none; width: auto; min-height: 78rpx; margin: 0; padding: 15rpx 18rpx; border-radius: 14rpx; background: #e3f0ea; color: #2f5a49; font-size: 23rpx; }
+.phone-modes button.phone-mode { width: auto; }
+.phone-code-row button.phone-send { width: auto; }
+.phone-enrollment button.phone-submit { width: 100%; }

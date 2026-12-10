@@ -1,0 +1,6 @@
+@import "../../styles/member.wxss";
+.member-pass { position: relative; height: 250rpx; overflow: hidden; margin-top: 16rpx; border: 1rpx solid #e1e9e4; border-radius: 34rpx; background: linear-gradient(150deg, #fff, #e3f0ea); }
+.member-pass image { position: absolute; top: -42rpx; left: 0; width: 100%; }
+.member-pass-name { position: absolute; right: 32rpx; bottom: 24rpx; left: 32rpx; }
+.member-code-canvas { display: block; width: 424rpx; height: 424rpx; margin: 15rpx auto; }
+.member-pass-caption { text-align: center; }
