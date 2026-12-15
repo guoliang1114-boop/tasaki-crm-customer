@@ -1,0 +1,44 @@
+<view class="portal">
+  <block wx:if="{{mode === 'list'}}">
+    <navigator url="/pages/journal/index?new=1" class="write">＋ 写笔记</navigator>
+    <view class="participation-row"><input style="flex:3" placeholder="搜索标题、内容或关联作品" maxlength="100" value="{{q}}" data-key="q" bindinput="change" confirm-type="search" bindconfirm="list" disabled="{{busy}}"/><button bindtap="list" disabled="{{busy}}">搜索</button></view>
+    <view class="ranges"><text wx:for="{{periods}}" wx:key="*this" data-i="{{index}}" class="{{period === index ? 'active' : ''}}" bindtap="period">{{item}}</text></view>
+    <view class="participation-row" wx:if="{{period === 4}}">
+      <picker mode="date" data-key="start" value="{{start}}" end="{{end}}" bindchange="change" disabled="{{busy}}">{{start}}</picker>至
+      <picker mode="date" data-key="end" value="{{end}}" start="{{start}}" bindchange="change" disabled="{{busy}}">{{end}}</picker>
+    </view>
+    <view class="participation-row"><text style="flex:1" class="hint">共 {{notes.length}} 篇</text><button bindtap="summarize" disabled="{{busy || !notes.length}}">AI 智能总结</button></view>
+    <text wx:if="{{!notes.length && !busy && !feedback}}" class="hint">没有符合条件的笔记，试试其他时间段。</text>
+    <navigator wx:for="{{notes}}" wx:key="id" url="/pages/journal/index?id={{item.id}}" class="section">
+      <text class="hint">{{item.date}}　·　{{item.shared ? '已分享给顾问' : '仅自己可见'}}</text>
+      <text class="headline">{{item.title}}</text><text class="hint">{{item.text}}</text>
+    </navigator>
+  </block>
+  <block wx:elif="{{mode === 'edit'}}">
+    <text class="hint">保存后仅自己可见，编辑后需重新授权分享。</text>
+    <input placeholder="标题（选填）" value="{{title}}" maxlength="100" data-key="title" bindinput="change"/>
+    <textarea placeholder="写下今天的感受…" value="{{draft}}" maxlength="4000" bindinput="editNote" disabled="{{recording || processing}}"/>
+    <button bindtap="dictate" disabled="{{busy || processing}}">{{processing ? '正在识别' : recording ? '结束录音并转为文字' : '语音转文字'}}</button>
+    <text class="hint">由微信同声传译处理语音，每次最多 60 秒。请核对后保存，CRM 仅接收文字。</text>
+    <picker range="{{topics}}" bindchange="pick">{{topic || '关联活动、作品或到店体验'}} ›</picker>
+    <image wx:if="{{photo}}" class="photo" src="{{photo}}" mode="widthFix"/>
+    <view class="participation-row"><button bindtap="photo" disabled="{{recording || processing}}">{{photo ? '更换照片' : '添加照片'}}</button><button wx:if="{{photo}}" bindtap="removePhoto">移除照片</button></view>
+    <button class="main" bindtap="save" disabled="{{busy || recording || processing}}">保存笔记</button>
+  </block>
+  <block wx:elif="{{mode === 'detail' && note}}">
+    <text class="headline">{{note.title}}</text><text class="hint">{{note.date}}　{{note.topic}}</text>
+    <view class="section bodytext">{{note.text}}</view><image wx:if="{{photo}}" class="photo" src="{{photo}}" mode="widthFix"/>
+    <view class="summary">{{note.shared ? '已授权分享给专属顾问' : '仅自己可见'}}</view>
+    <button data-action="{{note.shared ? 'revoke' : 'share'}}" bindtap="confirm" disabled="{{busy}}">{{note.shared ? '撤销分享' : '分享给专属顾问'}}</button>
+    <view class="participation-row"><button bindtap="edit" disabled="{{busy}}">编辑</button><button data-action="delete" bindtap="confirm" disabled="{{busy}}">删除</button></view>
+  </block>
+  <block wx:elif="{{mode === 'summary'}}">
+    <view class="summary"><text class="hint">AI 智能总结 · 仅自己可见</text><text class="headline">{{summary.count}} 篇笔记回顾</text><text class="block">{{summary.overview}}</text><text class="hint">以下为重点原句，点击查看原文。</text></view>
+    <navigator class="section" wx:for="{{summary.highlights}}" wx:key="id" url="/pages/journal/index?id={{item.id}}">
+      <text class="hint">{{item.date}}　/　{{item.title}} ›</text><text class="block">{{item.text}}</text>
+    </navigator>
+    <button bindtap="list">返回我的笔记</button>
+  </block>
+  <text class="alert block" wx:if="{{feedback}}">{{feedback}}</text>
+  <ring-loading wx:if="{{busy}}" text="正在处理…"/>
+</view>

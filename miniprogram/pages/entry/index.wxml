@@ -1,0 +1,34 @@
+<view class="portal">
+  <block wx:if="{{info}}">
+    <view class="cover">
+      <image src="/assets/member/event-night.png" mode="aspectFill"/>
+      <text>{{info.direct ? '好友邀请您一同出席' : 'TASAKI · 活动分享'}}</text>
+      <text class="headline">{{info.title}}</text><text>{{info.startLabel}}</text><text>{{info.store}}</text>
+    </view>
+    <view class="summary">{{info.direct ? '接受后占用邀请人的一个携伴名额。' : '独立报名，不占用分享人的携伴名额。'}}{{info.approval ? '报名后需等待审核。' : ''}}</view>
+    <text wx:if="{{!info.available}}" class="block">当前仅可浏览，报名未开放或名额已用完。</text>
+    <navigator wx:elif="{{!info.member && !info.allow_visitors}}" url="/pages/join/index">仅限会员，请登录或入会 ›</navigator>
+    <block wx:else>
+      <block wx:if="{{!info.member}}">
+        <text class="hint">无需注册会员</text>
+        <input placeholder="来宾称呼" maxlength="60" data-key="name" bindinput="field"/>
+        <input placeholder="手机号" data-key="phone" bindinput="field"/>
+        <view class="participation-row"><input style="flex:1" placeholder="短信验证码" type="number" maxlength="8" data-key="sms_code" bindinput="field"/><button disabled="{{busy}}" bindtap="send">获取验证码</button></view>
+        <checkbox-group bindchange="consent"><label class="hint"><checkbox value="yes"/>同意将称呼、手机号和报名记录用于本次活动登记、创建或匹配客户档案及签到，不自动入会。</label></checkbox-group>
+      </block>
+      <button class="main" disabled="{{busy}}" bindtap="register">{{info.direct ? '接受邀请并登记' : (info.approval ? '提交报名申请' : '确认报名')}}</button>
+    </block>
+  </block>
+  <view wx:for="{{passes}}" wx:key="pass_id" class="section">
+    <text class="headline">{{item.title}}</text><text class="block">{{item.store}} · {{item.startLabel}}</text>
+    <view class="summary">{{item.status === 'waitlist' ? '等待审核' : item.statusLabel}}</view>
+    <block wx:if="{{item.status === 'confirmed'}}">
+      <navigator class="block" url="/pages/scan/index?event={{item.event}}">扫描现场码签到 ›</navigator>
+      <navigator class="block" url="/pages/checkin/index?pass={{item.pass_id}}">出示个人签到码 ›</navigator>
+    </block>
+  </view>
+  <text wx:if="{{!busy && !info && !passes.length && !error}}" class="block">暂无好友报名记录。</text>
+  <text class="block alert">{{error}}</text>
+  <button bindtap="onShow" loading="{{busy}}" disabled="{{busy}}">刷新报名状态</button>
+  <navigator open-type="switchTab" url="/pages/events/index">返回活动 ›</navigator>
+</view>

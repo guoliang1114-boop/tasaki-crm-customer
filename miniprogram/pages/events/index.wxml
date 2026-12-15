@@ -1,5 +1,6 @@
 <import src="../../templates/member-state.wxml" />
 <view class="crm-page crm-content store-tab-page">
+  <view class="participation-row"><navigator url="/pages/scan/index">扫描现场码签到</navigator><navigator url="/pages/entry/index">好友邀请与报名记录 ›</navigator></view>
   <template is="member-state" data="{{loading, error, needsJoin}}" />
   <block wx:if="{{member && !loading}}">
     <text class="crm-muted events-intro">为您保留的私享活动，可在回执截止前修改回复。</text>

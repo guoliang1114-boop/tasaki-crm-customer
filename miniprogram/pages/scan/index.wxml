@@ -1,0 +1,13 @@
+<view class="portal">
+  <block wx:if="{{result}}">
+    <view class="cover"><image src="/assets/member/event-night.png" mode="aspectFill"/><text class="headline">{{result.title}}</text><text>{{result.time}}</text><text>{{result.store}}</text></view>
+    <block wx:if="{{result.status === 'attended'}}">
+      <view class="summary">签到成功，欢迎莅临。</view>
+      <button wx:if="{{result.member}}" class="main" bindtap="write">记录活动感受</button>
+    </block>
+    <button wx:else class="main" bindtap="confirm" disabled="{{busy}}">确认签到</button>
+  </block>
+  <text wx:if="{{error}}" class="block alert">{{error}}</text>
+  <button wx:if="{{!result}}" bindtap="scan" loading="{{busy}}" disabled="{{busy}}">扫描现场活动码</button>
+  <navigator open-type="switchTab" url="/pages/events/index">返回活动 ›</navigator>
+</view>

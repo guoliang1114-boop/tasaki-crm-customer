@@ -1,0 +1,6 @@
+.write { background:#323232; color:white; text-align:center; padding:24rpx; }
+.ranges { display:flex; border-bottom:1px solid #dedfe0; }
+.ranges text { flex:1; padding:16rpx 0; text-align:center; font-size:25rpx; }
+.ranges .active { border-bottom:2px solid #323232; }
+.photo { width:100%; margin-top:22rpx; }
+.bodytext { white-space:pre-wrap; line-height:1.9; overflow-wrap:anywhere; }

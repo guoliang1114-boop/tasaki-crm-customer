@@ -22,7 +22,8 @@ Page({
   },
 
   onLoad(query = {}) {
-    this.invitationId = query.id || '';
+    this.pass = Boolean(query.pass);
+    this.invitationId = query.pass || query.id || '';
   },
 
   onShow() {
@@ -47,6 +48,7 @@ Page({
   },
 
   openInvitation() {
+    if (this.pass) return wx.redirectTo({ url: '/pages/entry/index' });
     const pages = getCurrentPages();
     if (pages.length > 1 && pages[pages.length - 2].route === 'pages/invite/index') {
       wx.navigateBack();
@@ -65,7 +67,12 @@ Page({
     }).catch(() => {});
     try {
       let invitation;
-      if (this.invitationId) {
+      if (this.pass) {
+        const passes = await require('../../lib/transport').request('/api/customer/event-passes/');
+        const pass = passes.find(item => String(item.pass_id) === this.invitationId);
+        if (!pass) throw new Error('未找到报名记录。');
+        invitation = { ...pass, id: pass.pass_id };
+      } else if (this.invitationId) {
         invitation = await loadInvitation(this.invitationId);
       } else {
         const invitations = await loadInvitations();
@@ -87,6 +94,10 @@ Page({
         if (this.generation === generation) this.showCode(result, generation);
       } catch (error) {
         if (this.generation !== generation) return;
+        if (this.pass) {
+          this.setData({ error: error.message });
+          return;
+        }
         try {
           const latest = await loadInvitation(invitation.id);
           if (this.generation !== generation) return;

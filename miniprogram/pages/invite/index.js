@@ -29,7 +29,17 @@ Page({
     this.focusReply = query.reply === '1';
   },
 
+  onShareAppMessage(event) {
+    const item = this.data.invitation;
+    const kind = event.target?.dataset?.kind === 'friend' ? 'friend' : 'share';
+    const token = item?.links?.[kind];
+    if (!token) return { title: 'TASAKI', path: '/pages/home/index' };
+    return { title: (kind === 'friend' ? '邀请您一同出席 · ' : '') + item.title,
+      path: '/pages/entry/index?token=' + encodeURIComponent(token), imageUrl: '/assets/member/event-night.png' };
+  },
+
   onShow() {
+    wx.hideShareMenu?.();
     this.load();
   },
 

@@ -35,7 +35,7 @@
           <button wx:for="{{replies}}" wx:key="value" class="rsvp-option {{draftStatus === item.value ? 'rsvp-selected' : ''}}"
             data-status="{{item.value}}" aria-pressed="{{draftStatus === item.value}}" disabled="{{saving}}" bindtap="chooseReply">{{item.label}}</button>
         </view>
-        <view wx:if="{{draftStatus === 'confirmed'}}" class="companion-row">
+        <view wx:if="{{draftStatus === 'confirmed' && !invitation.links}}" class="companion-row">
           <label for="companion-toggle"><text>携伴 1 位</text><text class="invite-note">本场每位来宾可携 1 位同伴</text></label>
           <switch id="companion-toggle" checked="{{companion}}" disabled="{{saving}}" color="#426357" bindchange="changeCompanion" aria-label="携伴一位" />
         </view>
@@ -44,6 +44,14 @@
       <text wx:if="{{error}}" role="alert" class="invite-error">{{error}}</text>
       <text wx:if="{{feedback}}" aria-live="polite" class="invite-feedback">{{feedback}}</text>
       <text wx:if="{{invitation.status === 'confirmed' && !invitation.can_check_in}}" class="invite-note">签到码将在活动当天开放。</text>
+      <block wx:if="{{!editingReply}}">
+        <view class="participation-row" wx:if="{{invitation.links.friend || invitation.links.share}}">
+          <button wx:if="{{invitation.links.friend}}" open-type="share" data-kind="friend">邀请好友</button>
+          <button wx:if="{{invitation.links.share}}" open-type="share" data-kind="share">分享活动</button>
+        </view>
+        <text wx:if="{{invitation.links.companion_limit && invitation.status === 'confirmed'}}" class="invite-note">携伴 {{invitation.links.registered_companions}} / {{invitation.links.companion_limit}} 位 · 好友登记后获得独立签到码</text>
+        <navigator wx:if="{{invitation.can_check_in}}" class="invite-action invite-primary" url="/pages/scan/index?event={{invitation.event}}">扫描现场码签到</navigator>
+      </block>
       <navigator wx:if="{{invitation.can_check_in && !saving}}" id="open-check-in" class="invite-action invite-primary" url="/pages/checkin/index?id={{invitation.id}}">出示签到码</navigator>
       <button wx:if="{{invitation.can_respond && !editingReply}}" class="invite-action invite-secondary" bindtap="editReply">修改回复</button>
       <block wx:if="{{invitation.can_respond && editingReply}}">

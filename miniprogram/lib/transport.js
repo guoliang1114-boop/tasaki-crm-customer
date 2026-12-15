@@ -17,6 +17,19 @@ const configured = !localData && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin
 const sessionKey = localData ? 'preview-member-signed-out' : 'crm-member-signed-out';
 const signInPaths = new Set(['/api/customer/join/', '/api/customer/phone/code/']);
 const messages = {
+  event_link_invalid: '链接或现场码已失效，请重新获取。',
+  registration_closed: '报名已关闭或邀请名额已用完。',
+  already_registered: '已有活动邀请或报名，请在活动页查看。',
+  event_unregistered: '尚未确认出席，请先完成报名或等待审核。',
+  registered_companions: '已有同行好友登记，请联系顾问变更出席。',
+  event_ended: '活动已结束或未开放。',
+  event_too_early: '请在活动当天签到。',
+  already_checked_in: '您已完成签到，无需重复操作。',
+  check_in_event_mismatch: '现场码与所选活动不符。',
+  invalid_photo: '请使用 660 KB 以内的 JPG 或 PNG 照片。',
+  summary_too_large: '请缩小时间范围，每次最多总结 100 篇笔记。',
+  advisor_unavailable: '当前没有可分享的专属顾问。',
+  invalid_dates: '请选择正确的起止日期。',
   wechat_not_configured: '会员服务正在准备中。',
   wechat_unavailable: '微信服务暂时不可用，请稍后重试。',
   wechat_login_rejected: '微信凭证已失效，请重新尝试。',

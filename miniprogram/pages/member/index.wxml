@@ -17,6 +17,7 @@
     </navigator>
     <text wx:else class="crm-muted">{{worksError || '暂无已购作品。'}}</text>
 
+    <navigator class="crm-row" url="/pages/journal/index"><view class="crm-row-body"><text>我的笔记</text><text class="crm-muted">记录体验、回顾作品与活动</text></view><text class="crm-chevron">›</text></navigator>
     <view class="crm-heading">资料与设置</view>
     <view class="crm-list">
       <navigator url="/pages/profile/index" class="crm-row">
