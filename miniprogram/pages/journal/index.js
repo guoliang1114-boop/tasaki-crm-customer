@@ -6,9 +6,12 @@ const base = '/api/customer/journal/';
 const intervals = [0, 7, 30, 90, -1];
 const since = days => chinaDate(Date.now() - (days - 1) * 86400000);
 
+const { voiceEnabled, ...voice } = require('./voice');
+
 Page({
-  ...require('./voice'),
+  ...voice,
   data: {
+    voiceEnabled,
     mode: 'list', periods: ['全部', '近7天', '近30天', '近90天', '自定义'], period: 2,
     q: '', start: since(30), end: chinaDate(), notes: [], draft: '', title: '', topic: '',
     topics: ['未关联', '到店体验'], photo: '', feedback: '', busy: false,
@@ -91,10 +94,10 @@ Page({
   },
   removePhoto() { this.setData({ photo: '' }); },
   save() {
-    const { title, draft, photo, topic, recording, processing } = this.data;
-    if (recording || processing) return;
+    const { title, draft, photo, topic, preparing, recording, processing } = this.data;
+    if (preparing || recording || processing) return;
     if (!draft.trim()) return this.setData({ feedback: '请先写下笔记内容。' });
-    this.action('save', { title: title.trim() || draft.trim().slice(0, 24), text: draft.trim(), topic, photo });
+    return this.action('save', { title: title.trim() || draft.trim().slice(0, 24), text: draft.trim(), topic, photo });
   },
   confirm(e) {
     const action = e.currentTarget.dataset.action;

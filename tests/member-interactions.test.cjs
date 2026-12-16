@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 
 function page(name, request = () => { throw Error('Unexpected request'); }) {
   let result;
-  global.wx = {};
+  global.wx = {
+    requirePrivacyAuthorize: ({success}) => success(),
+    authorize: ({scope,success}) => { assert.equal(scope,'scope.record'); success(); },
+  };
   global.Page = definition => { result = definition; };
   const transport = require('../miniprogram/lib/transport');
   transport.request = request;
@@ -57,14 +60,35 @@ test('扫描现场码后先预览再确认', async () => {
   assert.equal(p.data.result.status,'attended');
 });
 
-test('语音转写需要手动保存，日期与关键词一并传递给总结', async () => {
+test('进入笔记不自动录音，插件加载失败后仍支持输入及保存', async () => {
+  const config = require('../miniprogram/app.json');
+  assert.equal(config.plugins.WechatSI.provider, 'wx069ba97219f66d99');
+  let loaded = false;
+  global.requirePlugin = () => { loaded = true; throw Error('unavailable'); };
+  const p = page('journal', async (path, {data}) => {
+    assert.equal(path, '/api/customer/journal/');
+    assert.equal(data.text, '试戴珍珠');
+    return {...data, id: 8};
+  });
+  assert.equal(p.data.voiceEnabled, true);
+  assert.equal(loaded, false);
+  p.dictate();
+  assert.equal(loaded, true);
+  assert.equal(p.data.recording, false);
+  p.editNote({detail: {value: '试戴珍珠'}});
+  await p.save();
+  assert.equal(p.data.mode, 'detail');
+  assert.equal(p.data.note.text, '试戴珍珠');
+});
+
+test('授权模式下语音转写需要手动保存，日期与关键词一并传递给总结', async () => {
   let filter;
   const p = page('journal', async (path, { data }) => {
     assert.equal(path, '/api/customer/journal/summary/');
     filter = data;
     return { count: 1, highlights: [] };
   });
-  const manager = { start() {}, stop() { this.onStop({result:'试戴项链。'}); } };
+  const manager = { start() { this.onStart(); }, stop() { this.onStop({result:'试戴项链。'}); } };
   global.requirePlugin = () => ({getRecordRecognitionManager: () => manager});
   p.setData({ draft:'今天', period:4, q:'项链', start:'2026-12-01', end:'2026-12-16' });
   p.dictate();
@@ -74,4 +98,62 @@ test('语音转写需要手动保存，日期与关键词一并传递给总结',
   await p.summarize();
   assert.deepEqual(filter, {q:'项链',start:'2026-12-01',end:'2026-12-16'});
   assert.equal(p.data.mode,'summary');
+});
+
+test('先确认隐私授权，拒绝后不请求麦克风，麦克风被拒后可打开设置', () => {
+  const p = page('journal');
+  let asked = 0;
+  wx.requirePrivacyAuthorize = ({fail}) => fail({errMsg:'privacy denied'});
+  wx.authorize = ({fail}) => { asked++; fail({errMsg:'authorize:fail auth deny'}); };
+  p.dictate();
+  assert.equal(asked,0);
+  assert.match(p.data.feedback,/隐私/);
+  wx.requirePrivacyAuthorize = ({success}) => success();
+  p.dictate();
+  assert.equal(asked,1);
+  assert.equal(p.data.voiceSettings,true);
+  assert.equal(p.data.preparing,false);
+  p.voiceSettingChanged({detail:{authSetting:{'scope.record':true}}});
+  assert.equal(p.data.voiceSettings,false);
+});
+
+test('插件确认启动后才开始录音，失败保留草稿并报告具体错误，重试可追加文字', () => {
+  const p = page('journal');
+  let starts = 0;
+  const manager = {start(){ starts++; },stop(){this.onStop({result:'第二段'});}};
+  global.requirePlugin = () => ({getRecordRecognitionManager:()=>manager});
+  p.setData({draft:'第一段'});
+  p.dictate();
+  p.dictate();
+  assert.equal(starts,1);
+  assert.equal(p.data.preparing,true);
+  manager.onStart();
+  assert.equal(p.data.recording,true);
+  manager.onError({retcode:-30009,msg:'error'});
+  assert.match(p.data.feedback,/鉴权.*-30009/);
+  assert.equal(p.data.draft,'第一段');
+  p.dictate();
+  manager.onStart();
+  p.dictate();
+  assert.equal(p.data.draft,'第一段第二段');
+});
+
+test('离开页面后忽略迟到的授权、转写结果', () => {
+  const p = page('journal');
+  let authorize;
+  wx.authorize = ({success}) => { authorize = success; };
+  let starts = 0;
+  const manager = {start(){ starts++; this.onStart(); },stop(){}};
+  global.requirePlugin = () => ({getRecordRecognitionManager:()=>manager});
+  p.setData({draft:'原文'});
+  p.dictate();
+  p.onHide();
+  authorize();
+  assert.equal(starts,0);
+  p.dictate();
+  authorize();
+  assert.equal(starts,1);
+  p.onHide();
+  manager.onStop({result:'已离开'});
+  assert.equal(p.data.draft,'原文');
 });

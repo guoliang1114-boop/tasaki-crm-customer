@@ -17,13 +17,16 @@
   <block wx:elif="{{mode === 'edit'}}">
     <text class="hint">保存后仅自己可见，编辑后需重新授权分享。</text>
     <input placeholder="标题（选填）" value="{{title}}" maxlength="100" data-key="title" bindinput="change"/>
-    <textarea placeholder="写下今天的感受…" value="{{draft}}" maxlength="4000" bindinput="editNote" disabled="{{recording || processing}}"/>
-    <button bindtap="dictate" disabled="{{busy || processing}}">{{processing ? '正在识别' : recording ? '结束录音并转为文字' : '语音转文字'}}</button>
-    <text class="hint">由微信同声传译处理语音，每次最多 60 秒。请核对后保存，CRM 仅接收文字。</text>
+    <textarea placeholder="写下今天的感受…" value="{{draft}}" maxlength="4000" bindinput="editNote" disabled="{{preparing || recording || processing}}"/>
+    <button wx:if="{{voiceEnabled}}" bindtap="dictate" disabled="{{busy || preparing || processing}}">{{preparing ? '正在准备录音…' : processing ? '正在识别' : recording ? '请说话 · 点击结束录音' : '语音转文字'}}</button>
+    <text wx:if="{{feedback}}" class="block">{{feedback}}</text>
+    <button wx:if="{{voiceSettings}}" open-type="openSetting" bindopensetting="voiceSettingChanged">打开小程序设置</button>
+    <text wx:if="{{voiceEnabled}}" class="hint">由微信同声传译处理语音，每次最多 60 秒。请核对后保存，CRM 仅接收文字。</text>
+    <text wx:else class="hint">点按正文输入文字，也可以使用手机键盘的语音输入。</text>
     <picker range="{{topics}}" bindchange="pick">{{topic || '关联活动、作品或到店体验'}} ›</picker>
     <image wx:if="{{photo}}" class="photo" src="{{photo}}" mode="widthFix"/>
-    <view class="participation-row"><button bindtap="photo" disabled="{{recording || processing}}">{{photo ? '更换照片' : '添加照片'}}</button><button wx:if="{{photo}}" bindtap="removePhoto">移除照片</button></view>
-    <button class="main" bindtap="save" disabled="{{busy || recording || processing}}">保存笔记</button>
+    <view class="participation-row"><button bindtap="photo" disabled="{{preparing || recording || processing}}">{{photo ? '更换照片' : '添加照片'}}</button><button wx:if="{{photo}}" bindtap="removePhoto">移除照片</button></view>
+    <button class="main" bindtap="save" disabled="{{busy || preparing || recording || processing}}">保存笔记</button>
   </block>
   <block wx:elif="{{mode === 'detail' && note}}">
     <text class="headline">{{note.title}}</text><text class="hint">{{note.date}}　{{note.topic}}</text>
@@ -39,6 +42,6 @@
     </navigator>
     <button bindtap="list">返回我的笔记</button>
   </block>
-  <text class="alert block" wx:if="{{feedback}}">{{feedback}}</text>
+  <text class="alert block" wx:if="{{feedback && mode !== 'edit'}}">{{feedback}}</text>
   <ring-loading wx:if="{{busy}}" text="正在处理…"/>
 </view>
