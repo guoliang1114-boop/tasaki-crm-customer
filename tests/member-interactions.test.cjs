@@ -163,3 +163,21 @@ test('离开页面后忽略迟到的授权、转写结果', () => {
   manager.onStop({result:'已离开'});
   assert.equal(p.data.draft,'原文');
 });
+
+test('抵扣上限同时受余额和订单约束，确认只提交订单标识、积分和版本', async () => {
+  const calls = [];
+  const p = page('points', async (url, options) => {
+    calls.push([url, options]);
+    return { balance: 8620, revision: 7, tickets: [{id: 3, name: 'A1', state: '待确认', amount: 600, rate: 100, cap: 10}] };
+  });
+  await p.onShow();
+  assert.equal(p.data.orders[0].limit, 6000);
+  const input = value => p.calculate({currentTarget:{dataset:{i:0}},detail:{value}});
+  input('6100');
+  assert.equal(p.data.orders[0].invalid, true);
+  input('4000');
+  assert.equal(p.data.orders[0].net, '560.00');
+  wx.showModal = ({success}) => success({confirm:true});
+  p.submit({currentTarget:{dataset:{op:'confirm',item:p.data.orders[0]}}});
+  assert.deepEqual(calls[1], ['/api/customer/points/', {method:'POST',data:{id:3,revision:7,points:4000,op:'confirm'}}]);
+});

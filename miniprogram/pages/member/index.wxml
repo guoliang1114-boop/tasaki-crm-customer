@@ -8,6 +8,7 @@
         <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
       </navigator>
     </view>
+    <navigator wx:if="{{hasMemberCode}}" class="crm-row" url="/pages/points/index"><text>我的积分与等级</text><text>{{growth ? growth.level + ' · ' + growth.balance + ' 分' : ''}} ›</text></navigator>
     <view class="crm-heading account-heading"><text>我的作品</text><navigator class="account-works-link" url="/pages/works/index">已购作品与保养记录 ›</navigator></view>
     <navigator wx:if="{{works.length}}" url="/pages/works/index" class="account-works">
       <view wx:for="{{works}}" wx:key="id" class="account-work">

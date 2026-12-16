@@ -1,4 +1,4 @@
-const { localData } = require('../../lib/transport');
+const { localData, request } = require('../../lib/transport');
 const { getMember, isBound, displayMember, getPrivacyPolicy } = require('../../lib/membership');
 const { formatStart, loadInvitations } = require('../../lib/events');
 const { listAppointments } = require('../../lib/booking');
@@ -34,7 +34,7 @@ Page({
       const member = await getMember();
       if (this.closed) return;
       const bound = isBound(member);
-      this.setData({ bound, member: displayMember(member), hasMemberCode: !localData && member.status === 'member', notices: [], advisor: null, partial: false });
+      this.setData({ bound, member: displayMember(member), hasMemberCode: !localData && member.status === 'member', notices: [], advisor: null, partial: false, growth: null });
       if (!bound) {
         getApp().globalData.pendingInvites = 0;
         syncMemberTabBar(this);
@@ -42,7 +42,8 @@ Page({
         return;
       }
       syncMemberTabBar(this);
-      const results = await Promise.allSettled([loadInvitations(), listAppointments(), getAdvisor(), getWorks()]);
+      const results = await Promise.allSettled([loadInvitations(), listAppointments(), getAdvisor(), getWorks(),
+        !localData && member.status === 'member' ? request('/api/customer/points/?summary=1').catch(() => null) : null]);
       if (this.closed) return;
       const [invitations = [], appointments = [], advisor, works = []] = results.map((result) => result.value);
       const pending = invitations.filter((item) => item.status === 'invited' && item.can_respond);
@@ -59,7 +60,7 @@ Page({
       if (next) notices.push({ key: 'booking', tag: '预约', title: next.service_name, meta: formatStart(next.starts_at) + ' · ' + next.store_name, url: '/pages/appointments/index', tab: true });
       if (work) notices.push({ key: 'care', tag: '保养', title: work.name, meta: [work.lastCare, work.lastCareService].filter(Boolean).join(' · '), url: work.bookingUrl });
       this.setData({
-        notices, advisor: advisor || null,
+        notices, advisor: advisor || null, growth: results[4].value || null,
         partial: results.some((result) => result.status === 'rejected'),
       });
     } catch (error) {

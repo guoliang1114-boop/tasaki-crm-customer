@@ -1,0 +1,52 @@
+<view class="crm-page crm-content">
+  <view wx:if="{{error}}" class="card">{{error}}<button class="crm-button crm-outline" bindtap="retry">重新加载</button></view>
+  <text wx:if="{{busy}}" class="crm-muted">正在更新…</text>
+  <block wx:if="{{wallet}}">
+    <view class="card mint">
+      <view class="pair"><text>可用积分</text><text>{{wallet.growth.level}}</text></view>
+      <view class="sum">{{wallet.balance}}</view>
+      <text class="crm-muted">冻结 {{wallet.frozen}} 分 · 30 天内到期 {{wallet.due}} 分</text>
+      <view wx:if="{{wallet.growth.target}}" class="pair">下一等级 · {{wallet.growth.target}}<text>还差 ¥{{wallet.growth.gap}}</text></view>
+      <text wx:if="{{wallet.policy}}" class="crm-muted">每实付 {{wallet.policy.earn}} 元赠 1 分，有效 {{wallet.policy.months}} 个月。最早到期的积分优先使用。</text>
+    </view>
+    <view class="card" wx:for="{{orders}}" wx:key="id">
+      <view class="pair">门店结算 · {{item.name}}<text>¥{{item.amount}}</text></view>
+      <text class="crm-muted">每 {{item.rate}} 分抵 1 元，本单最多 {{item.limit}} 分</text>
+      <input type="number" placeholder="使用积分，留空则不抵扣" data-i="{{index}}" bindinput="calculate" value="{{item.points}}"/>
+      <view wx:if="{{item.invalid}}">请按抵扣比例和上限填写</view>
+      <button wx:else class="crm-button" disabled="{{busy}}" data-item="{{item}}" data-op="confirm" bindtap="submit">确认抵扣 · 实付 ¥{{item.net}}</button>
+      <button class="crm-button crm-outline" data-item="{{item}}" data-op="cancel" bindtap="submit">取消结算</button>
+    </view>
+    <view class="pair"><text wx:for="{{tabs}}" wx:key="*this" class="{{tab===index?'active':''}}" data-i="{{index}}" bindtap="tab">{{item}}</text></view>
+    <view wx:if="{{tab===0}}" class="card">
+      <view class="pair"><text wx:for="{{filters}}" wx:key="*this" class="{{filter===index?'active':''}}" data-i="{{index}}" bindtap="filter">{{item}}</text></view>
+      <view wx:for="{{wallet.entries}}" wx:key="id" wx:if="{{!filter || (filter===1 && item.delta>0 && !item.held) || (filter===2 && item.delta<0 && !item.held) || (filter===3 && item.kind==='积分过期')}}" class="pair">
+        <view>{{item.kind}}<view class="crm-muted">{{item.date}}</view></view><text>{{item.delta>0?'+':''}}{{item.delta}}</text>
+      </view>
+      <text wx:if="{{!wallet.entries.length}}" class="crm-muted">暂无积分变动</text>
+    </view>
+    <block wx:elif="{{tab===1}}">
+      <view class="card" wx:for="{{wallet.benefits}}" wx:key="id">
+        <view>{{item.name}} · 会员礼遇</view><text class="crm-muted">{{item.description}}</text>
+        <button class="crm-button crm-outline" disabled="{{busy || item.remaining===0}}" bindtap="submit" data-op="claim" data-item="{{item}}">{{item.remaining===0?'暂无可领名额':'领取礼遇'}}</button>
+      </view>
+      <view class="card" wx:for="{{wallet.products}}" wx:key="id">
+        <view class="pair">{{item.name}}<text>{{item.cost}} 积分</text></view><text class="crm-muted">{{item.service?'预约后到店':'门店领取'}} · 余 {{item.stock}} 份</text>
+        <button class="crm-button" disabled="{{busy || !item.stock || wallet.balance < item.cost}}" bindtap="submit" data-op="exchange" data-item="{{item}}">{{!item.stock?'暂无库存':wallet.balance < item.cost?'积分不足':'立即兑换'}}</button>
+      </view>
+      <text wx:if="{{!wallet.products.length && !wallet.benefits.length}}" class="crm-muted">暂无可领礼遇或兑换项目</text>
+    </block>
+    <block wx:else>
+      <text wx:if="{{!receipts.length}}" class="crm-muted">暂无凭证</text>
+      <view class="card" wx:for="{{receipts}}" wx:key="id">
+        <view class="pair">{{item.name}}<text>{{item.state}}</text></view><text class="crm-muted">{{item.kind}} · {{item.points}} 分 · {{item.expires}}</text>
+        <block wx:if="{{item.code}}">
+          <view class="code">{{item.code}}</view><text class="crm-muted">到店后向顾问出示此码</text>
+          <navigator wx:if="{{item.booking}}" class="crm-button" open-type="switchTab" url="/pages/appointments/index">已预约 {{item.booking}} · 查看预约</navigator>
+          <navigator wx:elif="{{item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
+          <button class="crm-button crm-outline" data-item="{{item}}" data-op="cancel" bindtap="submit">取消领取或兑换</button>
+        </block>
+      </view>
+    </block>
+  </block>
+</view>

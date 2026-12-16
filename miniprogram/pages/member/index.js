@@ -1,3 +1,4 @@
+const { localData, request } = require('../../lib/transport');
 const { getWorks } = require('../../lib/concierge');
 const { memberTab } = require('../../lib/member-tab');
 const { logoutMember } = require('../../lib/membership');
@@ -13,6 +14,7 @@ const page = memberTab(async (member) => {
   return {
     works,
     worksError,
+    growth: !localData && member.status === 'member' ? await request('/api/customer/points/?summary=1').catch(() => null) : null,
     anniversaryCount: member.anniversaries?.length || 0,
     subscriptionCount: ['activity', 'appointment', 'benefit', 'marketing'].filter((key) => member.subscriptions?.[key]).length,
   };

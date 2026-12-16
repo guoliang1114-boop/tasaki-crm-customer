@@ -20,6 +20,7 @@
             <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
           </navigator>
         </view>
+    <navigator wx:if="{{hasMemberCode}}" class="crm-row" url="/pages/points/index"><text>{{growth.target ? (growth.ready ? '已达到下一等级消费门槛' : '下一份礼遇 · ' + growth.target) : '探索会员礼遇'}}</text><text>›</text></navigator>
       </block>
       <block wx:else>
         <text class="identity-name">您好</text>

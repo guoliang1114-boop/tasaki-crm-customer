@@ -48,6 +48,7 @@ Page({
     this.appointmentId = query.id;
     this.workId = query.work_id;
     this.requestedService = query.service;
+    this.voucher = query.voucher;
     this.setData({
       editing: Boolean(this.appointmentId),
       workName: this.workId ? linkedName(query.work_name) : '',
@@ -217,6 +218,7 @@ Page({
         await rescheduleAppointment(this.appointmentId, slot.id);
       } else {
         await createAppointment({
+          voucher: this.voucher,
           slot: slot.id,
           service: service.id,
           work_id: this.workId,

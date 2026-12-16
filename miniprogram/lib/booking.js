@@ -144,6 +144,7 @@ async function loadAppointment(value) {
 
 async function createAppointment(input) {
   const data = { service: input.service, slot: bookingId(input.slot), note: input.note || '' };
+  if (input.voucher) data.voucher = bookingId(input.voucher);
   if (input.work_id) data.work_id = bookingId(input.work_id);
   if (!localData) return request(appointmentsPath, { method: 'POST', data });
   const slot = findDemoSlot(data.slot);

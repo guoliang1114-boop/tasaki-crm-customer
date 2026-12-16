@@ -1,0 +1,8 @@
+.card{border:1rpx solid #ebedec;border-radius:22rpx;padding:30rpx;margin:24rpx 0;line-height:1.65}
+.mint,.code{background:#f2f7f5}
+.pair{display:flex;justify-content:space-between;gap:12rpx;align-items:center;padding:20rpx 0;border-bottom:1rpx solid #eee}
+.sum,.code{font:54rpx Georgia,serif;padding:18rpx 0}
+.code{text-align:center;font-size:38rpx;letter-spacing:4rpx}
+.active{color:#245644;border-bottom:3rpx solid #245644}
+input{border:1rpx solid #ddd;margin:20rpx 0;padding:16rpx}
+.crm-button{margin-top:22rpx}

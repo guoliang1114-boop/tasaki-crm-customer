@@ -8,6 +8,7 @@
 <view class="crm-page crm-content store-tab-page">
   <template is="member-state" data="{{loading, error, needsJoin}}" />
   <block wx:if="{{member && !loading}}">
+    <navigator wx:if="{{hasMemberCode}}" class="crm-row" url="/pages/points/index?tab=1"><text>领取礼遇 · 积分兑换与凭证</text><text>›</text></navigator>
     <text class="crm-muted benefits-intro">您的礼遇会随着与我们相处的时光增加。</text>
     <view wx:if="{{benefits.length}}" class="crm-list">
       <block wx:for="{{benefits}}" wx:key="id">
