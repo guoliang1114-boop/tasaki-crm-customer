@@ -35,10 +35,26 @@
     <button data-action="{{note.shared ? 'revoke' : 'share'}}" bindtap="confirm" disabled="{{busy}}">{{note.shared ? '撤销分享' : '分享给专属顾问'}}</button>
     <view class="participation-row"><button bindtap="edit" disabled="{{busy}}">编辑</button><button data-action="delete" bindtap="confirm" disabled="{{busy}}">删除</button></view>
   </block>
+  <block wx:elif="{{mode === 'consent'}}">
+    <view class="section"><text class="headline">本次总结范围　{{notes.length}} 篇</text>
+      <text class="hint">{{applied.start || '全部时间'}} {{applied.end ? '至 ' + applied.end : ''}}　{{applied.q}}</text>
+      <navigator class="block" wx:for="{{notes}}" wx:key="id" url="/pages/journal/index?id={{item.id}}">{{item.date}}　{{item.title}} ›</navigator>
+    </view>
+    <view class="summary"><text class="headline">使用 AI 智能总结</text>
+      <text class="block">AI 将根据以上笔记归纳试戴偏好与下次到店计划。仅处理标题和正文，不提供照片、会员档案和顾问备注。总结仅本人可见。</text>
+    </view>
+    <checkbox-group bindchange="agree"><label><checkbox value="yes" checked="{{agreed}}" disabled="{{busy}}" color="#35755e"/>同意本次使用 AI 处理笔记文字</label></checkbox-group>
+    <button class="main" bindtap="generate" disabled="{{busy || !agreed}}">{{failed ? '重新生成' : '生成总结'}}</button>
+    <button bindtap="list" disabled="{{busy}}">返回我的笔记</button>
+  </block>
   <block wx:elif="{{mode === 'summary'}}">
-    <view class="summary"><text class="hint">AI 智能总结 · 仅自己可见</text><text class="headline">{{summary.count}} 篇笔记回顾</text><text class="block">{{summary.overview}}</text><text class="hint">以下为重点原句，点击查看原文。</text></view>
-    <navigator class="section" wx:for="{{summary.highlights}}" wx:key="id" url="/pages/journal/index?id={{item.id}}">
-      <text class="hint">{{item.date}}　/　{{item.title}} ›</text><text class="block">{{item.text}}</text>
+    <view class="summary"><text class="hint">AI 智能总结 · 仅自己可见</text><text class="headline">我的珠宝回顾</text>
+      <text class="headline">试戴偏好</text><text class="block">{{summary.preferences}}</text>
+      <text class="headline">下次到店</text><text class="block">{{summary.next_visit}}</text>
+      <text class="hint">由 AI 生成，请以原文为准。</text></view>
+    <text class="headline">来自 {{summary.count}} 篇笔记</text>
+    <navigator class="section" wx:for="{{summary.sources}}" wx:key="id" url="/pages/journal/index?id={{item.id}}">
+      <text class="hint">{{item.date}}　/　{{item.title}} ›</text>
     </navigator>
     <button bindtap="list">返回我的笔记</button>
   </block>

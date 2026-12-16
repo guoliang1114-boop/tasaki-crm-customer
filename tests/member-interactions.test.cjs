@@ -84,9 +84,10 @@ test('进入笔记不自动录音，插件加载失败后仍支持输入及保�
 test('授权模式下语音转写需要手动保存，日期与关键词一并传递给总结', async () => {
   let filter;
   const p = page('journal', async (path, { data }) => {
+    if (path === '/api/customer/journal/') return { notes: [{id: 1}], revision: 'r1' };
     assert.equal(path, '/api/customer/journal/summary/');
     filter = data;
-    return { count: 1, highlights: [] };
+    return { count: 1, preferences: '项链', sources: [{id:1}] };
   });
   const manager = { start() { this.onStart(); }, stop() { this.onStop({result:'试戴项链。'}); } };
   global.requirePlugin = () => ({getRecordRecognitionManager: () => manager});
@@ -96,7 +97,12 @@ test('授权模式下语音转写需要手动保存，日期与关键词一并�
   assert.equal(p.data.draft, '今天试戴项链。');
   assert.equal(filter,undefined);
   await p.summarize();
-  assert.deepEqual(filter, {q:'项链',start:'2026-12-01',end:'2026-12-16'});
+  assert.equal(p.data.mode,'consent');
+  await p.generate();
+  assert.equal(filter,undefined);
+  p.agree({ detail:{value:['yes']} });
+  await p.generate();
+  assert.deepEqual(filter, {q:'项链',start:'2026-12-01',end:'2026-12-16',consent:true,revision:'r1'});
   assert.equal(p.data.mode,'summary');
 });
 

@@ -24,7 +24,8 @@ Page({
     } else if (this.id) this.setData({ mode: 'detail' });
   },
   onShow() {
-    if (this.data.mode === 'edit') return;
+    if (['edit','summary'].includes(this.data.mode)) return;
+    if (this.data.mode === "consent") return this.summarize();
     if (this.id) this.detail();
     else this.list();
   },
@@ -42,12 +43,12 @@ Page({
   },
   list() {
     return this.run(async () => {
-      this.setData({ mode: 'list', notes: [] });
+      this.setData({ mode: 'list', notes: [], agreed: false, summary: null, failed: false });
       const data = this.filters();
       if (data.start > data.end) throw new Error('开始日期不能晚于结束日期。');
       const result = await request(base, { data });
 
-      this.setData({ notes: result.notes });
+      this.setData({ notes: result.notes, revision: result.revision, applied: data });
     });
   },
   period(e) {
@@ -116,12 +117,24 @@ Page({
       this.setData({ mode: 'detail', note, title: note.title, draft: note.text, photo: photo || '' });
     });
   },
-  summarize() {
+  async summarize() {
+    if (this.data.busy) return;
+    await this.list();
+    if (this.data.notes.length) this.setData({ mode: 'consent' });
+  },
+  agree(e) { this.setData({ agreed: e.detail.value.length > 0 }); },
+  generate() {
+    if (!this.data.agreed || this.data.mode !== 'consent') return;
     return this.run(async () => {
-      const data = this.filters();
-      if (data.start > data.end) throw new Error('请检查起止日期。');
-      const summary = await request(base + 'summary/', { method: 'POST', data });
-      this.setData({ mode: 'summary', summary });
+      const data = { ...this.data.applied, revision: this.data.revision, consent: true };
+      this.setData({ agreed: false, failed: false });
+      try {
+        const summary = await request(base + 'summary/', { method: 'POST', data });
+        this.setData({ mode: 'summary', summary });
+      } catch (e) {
+        this.setData({ failed: true });
+        throw e;
+      }
     });
   },
 });
