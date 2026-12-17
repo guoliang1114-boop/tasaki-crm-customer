@@ -36,7 +36,7 @@
     <block wx:if="{{hasMemberCode}}">
       <view wx:if="{{level === '银卡'}}" class="card mint">
         <view class="section-title">银卡礼遇</view>
-        <navigator class="crm-row" url="/pages/booking/index?service=care">
+        <navigator wx:if="{{member.features.booking !== false}}" class="crm-row" url="/pages/booking/index?service=care">
           <view class="crm-row-body">作品保养<text class="crm-muted">预约到店服务</text></view><text class="crm-chevron">›</text>
         </navigator>
         <navigator class="crm-row" url="/pages/advisor/index">
@@ -49,7 +49,7 @@
       </navigator>
       <view class="card">
         <view class="section-title">专属服务</view>
-        <navigator wx:if="{{level !== '银卡'}}" class="crm-row" url="/pages/booking/index?service=care">
+        <navigator wx:if="{{member.features.booking !== false && level !== '银卡'}}" class="crm-row" url="/pages/booking/index?service=care">
           <view class="crm-row-body">清洗与保养<text class="crm-muted">预约到店服务</text></view><text class="crm-chevron">›</text>
         </navigator>
         <navigator class="crm-row" url="/pages/events/index" open-type="switchTab">

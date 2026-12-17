@@ -37,14 +37,14 @@
             <button wx:if="{{ticket.can_cancel_booking && ticket.booking_id}}" class="crm-text-button" bindtap="cancelBooking">取消预约</button>
           </view>
         </block>
-        <navigator wx:elif="{{ticket.service && !ticket.inactive}}" class="crm-button crm-outline" url="/pages/booking/index?service={{ticket.service}}&voucher={{ticket.id}}">预约到店</navigator>
+        <navigator wx:elif="{{bookingEnabled && ticket.service && !ticket.inactive}}" class="crm-button crm-outline" url="/pages/booking/index?service={{ticket.service}}&voucher={{ticket.id}}">预约到店</navigator>
         <view class="ticket-actions"><button class="crm-text-button" bindtap="cancel">取消领取</button></view>
       </block>
       <navigator wx:else class="crm-button crm-outline" open-type="switchTab" url="/pages/benefits/index">返回礼遇</navigator>
     </view>
     <view class="card">
       <view class="section-title">使用说明</view>
-      <text class="crm-muted">{{limit ? '每年可领取 ' + limit + ' 次。' : ''}}{{ticket.inactive ? '请联系专属顾问。' : (ticket.service ? '支持直接到店或提前预约。' : '') + '请向顾问出示凭证。'}}</text>
+      <text class="crm-muted">{{limit ? '每年可领取 ' + limit + ' 次。' : ''}}{{ticket.inactive ? '请联系专属顾问。' : (ticket.service && bookingEnabled ? '支持直接到店或提前预约。' : '') + '请向顾问出示凭证。'}}</text>
     </view>
   </block>
 </view>

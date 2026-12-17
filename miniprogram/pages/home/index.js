@@ -43,7 +43,7 @@ Page({
         return;
       }
       syncMemberTabBar(this);
-      const results = await Promise.allSettled([loadInvitations(), listAppointments(), getAdvisor(), getWorks(),
+      const results = await Promise.allSettled([loadInvitations(), listAppointments(), getAdvisor(), member.features?.works === false ? [] : getWorks(),
         !localData && member.status === 'member' ? request('/api/customer/points/?summary=1') : null]);
       if (this.closed) return;
       const [invitations = [], appointments = [], advisor, works = []] = results.map((result) => result.value);
@@ -66,7 +66,7 @@ Page({
       const notices = [];
       if (invite) notices.push({ key: 'invite', tag: '邀请', title: invite.title, meta: formatStart(invite.starts_at) + ' · 待您回复', url: '/pages/invite/index?id=' + invite.id });
       if (next) notices.push({ key: 'booking', tag: '预约', title: next.service_name, meta: formatStart(next.starts_at) + ' · ' + next.store_name, url: '/pages/appointments/index', tab: true });
-      if (work) notices.push({ key: 'care', tag: '保养', title: work.name, meta: [work.lastCare, work.lastCareService].filter(Boolean).join(' · '), url: work.bookingUrl });
+      if (work?.bookingUrl && member.features?.booking !== false) notices.push({ key: 'care', tag: '保养', title: work.name, meta: [work.lastCare, work.lastCareService].filter(Boolean).join(' · '), url: work.bookingUrl });
       for (const benefit of growth?.benefits || []) {
         notices.push({
           key: 'benefit-' + (benefit.ticket || 'claim-' + benefit.id), tag: '礼遇', title: benefit.name,

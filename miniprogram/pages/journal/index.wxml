@@ -32,7 +32,7 @@
     <text class="headline">{{note.title}}</text><text class="hint">{{note.date}}　{{note.topic}}</text>
     <view class="section bodytext">{{note.text}}</view><image wx:if="{{photo}}" class="photo" src="{{photo}}" mode="widthFix"/>
     <view class="summary">{{note.shared ? '已授权分享给专属顾问' : '仅自己可见'}}</view>
-    <button data-action="{{note.shared ? 'revoke' : 'share'}}" bindtap="confirm" disabled="{{busy}}">{{note.shared ? '撤销分享' : '分享给专属顾问'}}</button>
+    <button wx:if="{{note.shared || note.sharing_enabled !== false}}" data-action="{{note.shared ? 'revoke' : 'share'}}" bindtap="confirm" disabled="{{busy}}">{{note.shared ? '撤销分享' : '分享给专属顾问'}}</button>
     <view class="participation-row"><button bindtap="edit" disabled="{{busy}}">编辑</button><button data-action="delete" bindtap="confirm" disabled="{{busy}}">删除</button></view>
   </block>
   <block wx:elif="{{mode === 'consent'}}">

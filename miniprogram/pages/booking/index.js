@@ -75,6 +75,14 @@ Page({
         this.appointmentId ? loadAppointment(this.appointmentId) : null,
       ]);
       if (this.closed) return;
+      if (!existing && options.booking_enabled === false) {
+        this.setData({ loadError: '在线预约暂未开放，请联系顾问代为预约。' });
+        return;
+      }
+      if (!existing && options.works_enabled === false) {
+        this.workId = null;
+        this.setData({ works: [], workId: null, workName: '' });
+      }
       if (existing && !existing.can_change) {
         this.setData({ loadError: '这条预约已无法改期，请返回查看预约记录。' });
         return;
@@ -110,7 +118,7 @@ Page({
         workId: this.workId ? Number(this.workId) : null,
       });
       await this.refreshSlots();
-      if (!existing) {
+      if (!existing && options.works_enabled !== false) {
         try {
           const works = await getWorks();
           if (!this.closed) this.setData({

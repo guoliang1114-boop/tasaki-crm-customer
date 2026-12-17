@@ -15,7 +15,7 @@
       </navigator>
     </view>
     <view class="card">
-      <navigator class="crm-row" url="/pages/works/index">
+      <navigator wx:if="{{member.features.works !== false}}" class="crm-row" url="/pages/works/index">
         <view class="crm-row-body">我的作品<text class="crm-muted">{{worksError || (works.length ? '已购作品与保养记录' : '暂无已购作品')}}</text></view>
         <text class="crm-chevron">›</text>
       </navigator>

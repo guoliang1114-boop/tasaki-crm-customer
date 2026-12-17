@@ -18,7 +18,7 @@
         <text wx:if="{{item.details}}" class="work-meta">{{item.details}}</text>
         <text wx:if="{{item.purchase}}" class="work-meta">{{item.purchase}}</text>
         <text wx:if="{{item.lastCare}}" class="work-meta work-care">最近保养 {{item.lastCare}} {{item.lastCareService}}</text>
-        <navigator class="work-book" url="{{item.bookingUrl}}">预约保养</navigator>
+        <navigator wx:if="{{item.bookingUrl}}" class="work-book" url="{{item.bookingUrl}}">预约保养</navigator>
         <button wx:if="{{item.serviceRecords.length}}" class="work-record-toggle" data-id="{{item.id}}"
           aria-expanded="{{item.servicesOpen}}" bindtap="toggleServiceRecords">{{item.servicesOpen ? '收起服务记录' : '查看服务记录'}}</button>
         <view wx:if="{{item.servicesOpen}}" class="work-service-records">

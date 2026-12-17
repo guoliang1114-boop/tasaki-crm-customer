@@ -6,7 +6,8 @@
         <text class="crm-pill">{{exchange ? '会员礼遇' : item.status}}</text>
       </view>
       <text wx:if="{{item.description}}" class="crm-muted">{{item.description}}</text>
-      <view class="crm-muted">{{level && !exchange ? level + '会员 · ' : ''}}{{item.yearly_limit ? '每年 ' + item.yearly_limit + ' 次' : '不限领取次数'}}<text class="expiry-date">{{exchange ? ' · 无需积分' : item.yearly_limit ? ' · 剩余 ' + item.personal + ' 次' : ''}}</text><view wx:if="{{item.expiry && !exchange}}" class="expiry-date">{{item.expiry}}到期</view></view>
+      <view wx:if="{{item.issuedOnly}}" class="crm-muted">有效至 {{item.expiry}}</view>
+      <view wx:else class="crm-muted">{{level && !exchange ? level + '会员 · ' : ''}}{{item.yearly_limit ? '每年 ' + item.yearly_limit + ' 次' : '不限领取次数'}}<text class="expiry-date">{{exchange ? ' · 无需积分' : item.yearly_limit ? ' · 剩余 ' + item.personal + ' 次' : ''}}</text><view wx:if="{{item.expiry && !exchange}}" class="expiry-date">{{item.expiry}}到期</view></view>
     </navigator>
     <navigator wx:if="{{item.redemption === 'event'}}" class="crm-text-button" url="/pages/events/index" open-type="switchTab">查看活动 ›</navigator>
     <block wx:if="{{item.ticket}}">

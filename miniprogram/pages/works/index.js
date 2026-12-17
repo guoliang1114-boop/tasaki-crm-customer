@@ -14,7 +14,7 @@ Page({
   },
 
   onShow() {
-    if (this.data.unbound) return this.load();
+    return this.load();
   },
 
   async load() {

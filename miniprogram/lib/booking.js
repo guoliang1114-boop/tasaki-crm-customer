@@ -129,6 +129,13 @@ async function loadSlots(store, day) {
   return demoTimes.map((_, index) => demoSlot(storeId, day, index));
 }
 
+async function appointmentFeed() {
+  if (localData) return { appointments: demoAppointments().map(demoView), features: {} };
+  const result = await request(appointmentsPath + '?features=1');
+  if (!Array.isArray(result?.appointments)) throw new Error('暂时无法读取预约记录。');
+  return result;
+}
+
 async function listAppointments() {
   if (localData) return demoAppointments().map(demoView);
   const result = await request(appointmentsPath);
@@ -197,6 +204,6 @@ async function cancelAppointment(value) {
 
 module.exports = {
   bookingDays,
-  chinaDate, bookingTime, loadBookingOptions, loadSlots, listAppointments,
+  chinaDate, bookingTime, loadBookingOptions, loadSlots, listAppointments, appointmentFeed,
   loadAppointment, createAppointment, rescheduleAppointment, cancelAppointment,
 };

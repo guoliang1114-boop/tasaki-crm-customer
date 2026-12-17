@@ -21,7 +21,7 @@ Page({
       const rows = wallet.tickets
         .filter(t => t.kind !== '礼遇' && ['待使用', '待确认', '待收款'].includes(t.state))
         .map(t => ({ ...t, expiry: displayDate(t.expires), booked: displayDate(t.booking, false) }));
-      this.setData({ rows });
+      this.setData({ rows, bookingEnabled: wallet.features?.booking !== false });
       if (action) wx.showToast({ title: '已取消', icon: 'success' });
     } catch (err) {
       if (!this.closed) this.setData({ error: err.status === 409 ? '凭证状态已变化，请重新加载。' : err.message });

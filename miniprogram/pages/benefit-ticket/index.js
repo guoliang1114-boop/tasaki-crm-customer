@@ -28,9 +28,10 @@ Page({
       if (this.closed) return;
       this.revision = wallet.revision;
       this.pointsEnabled = wallet.points_enabled === true;
+      this.setData({ bookingEnabled: wallet.features?.booking !== false });
       const member = [wallet.name, wallet.growth.level].filter(Boolean).join(' · ');
       if (!this.id && this.benefitId) {
-        const item = benefitRows(wallet).find(b => b.id === this.benefitId);
+        const item = benefitRows(wallet).find(b => !b.issuedOnly && b.id === this.benefitId);
         const issued = wallet.tickets.find(t => t.benefit_id === this.benefitId && t.state === '待使用');
         if (!issued && item && action !== 'claim') {
           this.setData({

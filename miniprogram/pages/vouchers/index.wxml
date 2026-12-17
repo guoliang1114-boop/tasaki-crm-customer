@@ -18,7 +18,7 @@
         <navigator open-type="switchTab" url="/pages/appointments/index" class="crm-button crm-outline">查看预约</navigator>
       </block>
       <block wx:else>
-        <navigator wx:if="{{item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
+        <navigator wx:if="{{bookingEnabled && item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
         <button wx:if="{{item.state !== '待收款'}}" class="crm-button crm-outline" data-id="{{item.id}}" bindtap="cancel">{{item.kind === '门店结算' ? '取消结算' : '取消凭证'}}</button>
       </block>
     </view>

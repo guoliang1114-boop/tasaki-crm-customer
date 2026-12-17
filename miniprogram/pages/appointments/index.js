@@ -1,4 +1,4 @@
-const { cancelAppointment, chinaDate, listAppointments } = require('../../lib/booking');
+const { cancelAppointment, chinaDate, appointmentFeed } = require('../../lib/booking');
 const { formatStart, loadInvitations } = require('../../lib/events');
 const { getServiceRecords } = require('../../lib/concierge');
 const { syncMemberTabBar } = require('../../lib/member-tab');
@@ -98,11 +98,16 @@ Page({
     const cycle = this.loadCycle = (this.loadCycle || 0) + 1;
     this.setData({ loading: true, needsJoin: false, error: '', recordError: '', serviceRecords: [] });
     try {
-      const [appointments, invitations, records] = await Promise.allSettled([listAppointments(), loadInvitations(), getServiceRecords()]);
+      const feed = appointmentFeed();
+      const [appointments, invitations, records] = await Promise.allSettled([feed, loadInvitations(),
+        feed.then(result => result.features?.works === false ? [] : getServiceRecords())]);
       if (this.closed || this.loadCycle !== cycle) return;
-      this.services = appointments.value || [];
+      this.services = appointments.value?.appointments || [];
+      const worksEnabled = appointments.value?.features?.works !== false;
       this.invitations = invitations.value || [];
       this.setData({
+        worksEnabled, bookingEnabled: appointments.value?.features?.booking !== false,
+        tab: !worksEnabled && this.data.tab === 'services' ? 'history' : this.data.tab,
         recordError: records.status === 'rejected' && records.reason.status !== 404 ? records.reason.message : '',
         serviceRecords: records.value || [],
       });

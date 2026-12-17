@@ -61,8 +61,8 @@ function workView(work) {
 }
 
 async function getWorks() {
-  const { works } = localData ? { works: demoWorks } : await request('/api/customer/works/');
-  return works.map(workView);
+  const { works, booking_enabled } = localData ? { works: demoWorks } : await request('/api/customer/works/');
+  return works.map(workView).map(work => booking_enabled === false ? { ...work, bookingUrl: '' } : work);
 }
 
 async function getServiceRecords() {

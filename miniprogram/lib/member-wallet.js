@@ -39,12 +39,20 @@ function displayCode(code, kind) {
 }
 
 function benefitRows(wallet) {
+  // Existing vouchers remain accessible even when the catalogue stops accepting claims.
+  if (wallet.features?.benefits === false) {
+    return wallet.tickets.filter(t => t.kind === '礼遇' && ['待使用', '已使用'].includes(t.state)).map(ticket => ({
+      id: ticket.id, name: ticket.name, ticket, detailUrl: ticketUrl(ticket.id), url: ticketUrl(ticket.id),
+      status: ticket.state === '已使用' ? '已核销' : '待核销', expiry: displayDate(ticket.expires),
+      remaining: 0, issuedOnly: true,
+    }));
+  }
   return (wallet.benefits || []).map(item => {
     const matching = wallet.tickets.filter(t => t.benefit_id === item.id);
     const ticket = matching.find(t => t.state === '待使用') || matching.find(t => t.state === '已使用');
     return {
       detailUrl: ticket ? ticketUrl(ticket.id) : '/pages/benefit-ticket/index?benefit=' + item.id,
-      ...item, ticket, pointsEnabled: wallet.points_enabled === true, expiry: displayDate(item.expires), url: ticket && ticketUrl(ticket.id),
+      ...item, ticket, bookingEnabled: wallet.features?.booking !== false, pointsEnabled: wallet.points_enabled === true, expiry: displayDate(item.expires), url: ticket && ticketUrl(ticket.id),
       status: ticket ? (ticket.state === '已使用' ? '已核销' : '待核销') : '待领取',
       personal: item.yearly_limit ? Math.max(0, item.yearly_limit - item.used) : null,
     };
@@ -54,7 +62,7 @@ function benefitRows(wallet) {
 function confirmClaim(item, onConfirm) {
   wx.showModal({
     title: '领取' + item.name,
-    content: (item.yearly_limit ? '本年度剩余 ' + item.personal + ' 次。' : '') + (item.pointsEnabled ? '无需积分，' : '') + '领取后请出示凭证。' + (item.service ? '可直接到店或提前预约。' : '可直接到店使用。'),
+    content: (item.yearly_limit ? '本年度剩余 ' + item.personal + ' 次。' : '') + (item.pointsEnabled ? '无需积分，' : '') + '领取后请出示凭证。' + (item.service && item.bookingEnabled !== false ? '可直接到店或提前预约。' : '可直接到店使用。'),
     confirmText: '确认领取', cancelText: '取消',
     success: result => { if (result.confirm) onConfirm(); },
   });

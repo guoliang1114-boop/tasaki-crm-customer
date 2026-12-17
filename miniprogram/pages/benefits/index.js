@@ -22,7 +22,7 @@ const page = memberTab(async (member) => {
   const benefits = (await getBenefits(member)).map(item => ({
     ...item,
     method: { store: '到店咨询', service: '服务礼遇', event: '活动礼遇' }[item.redemption] || '门店咨询',
-    url: { service: '/pages/booking/index', event: '/pages/events/index' }[item.redemption],
+    url: { service: member.features?.booking === false ? '' : '/pages/booking/index', event: '/pages/events/index' }[item.redemption],
   }));
   return { benefits, claimError: '' };
 }, { benefits: [], busy: false });

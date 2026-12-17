@@ -17,6 +17,7 @@ const configured = !localData && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin
 const sessionKey = localData ? 'preview-member-signed-out' : 'crm-member-signed-out';
 const signInPaths = new Set(['/api/customer/join/', '/api/customer/phone/code/']);
 const messages = {
+  feature_disabled: '此功能暂未开放，请返回上一页。',
   event_link_invalid: '链接或现场码已失效，请重新获取。',
   registration_closed: '报名已关闭或邀请名额已用完。',
   already_registered: '已有活动邀请或报名，请在活动页查看。',

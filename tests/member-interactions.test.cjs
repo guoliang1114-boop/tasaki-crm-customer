@@ -521,3 +521,26 @@ test('停用积分时旧积分规则链接不展示空规则页', async () => {
   assert.equal(route, '/pages/home/index');
   assert.equal(p.data.pointsEnabled, false);
 });
+
+test('暂停礼遇时只列出已发凭证，旧领取链接不能把同号凭证当成可领礼遇', async () => {
+  const { benefitRows } = require('../miniprogram/lib/member-wallet');
+  const wallet = {
+    name: '测试', growth: { level: '金卡' }, features: { benefits: false, booking: false },
+    benefits: [], tickets: [
+      { id: 7, kind: '礼遇', benefit_id: 3, state: '待使用', code: '012345' },
+      { id: 8, kind: '礼遇', benefit_id: 4, state: '已取消' },
+    ],
+  };
+  const rows = benefitRows(wallet);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].issuedOnly, true);
+  assert.equal(rows[0].detailUrl, '/pages/benefit-ticket/index?id=7');
+  const p = page('benefit-ticket', async () => wallet);
+  p.onLoad({ benefit: '7' });
+  await p.onShow();
+  assert.equal(p.data.ticket, null);
+  p.onLoad({ id: '7' });
+  await p.onShow();
+  assert.equal(p.data.code, '012 345');
+  assert.equal(p.data.bookingEnabled, false);
+});

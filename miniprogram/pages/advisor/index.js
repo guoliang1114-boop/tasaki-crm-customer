@@ -1,4 +1,5 @@
 const { getAdvisor, getAdvisorWecom } = require('../../lib/concierge');
+const { getMember } = require('../../lib/membership');
 const { localData } = require('../../lib/transport');
 
 Page({
@@ -9,7 +10,7 @@ Page({
   },
 
   onShow() {
-    if (this.data.unbound) return this.load();
+    if (this.data.unbound || !this.data.advisor) return this.load();
   },
 
   async load() {
@@ -18,7 +19,8 @@ Page({
     this.setData({ loading: true, error: '', unbound: false });
     try {
       const advisor = await getAdvisor();
-      this.setData({ advisor });
+      const bookingEnabled = advisor || localData ? true : (await getMember()).features?.booking !== false;
+      this.setData({ advisor, bookingEnabled });
       if (advisor && !localData) {
         await this.loadContactQr();
       }

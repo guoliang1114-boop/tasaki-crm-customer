@@ -33,7 +33,7 @@
     <button wx:if="{{advisor.phone}}" class="advisor-call" bindtap="callStore">致电门店 {{advisor.phone}}</button>
   </block>
   <view wx:else class="advisor-state">
-    <text>您暂未分配专属顾问，可预约到店咨询。</text>
-    <navigator class="advisor-retry" url="/pages/booking/index?service=visit">预约到店</navigator>
+    <text>您暂未分配专属顾问{{bookingEnabled ? '，可预约到店咨询。' : '。'}}</text>
+    <navigator wx:if="{{bookingEnabled}}" class="advisor-retry" url="/pages/booking/index?service=visit">预约到店</navigator>
   </view>
 </view>

@@ -8,7 +8,7 @@ const page = memberTab(async (member) => {
   let works = [];
   let worksError = '';
   try {
-    works = (await getWorks()).slice(0, 3);
+    if (member.features?.works !== false) works = (await getWorks()).slice(0, 3);
   } catch (error) {
     worksError = error.message || '暂时无法读取作品。';
   }

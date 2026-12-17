@@ -136,7 +136,7 @@
           </view>
           <view wx:if="{{item.service}}" class="crm-muted">请先预约服务，于预约当日或之后到店核销。</view>
           <navigator wx:if="{{item.booking}}" class="crm-button" open-type="switchTab" url="/pages/appointments/index">已预约 {{item.booking}} · 查看预约</navigator>
-          <navigator wx:elif="{{item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
+          <navigator wx:elif="{{wallet.features.booking !== false && item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
           <button class="crm-text-button cancel" disabled="{{busy || !!error}}" data-item="{{item}}" data-op="cancel" bindtap="submit">取消兑换</button>
         </block>
         <view wx:elif="{{item.state === '已使用' && (item.verified_store || item.usedAt)}}" class="crm-muted">{{item.verified_store || ''}}{{item.verified_store && item.usedAt ? ' · ' : ''}}{{item.usedAt || ''}}</view>

@@ -2,7 +2,7 @@
   <view class="appointment-tabs" role="tablist" aria-label="预约记录">
     <button class="appointment-tab {{tab === 'upcoming' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'upcoming'}}" data-tab="upcoming" bindtap="selectTab">即将到来</button>
     <button class="appointment-tab {{tab === 'history' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'history'}}" data-tab="history" bindtap="selectTab">历史</button>
-    <button class="appointment-tab {{tab === 'services' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'services'}}" data-tab="services" bindtap="selectTab">门店服务</button>
+    <button wx:if="{{worksEnabled}}" class="appointment-tab {{tab === 'services' ? 'appointment-tab-active' : ''}}" role="tab" aria-selected="{{tab === 'services'}}" data-tab="services" bindtap="selectTab">门店服务</button>
   </view>
   <view class="appointments-content">
     <ring-loading wx:if="{{loading}}" text="正在读取记录…" />
@@ -57,7 +57,7 @@
       </view>
     </block>
   </view>
-  <view wx:if="{{tab !== 'services' && !needsJoin && !loading && !error}}" class="appointments-footer">
+  <view wx:if="{{bookingEnabled && tab !== 'services' && !needsJoin && !loading && !error}}" class="appointments-footer">
     <navigator class="appointment-action appointment-primary" url="/pages/booking/index">新的预约</navigator>
   </view>
 </view>
