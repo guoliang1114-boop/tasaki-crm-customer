@@ -1,3 +1,5 @@
+<import src="../../templates/identity.wxml" />
+<import src="../../templates/growth.wxml" />
 <view class="crm-page store-tab-page home-hub">
   <view class="hub-hero">
     <image class="hub-strand" src="/assets/member/strand.png" mode="aspectFit" aria-hidden="true" />
@@ -11,20 +13,32 @@
         <button class="crm-button crm-outline" bindtap="load">重新加载</button>
       </block>
       <block wx:elif="{{bound}}">
-        <view class="identity-row">
-          <view class="identity-text">
-            <text class="identity-name">{{member.name ? member.name + '，您好' : '您好'}}</text>
-            <text class="crm-muted">{{member.label}}</text>
-          </view>
-          <navigator wx:if="{{hasMemberCode}}" class="identity-code" url="/pages/member-code/index">
-            <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
-          </navigator>
+        <template is="identity" data="{{member, hasMemberCode, greeting: true}}" />
+        <view wx:if="{{member.status === 'prospect'}}" class="home-grade">
+          <view class="identity-row">如何成为会员</view>
+          <text class="crm-muted">首次有效消费实付大于 0 元，订单入账后自动成为会员。首单可按当期规则累积积分。</text>
         </view>
-    <navigator wx:if="{{hasMemberCode}}" class="crm-row" url="/pages/points/index"><text>{{growth.target ? (growth.ready ? '已达到下一等级消费门槛' : '下一份礼遇 · ' + growth.target) : '探索会员礼遇'}}</text><text>›</text></navigator>
+        <block wx:if="{{hasMemberCode}}">
+          <view class="home-grade">
+            <navigator class="identity-row" url="/pages/member-rules/index">
+              <text class="identity-text">{{growth.level ? growth.level + '会员' : 'TASAKI 会员'}}</text>
+              <text class="crm-text-button grade-link">等级规则 ›</text>
+            </navigator>
+            <view wx:if="{{growthError}}" class="identity-row">
+              <text role="alert" class="identity-text crm-muted">等级规则加载失败</text>
+              <button class="crm-text-button grade-link" bindtap="load">重新加载</button>
+            </view>
+            <template wx:else is="growth" data="{{growth}}" />
+          </view>
+          <navigator class="crm-row" url="/pages/points/index">
+            <view class="crm-row-body">我的积分<text class="crm-muted">{{balanceText ? balanceText + ' 积分可用' : '积分暂时无法读取'}}</text></view>
+            <text class="crm-chevron">›</text>
+          </navigator>
+        </block>
       </block>
       <block wx:else>
         <text class="identity-name">您好</text>
-        <text class="crm-muted">{{member.status === 'pending' ? '手机号已验证，请继续填写姓名和生日。' : '登录或加入 TASAKI 会员，查看礼遇、活动邀请与预约。'}}</text>
+        <text class="crm-muted">{{member.status === 'pending' ? '手机号已验证，请继续填写姓名和生日。' : '登录或注册账户，查看活动邀请与预约。首次有效消费实付大于 0 元，订单入账后自动成为会员。'}}</text>
         <navigator wx:if="{{member.status === 'pending'}}" class="crm-button crm-outline" url="/pages/join/index?mode=join">继续注册</navigator>
         <view wx:if="{{policy && member.status !== 'pending'}}" class="home-consent">
           <checkbox-group bindchange="changeAgreement">

@@ -1,0 +1,10 @@
+.growth-line { position: relative; margin: 30rpx 15rpx; height: 2rpx; background: #e2e5e2; }
+.growth-fill { position: relative; height: 100%; background: #789788; }
+.growth-line::before, .growth-line::after, .growth-pearl {
+  position: absolute; top: 50%; width: 16rpx; height: 16rpx; border-radius: 50%;
+  border: 1rpx solid #d3d7d3; background: radial-gradient(circle at 36% 28%, #fff 5%, #f4f4ef 42%, #c8c9c4);
+}
+.growth-line::before { content: ""; left: 0; transform: translate(-50%, -50%); }
+.growth-line::after, .growth-pearl { right: 0; transform: translate(50%, -50%); }
+.growth-line::after { content: ""; }
+.growth-pearl { z-index: 1; width: 28rpx; height: 28rpx; box-shadow: 0 2rpx 10rpx rgba(171,174,168,.4); }

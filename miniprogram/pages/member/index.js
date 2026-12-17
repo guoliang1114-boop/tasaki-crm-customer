@@ -1,5 +1,6 @@
 const { localData, request } = require('../../lib/transport');
 const { getWorks } = require('../../lib/concierge');
+const { displayNumber } = require('../../lib/member-wallet');
 const { memberTab } = require('../../lib/member-tab');
 const { logoutMember } = require('../../lib/membership');
 
@@ -11,10 +12,12 @@ const page = memberTab(async (member) => {
   } catch (error) {
     worksError = error.message || '暂时无法读取作品。';
   }
+  const growth = !localData && member.status === 'member'
+    ? await request('/api/customer/points/?summary=1').catch(() => null) : null;
   return {
     works,
     worksError,
-    growth: !localData && member.status === 'member' ? await request('/api/customer/points/?summary=1').catch(() => null) : null,
+    growth: growth ? { ...growth, balance: displayNumber(growth.balance) } : null,
     anniversaryCount: member.anniversaries?.length || 0,
     subscriptionCount: ['activity', 'appointment', 'benefit', 'marketing'].filter((key) => member.subscriptions?.[key]).length,
   };

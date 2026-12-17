@@ -1,0 +1,9 @@
+<template name="growth">
+  <block wx:if="{{growth.progress != null}}">
+    <view class="growth-line" aria-label="等级成长进度">
+      <view class="growth-fill" style="width: {{growth.progress}}%"><view class="growth-pearl" /></view>
+    </view>
+    <text class="crm-muted">{{growth.ready ? '已达到下一等级消费门槛' : '下一等级 ' + growth.target}}{{growth.nextRewards ? ' · ' + growth.nextRewards : ''}}</text>
+  </block>
+  <text wx:elif="{{growth.highest}}" class="crm-muted">{{growth.currentRewards ? '尊享' + growth.currentRewards : '已达最高等级'}}</text>
+</template>

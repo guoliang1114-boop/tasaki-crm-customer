@@ -1,8 +1,17 @@
-.card{border:1rpx solid #ebedec;border-radius:22rpx;padding:30rpx;margin:24rpx 0;line-height:1.65}
-.mint,.code{background:#f2f7f5}
-.pair{display:flex;justify-content:space-between;gap:12rpx;align-items:center;padding:20rpx 0;border-bottom:1rpx solid #eee}
-.sum,.code{font:54rpx Georgia,serif;padding:18rpx 0}
-.code{text-align:center;font-size:38rpx;letter-spacing:4rpx}
-.active{color:#245644;border-bottom:3rpx solid #245644}
-input{border:1rpx solid #ddd;margin:20rpx 0;padding:16rpx}
-.crm-button{margin-top:22rpx}
+@import "../../styles/member.wxss";
+@import "../../styles/points-card.wxss";
+@import "../../styles/appointment-tabs.wxss";
+.appointment-tabs { position: static; gap: 16rpx; justify-content: space-evenly; background: transparent; }
+.card .appointment-tab { width: auto !important; margin: 0 0 -1rpx !important; padding: 18rpx 0 !important; flex: none; font-weight: 400; white-space: nowrap; }
+.card .appointment-tabs { margin-bottom: 12rpx; }
+.card .tiny { width: auto; flex: none; margin: 0; min-height: 62rpx; padding: 8rpx 22rpx; font-size: 25rpx; }
+.card .cancel { display: block; margin-top: 24rpx; }
+.card .jump { width: 100% !important; font-weight: 400; text-align: left; background: transparent; font-size: inherit; line-height: 1.55; margin: 0; }
+input { width: 100%; height: 90rpx; border: 1rpx solid #ddd; margin: 20rpx 0; padding: 16rpx; }
+.help { margin-top: 24rpx; }
+.pair > .sum { padding: 0; font-size: 52rpx; }
+.pair .crm-text-button, .card .cancel { width: auto !important; margin-left: 0 !important; margin-right: 0 !important; font-weight: 400; }
+.crm-content .result-link { width: 100%; }
+.crm-content { padding-bottom: calc(24rpx + env(safe-area-inset-bottom)); }
+
+.benefit-detail > .pair { padding-top: 0; }

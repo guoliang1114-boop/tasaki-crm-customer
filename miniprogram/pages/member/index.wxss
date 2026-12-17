@@ -1,7 +1,10 @@
 @import "../../styles/member.wxss";
+@import "../../styles/points-card.wxss";
+@import "../../styles/identity.wxss";
 .account-card { margin-top: 20rpx; }
-.account-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12rpx; }
-.account-works-link { color: #6e6e6e; font-size: 24rpx; font-weight: 400; }
-.account-works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14rpx; }
-.account-work { display: flex; flex-direction: column; gap: 6rpx; font-size: 24rpx; }
-.account-work image { width: 100%; height: 214rpx; border-radius: 8rpx; background: #f6f6f5; }
+.account-works { display: flex; gap: 16rpx; margin: 0 0 20rpx; }
+.account-works image { min-width: 0; width: 30%; flex: 1; height: 144rpx; border-radius: 10rpx; background: #f8f8f7; }
+.my-account .card .crm-row:first-child { padding-top: 0; }
+.my-account .card .crm-row:not(:last-child) { border-bottom: 0; }
+.my-account .card .crm-row + .crm-row { border-top: 1rpx solid #eee; }
+.my-account .card button { display: block; margin-top: 20rpx; }

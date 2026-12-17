@@ -1,0 +1,12 @@
+.intro-card {
+  padding: 28rpx 30rpx;
+  border: 1px solid #e8e8e8;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(32,33,26,.045);
+}
+.intro-card .identity-name { font-size: 40rpx; letter-spacing: .02em; line-height: 1.5; }
+.intro-card .identity-row { gap: 16rpx; }
+.intro-card .crm-muted { display: block; }
+.intro-card .identity-code { font-size: 24rpx; }
+.intro-card .identity-code image { height: 56rpx; width: 56rpx; margin-bottom: 6rpx; }
+.intro-card .crm-row { padding: 22rpx 0 0; border: 0; }

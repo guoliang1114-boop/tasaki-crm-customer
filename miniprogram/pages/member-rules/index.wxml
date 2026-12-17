@@ -1,0 +1,61 @@
+<import src="../../templates/growth.wxml" />
+<view class="crm-page crm-content">
+  <ring-loading wx:if="{{loading}}" text="正在加载规则…" />
+  <view wx:elif="{{error && !points}}" class="card mint">
+    <view class="pair">当前等级<text wx:if="{{fallbackLevel}}" class="crm-pill">{{fallbackLevel}}</text></view>
+    <view class="pair">
+      <text role="alert" class="crm-muted">等级规则加载失败</text>
+      <button class="crm-text-button" bindtap="load">重新加载</button>
+    </view>
+  </view>
+  <view wx:elif="{{error}}" class="crm-state">
+    <text class="crm-error" role="alert">{{error}}</text>
+    <button class="crm-button crm-outline" bindtap="load">重新加载</button>
+  </view>
+  <block wx:elif="{{points}}">
+    <block wx:if="{{policy}}">
+      <view class="card">
+        <text class="section-title">积分规则</text>
+        <view class="pair">每实付 ¥{{policy.earn}}<text>获得 1 积分</text></view>
+        <block wx:if="{{policy.cash && policy.cap}}">
+          <view class="pair">每 {{policy.rate}} 积分<text>抵扣 ¥1</text></view>
+          <view class="pair">每单最多抵扣<text>订单金额的 {{policy.cap}}%</text></view>
+        </block>
+        <view class="pair">积分有效期<text>{{policy.months}} 个月</text></view>
+        <text wx:if="{{policy.gift || policy.service}}" class="crm-muted">可兑换{{policy.gift && policy.service ? '礼品和服务' : policy.gift ? '礼品' : '服务'}}。</text>
+        <text class="crm-muted">优先使用最早到期的积分，抵扣部分不赠分。</text>
+      </view>
+      <view class="card">
+        <text class="section-title">退款与退回</text>
+        <text class="crm-muted">退款时，按实退金额占实付金额的比例返还抵扣积分并扣回赠分。</text>
+        <text class="crm-muted">未使用的兑换凭证取消或过期后退回积分。退回积分沿用原有效期，已过期部分另享 {{policy.grace}} 天宽限期。</text>
+      </view>
+    </block>
+    <view wx:else class="crm-state crm-muted">暂无生效的积分规则。</view>
+  </block>
+  <block wx:elif="{{growth}}">
+    <view class="card mint">
+      <view class="pair">当前等级<text class="crm-pill">{{growth.level || '暂未设置'}}</text></view>
+      <block wx:if="{{growth.basis}}">
+        <view class="sum">¥{{growth.spend}}</view>
+        <text class="crm-muted">{{growth.basis === 'year' ? '近 365 天' : '累计'}}有效消费{{growth.highest ? ' · 已达最高等级' : growth.target ? ' · 距 ' + growth.target + ' 还差 ¥' + growth.gap : ''}}</text>
+      </block>
+      <template wx:if="{{growth.progress != null}}" is="growth" data="{{growth}}" />
+    </view>
+    <view class="card">
+      <text class="section-title">{{growth.basis ? '会员等级与礼遇' : '当前等级礼遇'}}</text>
+      <text wx:if="{{growth.basis}}" class="crm-muted">按{{growth.basis === 'year' ? '近 365 天' : '累计'}}有效消费计算。</text>
+      <view class="crm-row" wx:for="{{growth.levels}}" wx:key="level">
+        <view class="crm-row-body">
+          <view>{{item.level}} <text wx:if="{{item.current}}" class="crm-pill">当前</text></view>
+          <text class="crm-muted" wx:for="{{item.rewards}}" wx:for-item="reward" wx:key="*this">{{reward}}</text>
+        </view>
+        <view>
+          <view wx:if="{{item.base}}">¥0 起</view>
+          <view wx:for="{{item.thresholds}}" wx:for-item="rule" wx:key="source">{{item.thresholds.length > 1 ? rule.source + '升阶 ' : ''}}¥{{rule.amount}} 起</view>
+        </view>
+      </view>
+      <navigator class="crm-button" open-type="switchTab" url="/pages/benefits/index">查看我的礼遇</navigator>
+    </view>
+  </block>
+</view>

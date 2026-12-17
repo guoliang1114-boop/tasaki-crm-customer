@@ -1,0 +1,48 @@
+<view class="crm-page crm-content">
+  <ring-loading wx:if="{{loading}}" text="正在读取凭证…" />
+  <view wx:elif="{{error}}" class="crm-state">
+    <text class="crm-error" role="alert">{{error}}</text>
+    <button class="crm-button crm-outline" bindtap="load">重新加载</button>
+  </view>
+  <block wx:elif="{{ticket}}">
+    <view class="card">
+      <view class="pair">{{ticket.name}}<text class="crm-pill">{{status}}</text></view>
+      <view class="codebox">
+        <block wx:if="{{ticket.state === '待领取'}}">
+          <view class="crm-muted">我的礼遇</view>
+          <view class="code">— — —</view>
+          <view class="crm-muted">领取后生成凭证</view>
+        </block>
+        <block wx:elif="{{ticket.state === '待使用' && !ticket.inactive && code}}">
+          <view class="crm-muted">请向门店顾问出示</view>
+          <view class="code">{{code}}</view>
+          <view class="crm-muted">核销码 · 仅限本人使用</view>
+        </block>
+        <block wx:else>
+          <view class="code">{{ticket.inactive && ticket.state === '待使用' ? '礼遇已停用' : status}}</view>
+          <view wx:if="{{used}}" class="crm-muted">{{used}}</view>
+          <view wx:if="{{ticket.state === '已取消' || ticket.state === '已过期'}}" class="crm-muted">名额已释放。</view>
+        </block>
+      </view>
+      <view class="pair">会员<text>{{member}}</text></view>
+      <view wx:if="{{expiry}}" class="pair">有效至<text>{{expiry}}</text></view>
+      <button wx:if="{{ticket.state === '待领取'}}" class="crm-button" bindtap="claim" disabled="{{item.remaining === 0}}">{{item.remaining === 0 ? '暂无可领名额' : '领取礼遇'}}</button>
+      <block wx:elif="{{ticket.state === '待使用'}}">
+        <block wx:if="{{ticket.booking}}">
+          <view class="pair">已预约<text>{{booking}}</text></view>
+          <view class="ticket-actions">
+            <navigator class="crm-text-button" open-type="switchTab" url="/pages/appointments/index">查看预约 ›</navigator>
+            <button wx:if="{{ticket.can_cancel_booking && ticket.booking_id}}" class="crm-text-button" bindtap="cancelBooking">取消预约</button>
+          </view>
+        </block>
+        <navigator wx:elif="{{ticket.service && !ticket.inactive}}" class="crm-button crm-outline" url="/pages/booking/index?service={{ticket.service}}&voucher={{ticket.id}}">预约到店</navigator>
+        <view class="ticket-actions"><button class="crm-text-button" bindtap="cancel">取消领取</button></view>
+      </block>
+      <navigator wx:else class="crm-button crm-outline" open-type="switchTab" url="/pages/benefits/index">返回礼遇</navigator>
+    </view>
+    <view class="card">
+      <view class="section-title">使用说明</view>
+      <text class="crm-muted">{{limit ? '每年可领取 ' + limit + ' 次。' : ''}}{{ticket.inactive ? '请联系专属顾问。' : (ticket.service ? '支持直接到店或提前预约。' : '') + '请向顾问出示凭证。'}}</text>
+    </view>
+  </block>
+</view>

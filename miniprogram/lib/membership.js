@@ -29,15 +29,9 @@ function isBound(member) {
 function displayMember(member) {
   const since = /^(\d{4})-(\d{2})-\d{2}$/.exec(member.member_since || '');
   const store = typeof member.store === 'string' ? { name: member.store } : member.store || null;
-  return {
-    ...member,
-    store,
-    label: [
-      member.status === 'member' ? 'TASAKI 会员' : 'TASAKI 客户',
-      store?.name,
-      since ? `${since[1]} 年 ${Number(since[2])} 月入会` : '',
-    ].filter(Boolean).join(' · '),
-  };
+  const identity = [member.status === 'member' ? 'TASAKI 会员' : 'TASAKI 客户', store?.name].filter(Boolean).join(' · ');
+  const joined = member.status === 'member' && since ? `${since[1]} 年 ${Number(since[2])} 月入会` : '';
+  return { ...member, store, identity, since: joined, label: [identity, joined].filter(Boolean).join(' · ') };
 }
 
 async function getPrivacyPolicy() {

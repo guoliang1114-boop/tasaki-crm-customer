@@ -3,6 +3,8 @@
   "pages": [
     "pages/home/index",
     "pages/points/index",
+    "pages/benefit-ticket/index",
+    "pages/member-rules/index",
     "pages/entry/index",
     "pages/scan/index",
     "pages/journal/index",

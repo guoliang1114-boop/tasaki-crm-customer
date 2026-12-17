@@ -13,7 +13,7 @@ function serviceRow(item, now) {
     ...item,
     key: 'service-' + item.id,
     type: 'service',
-    label: item.service === 'visit' ? '到店' : '服务',
+    label: item.voucher_kind ? (item.voucher_kind === '礼遇' ? '礼遇预约' : '兑换预约') : (item.service === 'visit' ? '到店' : '服务'),
     title: item.work_name ? item.service_name + ' · ' + item.work_name : item.service_name,
     when: formatStart(item.starts_at),
     where: item.advisor_name ? item.store_name + ' · 顾问 ' + item.advisor_name : item.store_name,
@@ -140,13 +140,15 @@ Page({
   async cancelBooking(event) {
     if (this.data.cancelling || this.data.loading) return;
     const id = Number(event.currentTarget.dataset.id);
-    if (!this.data.items.some((item) => item.type === 'service' && item.id === id && item.canEdit
-      && item.timestamp > Date.now())) return;
+    const item = this.data.items.find(row => row.type === 'service' && row.id === id);
+    if (!item?.canEdit || item.timestamp <= Date.now()) return;
     this.setData({ cancelling: id, cancelError: '' });
     try {
       const approved = await new Promise((resolve) => wx.showModal({
         title: '取消预约',
-        content: '取消后，这个时段将释放给其他客户。',
+        content: item.voucher_kind
+          ? '只取消本次预约，不会取消' + (item.voucher_kind === '礼遇' ? '已领取的礼遇' : '积分兑换') + '，凭证在有效期内仍可使用。'
+          : '取消后，这个时段将释放给其他客户。',
         cancelText: '保留预约',
         confirmText: '确认取消',
         success: (answer) => resolve(answer.confirm),

@@ -1,0 +1,12 @@
+<template name="identity">
+  <view class="identity-row">
+    <view class="identity-text">
+      <text class="identity-name">{{member.name ? member.name + (greeting ? '，您好' : '') : '您好'}}</text>
+      <text class="crm-muted">{{member.identity}}</text>
+      <text wx:if="{{member.since}}" class="crm-muted">{{member.since}}</text>
+    </view>
+    <navigator wx:if="{{hasMemberCode}}" class="identity-code" url="/pages/member-code/index">
+      <image src="/assets/member/icon-code.png" aria-hidden="true" /><text>会员码</text>
+    </navigator>
+  </view>
+</template>

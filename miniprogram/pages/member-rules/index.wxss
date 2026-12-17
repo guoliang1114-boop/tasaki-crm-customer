@@ -1,0 +1,6 @@
+@import "../../styles/member.wxss";
+@import "../../styles/points-card.wxss";
+@import "../../styles/growth.wxss";
+.section-title { font-size: 31rpx; font-weight: 600; }
+.card > .crm-muted { display: block; margin-top: 12rpx; }
+.pair button.crm-text-button { width: auto !important; margin: 0 !important; font-weight: 400; }

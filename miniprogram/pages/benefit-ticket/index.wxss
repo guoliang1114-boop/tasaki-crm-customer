@@ -1,0 +1,4 @@
+@import "../../styles/member.wxss";
+@import "../../styles/points-card.wxss";
+.ticket-actions { margin-top: 24rpx; display: flex; justify-content: space-between; align-items: center; }
+.ticket-actions button.crm-text-button { margin: 0 !important; width: auto !important; font-weight: 400; }

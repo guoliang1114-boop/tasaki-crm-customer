@@ -51,6 +51,7 @@ Page({
     this.voucher = query.voucher;
     this.setData({
       editing: Boolean(this.appointmentId),
+      voucherBound: Boolean(this.voucher),
       workName: this.workId ? linkedName(query.work_name) : '',
     });
     return this.load();
@@ -90,6 +91,10 @@ Page({
           bringsWork: service.brings_work ?? service.id !== 'visit',
         }));
       const selectedService = services[serviceIndex];
+      if (this.voucher && !selectedService) {
+        this.setData({ loadError: '这项凭证服务暂时无法预约，请返回凭证查看。' });
+        return;
+      }
       if (!existing && !selectedService?.bringsWork) this.workId = null;
       this.existingSlot = existing?.slot;
       this.setData({
@@ -154,7 +159,7 @@ Page({
 
   chooseService(event) {
     const serviceIndex = Number(event.detail.value);
-    if (!this.data.editing && !this.data.saving && this.data.services[serviceIndex]) {
+    if (!this.voucher && !this.data.editing && !this.data.saving && this.data.services[serviceIndex]) {
       const service = this.data.services[serviceIndex];
       if (!service.bringsWork) this.workId = null;
       this.setData({
@@ -243,7 +248,8 @@ Page({
 
   openAppointments() {
     const pages = getCurrentPages();
-    if (pages.length > 1 && pages[pages.length - 2].route === 'pages/appointments/index') {
+    const previous = pages[pages.length - 2]?.route;
+    if (previous === 'pages/appointments/index' || (this.voucher && ['pages/points/index', 'pages/benefit-ticket/index'].includes(previous))) {
       wx.navigateBack();
     } else {
       wx.switchTab({ url: '/pages/appointments/index' });

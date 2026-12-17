@@ -1,8 +1,11 @@
+@import "../../styles/growth.wxss";
 @import "../../styles/member.wxss";
-.hub-hero { position: relative; height: 404rpx; overflow: hidden; background: linear-gradient(180deg, #f6f5f4, #efeeed); }
-.hub-strand { position: absolute; top: -3rpx; left: 0; width: 100%; height: 333rpx; }
-.hub-caption { position: absolute; right: 38rpx; bottom: 103rpx; left: 38rpx; color: #6e6e6e; font-size: 23rpx; }
-.home-content { margin-top: -84rpx; }
+@import "../../styles/identity.wxss";
+.hub-hero { padding: 16rpx 0 70rpx; text-align: center; background: linear-gradient(#f4f4f2,#fafaf9); }
+.hub-strand { display: block; width: 100%; height: 248rpx; }
+.hub-caption { display: block; color: #757575; font: 24rpx/1.7 "Tasaki Serif","Songti SC",serif; letter-spacing: .08em; }
+.home-content { margin-top: -44rpx; }
+.grade-link { text-decoration: underline; }
 .home-consent { display: flex; align-items: center; flex-wrap: wrap; margin-top: 18rpx; color: #646464; font-size: 23rpx; }
 .home-consent checkbox { margin-right: 6rpx; transform: scale(.76); }
 .home-policy { box-sizing: border-box; max-height: 280rpx; margin-top: 12rpx; padding: 16rpx; background: #f7f8f7; color: #575757; font-size: 24rpx; }
@@ -12,3 +15,7 @@
 .notice-label { flex: none; padding: 4rpx 12rpx; border-radius: 8rpx; background: #e3f0ea; color: #2f5a49; font-size: 22rpx; }
 .notice-dark { background: #131a26; color: #fff; }
 .hub-advisor { padding: 26rpx; border: 1rpx solid #e8e8e5; border-radius: 27rpx; }
+.home-grade { margin-top: 24rpx; padding-top: 24rpx; border-top: 1rpx solid #e8e8e5; }
+.home-grade .identity-row { margin-bottom: 12rpx; }
+.intro-card .crm-row { padding-bottom: 0; border-bottom: 0; }
+.home-grade button.grade-link { width: auto !important; margin: 0 !important; font-weight: 400; }

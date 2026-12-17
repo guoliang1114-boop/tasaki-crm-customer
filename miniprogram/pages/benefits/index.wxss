@@ -1,3 +1,5 @@
 @import "../../styles/member.wxss";
-.benefits-intro { display: block; margin: 16rpx 0 28rpx; }
+@import "../../styles/points-card.wxss";
 .benefit-row { align-items: flex-start; }
+
+.benefit-detail > .pair { padding-top: 0; }

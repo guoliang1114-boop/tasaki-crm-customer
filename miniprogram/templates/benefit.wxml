@@ -1,0 +1,18 @@
+<template name="benefit">
+  <view class="card mint">
+    <navigator class="benefit-detail" url="{{item.detailUrl}}">
+      <view class="pair">
+        <text>{{item.name}}</text>
+        <text class="crm-pill">{{exchange ? '会员礼遇' : item.status}}</text>
+      </view>
+      <text wx:if="{{item.description}}" class="crm-muted">{{item.description}}</text>
+      <view class="crm-muted">{{level && !exchange ? level + '会员 · ' : ''}}{{item.yearly_limit ? '每年 ' + item.yearly_limit + ' 次' : '不限领取次数'}}<text class="expiry-date">{{exchange ? ' · 无需积分' : item.yearly_limit ? ' · 剩余 ' + item.personal + ' 次' : ''}}</text><view wx:if="{{item.expiry && !exchange}}" class="expiry-date">{{item.expiry}}到期</view></view>
+    </navigator>
+    <navigator wx:if="{{item.redemption === 'event'}}" class="crm-text-button" url="/pages/events/index" open-type="switchTab">查看活动 ›</navigator>
+    <block wx:if="{{item.ticket}}">
+      <view wx:if="{{item.ticket.state === '待使用' && item.ticket.booking}}" class="crm-muted">已预约 · {{item.ticket.booking}}</view>
+      <navigator class="crm-button crm-outline" url="{{item.url}}">{{item.ticket.state === '已使用' ? '查看核销记录' : '查看凭证'}}</navigator>
+    </block>
+    <button wx:if="{{item.remaining !== 0 || !item.ticket}}" class="crm-button {{exchange ? 'crm-outline' : ''}}" disabled="{{busy || !!error || item.remaining === 0}}" data-item="{{item}}" data-op="claim" bindtap="submit">{{item.remaining === 0 ? '暂无可领名额' : '领取礼遇'}}</button>
+  </view>
+</template>

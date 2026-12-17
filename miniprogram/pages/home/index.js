@@ -4,6 +4,7 @@ const { formatStart, loadInvitations } = require('../../lib/events');
 const { listAppointments } = require('../../lib/booking');
 const { getAdvisor, getWorks } = require('../../lib/concierge');
 const { openWechatPrivacyContract } = require('../../lib/wechat-consent');
+const { ticketUrl, displayNumber, growthView, memberBasics } = require('../../lib/member-wallet');
 const { syncMemberTabBar } = require('../../lib/member-tab');
 
 Page({
@@ -43,7 +44,7 @@ Page({
       }
       syncMemberTabBar(this);
       const results = await Promise.allSettled([loadInvitations(), listAppointments(), getAdvisor(), getWorks(),
-        !localData && member.status === 'member' ? request('/api/customer/points/?summary=1').catch(() => null) : null]);
+        !localData && member.status === 'member' ? request('/api/customer/points/?summary=1') : null]);
       if (this.closed) return;
       const [invitations = [], appointments = [], advisor, works = []] = results.map((result) => result.value);
       const pending = invitations.filter((item) => item.status === 'invited' && item.can_respond);
@@ -52,16 +53,31 @@ Page({
         getApp().globalData.pendingInvites = pending.length;
         syncMemberTabBar(this);
       }
-      const next = appointments.filter((item) => item.status === 'confirmed' && Date.parse(item.starts_at) > Date.now())
+      const growthError = results[4].status === 'rejected';
+      const growth = growthError
+        ? await memberBasics(request, results[4].reason)
+        : results[4].value ? growthView(results[4].value) : null;
+      if (this.closed) return;
+      const reserved = new Set((growth?.benefits || []).map(b => b.booking_id).filter(Boolean));
+      const next = appointments.filter(item => item.status === 'confirmed' && !reserved.has(item.id)
+        && Date.parse(item.starts_at) > Date.now())
         .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
       const work = works.filter((item) => item.lastCare).sort((first, second) => second.lastCare.localeCompare(first.lastCare))[0];
       const notices = [];
       if (invite) notices.push({ key: 'invite', tag: '邀请', title: invite.title, meta: formatStart(invite.starts_at) + ' · 待您回复', url: '/pages/invite/index?id=' + invite.id });
       if (next) notices.push({ key: 'booking', tag: '预约', title: next.service_name, meta: formatStart(next.starts_at) + ' · ' + next.store_name, url: '/pages/appointments/index', tab: true });
       if (work) notices.push({ key: 'care', tag: '保养', title: work.name, meta: [work.lastCare, work.lastCareService].filter(Boolean).join(' · '), url: work.bookingUrl });
+      for (const benefit of growth?.benefits || []) {
+        notices.push({
+          key: 'benefit-' + (benefit.ticket || 'claim-' + benefit.id), tag: '礼遇', title: benefit.name,
+          meta: benefit.booking ? '已预约 · ' + benefit.booking : benefit.ticket ? '出示礼遇凭证' : '查看本年度礼遇',
+          url: benefit.ticket ? ticketUrl(benefit.ticket) : '/pages/benefits/index',
+          tab: !benefit.ticket,
+        });
+      }
       this.setData({
-        notices, advisor: advisor || null, growth: results[4].value || null,
-        partial: results.some((result) => result.status === 'rejected'),
+        notices, advisor: advisor || null, growth, growthError, balanceText: displayNumber(growth?.balance),
+        partial: results.slice(0, 4).some((result) => result.status === 'rejected'),
       });
     } catch (error) {
       if (!this.closed) {

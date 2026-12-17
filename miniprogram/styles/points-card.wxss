@@ -1,0 +1,15 @@
+.card { border: 1px solid #e8e8e8; border-radius: 24rpx; padding: 28rpx 30rpx; margin: 24rpx 0; line-height: 1.65; }
+.mint { background: #f3f7f5; border-color: #edf2ef; }
+.pair { display: flex; justify-content: space-between; gap: 12rpx; align-items: center; padding: 20rpx 0; overflow-wrap: anywhere; }
+.card > .pair:first-child { padding-top: 0; }
+.card > .pair + .crm-muted { display: block; margin-top: 12rpx; }
+.card .crm-button { width: 100%; }
+.sum { font: 68rpx/1.35 "Tasaki Serif", Georgia, serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; padding: 18rpx 0; }
+
+.section-title { font-size: 31rpx; font-weight: 600; margin-bottom: 14rpx; }
+.crm-page .crm-text-button { text-decoration: underline; font-size: 26rpx; }
+.card .crm-row:last-child { padding-bottom: 0; border-bottom: 0; }
+.card .pair + .pair { border-top: 1rpx solid #eee; }
+.expiry-date { white-space: nowrap; }
+.codebox { margin: 36rpx 0 16rpx; padding: 40rpx 16rpx; text-align: center; border: 1px dashed #b7c7be; background: #f6faf8; }
+.code { font: 36rpx/1.5 "Tasaki Serif", Georgia, serif; letter-spacing: .04em; overflow-wrap: anywhere; }
