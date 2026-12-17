@@ -33,7 +33,8 @@ async function memberBasics(request, error) {
   }
 }
 
-function displayCode(code) {
+function displayCode(code, kind) {
+  if (kind === '礼遇' && /^\d{6}$/.test(code)) return code.slice(0, 3) + ' ' + code.slice(3);
   return (code || '').replace(/(.{4})(?=.)/g, '$1 ');
 }
 
@@ -90,7 +91,7 @@ function receiptRow(ticket) {
   return {
     ...ticket,
     orderLabel: names[ticket.state] || '查看结算',
-    codeText: displayCode(ticket.code),
+    codeText: displayCode(ticket.code, ticket.kind),
     pointsText: displayNumber(ticket.points),
     costText: displayNumber(ticket.points),
     returnedText: displayNumber(ticket.returned),

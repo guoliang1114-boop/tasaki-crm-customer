@@ -7,18 +7,18 @@
 <view wx:if="{{pending}}" class="phone-pending" role="status">手机号已验证，CRM 暂未完成建档，请稍后重新注册。</view>
 <view wx:elif="{{mode === 'login' && !localData}}" class="phone-enrollment">
   <text wx:if="{{error}}" class="phone-error" role="alert">{{error}}</text>
-  <button class="phone-submit" bindtap="signIn" loading="{{busy}}" disabled="{{busy}}">微信登录</button>
+  <button class="phone-submit {{busy ? 'phone-submit-disabled' : ''}}" bindtap="signIn" loading="{{busy}}" disabled="{{busy}}">微信登录</button>
 </view>
 <form wx:else bindsubmit="submit" class="phone-enrollment">
   <label wx:if="{{!profilePending}}" class="phone-field" for="enrollment-phone">
     <text class="phone-label">手机号</text>
-    <input id="enrollment-phone" name="phone" type="text" maxlength="32" value="{{phone}}"
+    <input class="phone-input" id="enrollment-phone" name="phone" type="text" maxlength="32" value="{{phone}}"
       disabled="{{busy || sending}}" placeholder="{{testMode || localData ? '请输入测试号码' : '请输入手机号（境外号码加区号）'}}" bindinput="changePhone" />
   </label>
   <label wx:if="{{!profilePending}}" class="phone-field" for="enrollment-code">
     <text class="phone-label">验证码</text>
     <view class="phone-code-row">
-      <input id="enrollment-code" name="code" type="number" maxlength="8" value="{{code}}"
+      <input class="phone-input" id="enrollment-code" name="code" type="number" maxlength="8" value="{{code}}"
         disabled="{{busy}}" placeholder="请输入验证码" bindinput="changeCode" />
       <button wx:if="{{!localData}}" class="phone-send" loading="{{sending}}"
         disabled="{{busy || sending || !agreed || resendSeconds}}"
@@ -28,7 +28,7 @@
   <block wx:if="{{mode === 'join'}}">
     <label class="phone-field" for="enrollment-name">
       <text class="phone-label">姓名</text>
-      <input id="enrollment-name" type="text" maxlength="120" value="{{memberName}}"
+      <input class="phone-input" id="enrollment-name" type="text" maxlength="120" value="{{memberName}}"
         disabled="{{busy || sending}}" placeholder="请输入姓名" bindinput="changeMemberName" />
     </label>
     <view class="phone-field">
@@ -41,6 +41,6 @@
   </block>
   <text wx:if="{{notice && !error}}" class="phone-pending" role="status">{{notice}}</text>
   <text wx:if="{{error}}" class="phone-error" role="alert">{{error}}</text>
-  <button class="phone-submit" form-type="submit" loading="{{busy}}"
-    disabled="{{busy || sending || !agreed || !policyVersion}}">{{profilePending ? '保存资料' : (mode === 'login' ? '登录' : '注册会员')}}</button>
+  <button class="phone-submit {{busy || sending || !agreed || !policyVersion ? 'phone-submit-disabled' : ''}}" form-type="submit" loading="{{busy}}"
+    disabled="{{busy || sending || !agreed || !policyVersion}}">{{profilePending ? '保存资料' : (mode === 'login' ? '登录' : '注册账户')}}</button>
 </form>

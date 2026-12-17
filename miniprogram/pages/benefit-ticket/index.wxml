@@ -15,6 +15,8 @@
         </block>
         <block wx:elif="{{ticket.state === '待使用' && !ticket.inactive && code}}">
           <view class="crm-muted">请向门店顾问出示</view>
+          <canvas wx:if="{{hasQr}}" type="2d" id="benefit-code" aria-label="礼遇核销二维码" />
+          <view wx:if="{{qrError}}" class="crm-muted" role="alert">{{qrError}}</view>
           <view class="code">{{code}}</view>
           <view class="crm-muted">核销码 · 仅限本人使用</view>
         </block>

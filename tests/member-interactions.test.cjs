@@ -390,7 +390,7 @@ test('未领取礼遇支持详情领取和原列表直领，领取后仍显示�
   const p = page('benefit-ticket',async (url, options) => {
     if (options.method === 'POST') {
       assert.deepEqual(options.data,{op:'claim',id:7,revision:1});
-      wallet.tickets=[{id:4,benefit_id:7,kind:'礼遇',state:'待使用',code:'TEST'}];
+      wallet.tickets=[{id:4,benefit_id:7,kind:'礼遇',state:'待使用',code:'012345'}];
       wallet.revision++;
     }
     return wallet;
@@ -406,7 +406,7 @@ test('未领取礼遇支持详情领取和原列表直领，领取后仍显示�
   assert.equal(p.data.status,'待领取');
   modal.success({confirm:true});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(p.data.code,'TEST');
+  assert.equal(p.data.code,'012 345');
   assert.equal(p.data.status,'待核销');
   await p.onShow();
   assert.equal(p.data.ticket.id,4);
@@ -462,4 +462,25 @@ test('礼遇取消预约仅经原预约接口操作，确认后保留核销码�
     if (previous) require.cache[bookingPath] = previous;
     else delete require.cache[bookingPath];
   }
+});
+
+test('礼遇二维码只展示匹配的本人凭证，画布不可用仍能手输，积分码格式不变', async () => {
+  const ticket = { id: 5, kind: '礼遇', state: '待使用', code: '012345' };
+  const qr = { id: 6, matrix: [[true]] };
+  const p = page('benefit-ticket', async path => {
+    assert.equal(path, '/api/customer/points/?ticket=5');
+    return { tickets: [ticket], benefit_qr: qr, benefits: [], growth: {} };
+  });
+  p.onLoad({ id: '5' });
+  await p.onShow();
+  assert.equal(p.data.hasQr, false);
+  qr.id = 5;
+  p.createSelectorQuery = () => ({
+    select() { return this; }, fields() { return this; }, exec(cb) { cb([]); },
+  });
+  await p.onShow();
+  assert.match(p.data.qrError, /请向顾问出示/);
+  assert.equal(p.data.code, '012 345');
+  const { displayCode } = require('../miniprogram/lib/member-wallet');
+  assert.equal(displayCode('012345', '积分兑换'), '0123 45');
 });

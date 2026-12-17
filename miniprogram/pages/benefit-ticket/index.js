@@ -1,3 +1,4 @@
+const { drawQrCode } = require('../../lib/qr-canvas');
 const { request } = require('../../lib/transport');
 const { cancelAppointment } = require('../../lib/booking');
 const { path, displayDate, displayCode, benefitRows, confirmClaim } = require('../../lib/member-wallet');
@@ -16,13 +17,14 @@ Page({
   async load(action) {
     if (this.closed || this.pending) return;
     this.pending = true;
-    this.setData({ loading: true, error: '', ticket: null, code: '' });
+    this.setData({ loading: true, error: '', ticket: null, code: '', hasQr: false, qrError: '' });
     try {
       if (action === 'cancelBooking') await cancelAppointment(this.bookingId);
       const options = action === 'cancel' || action === 'claim' ? {
         method: 'POST', data: { op: action, id: action === 'claim' ? this.benefitId : this.id, revision: this.revision },
       } : {};
-      const wallet = await request(path, options);
+      const query = this.id ? '?ticket=' + this.id : '?benefit=' + this.benefitId;
+      const wallet = await request(path + query, options);
       if (this.closed) return;
       this.revision = wallet.revision;
       const member = [wallet.name, wallet.growth.level].filter(Boolean).join(' · ');
@@ -41,10 +43,12 @@ Page({
       const ticket = wallet.tickets.find(t => t.id === this.id && t.kind === '礼遇');
       if (!ticket) throw Error('未找到该礼遇凭证。');
       const benefit = wallet.benefits.find(b => b.id === ticket.benefit_id);
+      const qr = wallet.benefit_qr;
+      this.matrix = qr?.id === ticket.id && ticket.state === '待使用' && !ticket.inactive && ticket.code ? qr.matrix : null;
       this.setData({
-        ticket, member, item: null, booking: displayDate(ticket.booking, false),
+        hasQr: !!this.matrix, ticket, member, item: null, booking: displayDate(ticket.booking, false),
         status: { 待使用: '待核销', 已使用: '已核销' }[ticket.state] || ticket.state,
-        code: displayCode(ticket.code), expiry: displayDate(ticket.expires),
+        code: displayCode(ticket.code, ticket.kind), expiry: displayDate(ticket.expires),
         used: [displayDate(ticket.verified_at), ticket.verified_store].filter(Boolean).join(' · '),
         limit: benefit?.yearly_limit || 0,
       });
@@ -52,8 +56,20 @@ Page({
       if (!this.closed) this.setData({ error: action !== 'cancelBooking' && error.status === 409 ? '账户状态有变化，请刷新核对。' : error.message });
     } finally {
       this.pending = false;
-      if (!this.closed) this.setData({ loading: false });
+      if (!this.closed) this.setData({ loading: false }, () => {
+        if (this.data.hasQr) this.renderQr(this.matrix);
+      });
     }
+  },
+  renderQr(matrix) {
+    this.createSelectorQuery().select('#benefit-code').fields({ node: true, size: true }).exec(results => {
+      if (this.closed || this.matrix !== matrix || !this.data.hasQr) return;
+      try {
+        drawQrCode(results?.[0], matrix);
+      } catch {
+        this.setData({ hasQr: false, qrError: '二维码暂时无法显示，请向顾问出示下方核销码。' });
+      }
+    });
   },
   claim() {
     const { item, ticket } = this.data;

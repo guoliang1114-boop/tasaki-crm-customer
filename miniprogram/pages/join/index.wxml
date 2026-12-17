@@ -23,7 +23,7 @@
 
   <view class="join-content">
     <view class="join-title">欢迎来到 TASAKI</view>
-    <view class="join-intro">记录您的偏好和重要日子，<text>在合适的时候为您准备礼遇与邀请。</text></view>
+    <view class="join-intro">注册后可预约服务、接收活动邀请。<text>首次有效消费实付大于 0 元，订单入账后自动成为会员。</text></view>
     <view class="join-benefits">
       <view><text class="join-benefit-mark" aria-hidden="true"></text>生日与纪念日专属礼遇</view>
       <view><text class="join-benefit-mark" aria-hidden="true"></text>新品鉴赏与品牌活动邀请</view>
@@ -49,7 +49,7 @@
         start-on-registration="{{startOnRegistration}}"
         test-mode="{{policy.sms_test_configured === true}}"
         bind:joined="completeJoin" bind:policychange="reviewUpdatedPolicy" />
-      <button class="join-skip" bindtap="backToMember">暂不入会，先逛逛</button>
+      <button class="join-skip" bindtap="backToMember">暂不注册，先逛逛</button>
       <view wx:if="{{policy && !localData}}" class="join-note">协议版本 {{policy.version}}</view>
     </view>
   </view>
