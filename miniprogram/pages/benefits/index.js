@@ -3,10 +3,21 @@ const { getBenefits } = require('../../lib/membership');
 const { localData, request } = require('../../lib/transport');
 const { path, displayNumber, benefitRows, confirmClaim, ticketUrl } = require('../../lib/member-wallet');
 
+function project(wallet) {
+  const pending = wallet.tickets.filter(t => t.kind !== '礼遇' && ['待使用', '待确认', '待收款'].includes(t.state));
+  return {
+    level: wallet.level || '', benefits: benefitRows(wallet), revision: wallet.revision,
+    balance: displayNumber(wallet.balance), pointsEnabled: wallet.points_enabled === true,
+    pendingLabel: pending.length === 1 ? pending[0].name + ' · ' + pending[0].state
+      : pending.length ? pending.length + ' 项待处理' : '',
+    claimError: '',
+  };
+}
+
 const page = memberTab(async (member) => {
   if (!localData && member.status === 'member') {
     const wallet = await request(path + '?benefits=1');
-    return { level: wallet.level || '', benefits: benefitRows(wallet), revision: wallet.revision, balance: displayNumber(wallet.balance), claimError: '' };
+    return project(wallet);
   }
   const benefits = (await getBenefits(member)).map(item => ({
     ...item,
@@ -28,7 +39,7 @@ Page({
       try {
         const wallet = await request(path + '?benefits=1', { method: 'POST', data: { op: 'claim', id: item.id, revision } });
         if (this.closed) return;
-        this.setData({ benefits: benefitRows(wallet), revision: wallet.revision, balance: displayNumber(wallet.balance) });
+        this.setData(project(wallet));
         const ticket = wallet.tickets.find(t => t.benefit_id === item.id && t.state === '待使用');
         if (ticket) wx.navigateTo({ url: ticketUrl(ticket.id) });
       } catch (err) {

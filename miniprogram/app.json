@@ -4,6 +4,7 @@
     "pages/home/index",
     "pages/points/index",
     "pages/benefit-ticket/index",
+    "pages/vouchers/index",
     "pages/member-rules/index",
     "pages/entry/index",
     "pages/scan/index",

@@ -1,0 +1,26 @@
+<view class="crm-page crm-content">
+  <ring-loading wx:if="{{loading}}" text="正在加载凭证…" />
+  <view wx:elif="{{error}}" class="crm-state">
+    <text class="crm-error" role="alert">{{error}}</text>
+    <button class="crm-button crm-outline" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="crm-state crm-muted">暂无待处理凭证。</view>
+  <block wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="card">
+      <view class="pair">{{item.name}}<text class="crm-pill">{{item.state}}</text></view>
+      <view wx:if="{{item.kind === '门店结算'}}" class="crm-muted">门店结算 · {{item.store}} · 请联系门店处理</view>
+      <view wx:else class="codebox">
+        <view class="crm-muted">向门店顾问出示 · 有效至 {{item.expiry}}</view>
+        <view class="code">{{item.code}}</view>
+      </view>
+      <block wx:if="{{item.booking}}">
+        <view class="pair">已预约<text>{{item.booked}}</text></view>
+        <navigator open-type="switchTab" url="/pages/appointments/index" class="crm-button crm-outline">查看预约</navigator>
+      </block>
+      <block wx:else>
+        <navigator wx:if="{{item.service}}" class="crm-button" url="/pages/booking/index?service={{item.service}}&voucher={{item.id}}">预约到店</navigator>
+        <button wx:if="{{item.state !== '待收款'}}" class="crm-button crm-outline" data-id="{{item.id}}" bindtap="cancel">{{item.kind === '门店结算' ? '取消结算' : '取消凭证'}}</button>
+      </block>
+    </view>
+  </block>
+</view>

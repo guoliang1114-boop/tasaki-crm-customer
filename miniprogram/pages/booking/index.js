@@ -249,7 +249,7 @@ Page({
   openAppointments() {
     const pages = getCurrentPages();
     const previous = pages[pages.length - 2]?.route;
-    if (previous === 'pages/appointments/index' || (this.voucher && ['pages/points/index', 'pages/benefit-ticket/index'].includes(previous))) {
+    if (previous === 'pages/appointments/index' || (this.voucher && ['pages/points/index', 'pages/benefit-ticket/index', 'pages/vouchers/index'].includes(previous))) {
       wx.navigateBack();
     } else {
       wx.switchTab({ url: '/pages/appointments/index' });

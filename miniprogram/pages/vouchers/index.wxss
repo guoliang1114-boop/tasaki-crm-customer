@@ -1,0 +1,2 @@
+@import "../../styles/member.wxss";
+@import "../../styles/points-card.wxss";

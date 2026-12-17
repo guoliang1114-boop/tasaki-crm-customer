@@ -484,3 +484,40 @@ test('礼遇二维码只展示匹配的本人凭证，画布不可用仍能手�
   const { displayCode } = require('../miniprogram/lib/member-wallet');
   assert.equal(displayCode('012345', '积分兑换'), '0123 45');
 });
+
+test('暂停积分后旧账户和抵扣链接均返回首页', async () => {
+  for (const query of [{}, { order: '12' }]) {
+    const p = page('points', async () => ({ points_enabled: false }));
+    let route;
+    wx.switchTab = ({ url }) => { route = url; };
+    p.onLoad(query);
+    await p.onShow();
+    assert.equal(route, '/pages/home/index');
+    assert.equal(p.data.wallet, null);
+  }
+});
+
+test('我的凭证仅列出历史待办，待收款订单不能由顾客取消', async () => {
+  const p = page('vouchers', async () => ({
+    points_enabled: false, revision: 8, tickets: [
+      { id: 1, kind: '礼遇', state: '待使用' },
+      { id: 2, kind: '服务凭证', state: '待使用', service: 'care', code: 'T82601' },
+      { id: 3, kind: '礼品凭证', state: '已使用' },
+      { id: 4, kind: '门店结算', state: '待收款' },
+    ],
+  }));
+  await p.onShow();
+  assert.deepEqual(p.data.rows.map(row => row.id), [2, 4]);
+  assert.equal(p.data.rows[0].code, 'T82601');
+  wx.showModal = () => assert.fail('不应提示顾客取消待收款订单');
+  p.cancel({ currentTarget: { dataset: { id: 4 } } });
+});
+
+test('停用积分时旧积分规则链接不展示空规则页', async () => {
+  const p = page('member-rules', async () => ({ points_enabled: false, policy: null }));
+  let route;
+  wx.switchTab = ({ url }) => { route = url; };
+  await p.onLoad({ type: 'points' });
+  assert.equal(route, '/pages/home/index');
+  assert.equal(p.data.pointsEnabled, false);
+});

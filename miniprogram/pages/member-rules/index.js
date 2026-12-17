@@ -6,7 +6,6 @@ Page({
   data: { loading: true, error: '', points: false },
   onLoad(query) {
     const points = query.type === 'points';
-    if (points) wx.setNavigationBarTitle({ title: '积分规则' });
     this.setData({ points });
     return this.load();
   },
@@ -21,6 +20,12 @@ Page({
     try {
       const points = this.data.points;
       const data = await request('/api/customer/points/?' + (points ? 'policy' : 'grade') + '=1');
+      if (this.closed) return;
+      if (points && data.points_enabled === false) {
+        this.setData({ pointsEnabled: false, policy: null });
+        return wx.switchTab({ url: '/pages/home/index' });
+      }
+      if (points) wx.setNavigationBarTitle?.({ title: '积分规则' });
       if (!points) {
         data.spend = displayNumber(data.spend);
         data.gap = displayNumber(data.gap);
@@ -28,7 +33,7 @@ Page({
           for (const threshold of level.thresholds) threshold.amount = displayNumber(threshold.amount);
         }
       }
-      if (!this.closed) this.setData(points ? { policy: data.policy } : { growth: growthView(data) });
+      if (!this.closed) this.setData(points ? { pointsEnabled: true, policy: data.policy } : { growth: growthView(data) });
     } catch (err) {
       const basics = !this.data.points && !this.closed ? await memberBasics(request, err) : null;
       if (!this.closed) this.setData({

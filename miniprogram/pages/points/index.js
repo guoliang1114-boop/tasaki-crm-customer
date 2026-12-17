@@ -27,7 +27,6 @@ Page({
   onLoad(query = {}) {
     this.ticketId = Number(query.ticket);
     const orderId = Number(query.order) || 0;
-    if (orderId) wx.setNavigationBarTitle({ title: '积分抵扣现金' });
     this.setData({ orderId, tab: [1, 2].includes(Number(query.tab)) ? Number(query.tab) : 0 });
   },
   onUnload() {
@@ -54,6 +53,11 @@ Page({
         : filter ? path + '?category=' + categories[filter] : path;
       const wallet = await request(url, data ? { method: 'POST', data } : {});
       if (this.closed) return;
+      if (wallet.points_enabled === false) {
+        this.setData({ wallet: null });
+        return wx.switchTab({ url: '/pages/home/index' });
+      }
+      wx.setNavigationBarTitle?.({ title: this.data.orderId ? '积分抵扣现金' : '我的积分' });
       const orders = wallet.tickets.filter(t => t.state === '待确认').map(t => {
         const draft = (this.data.orders || []).find(old => old.id === t.id);
         return settlement(t, wallet.balance, draft ? draft.points : 0);

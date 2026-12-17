@@ -17,6 +17,7 @@ const page = memberTab(async (member) => {
   return {
     works,
     worksError,
+    pointsEnabled: member.points_enabled === true,
     growth: growth ? { ...growth, balance: displayNumber(growth.balance) } : null,
     anniversaryCount: member.anniversaries?.length || 0,
     subscriptionCount: ['activity', 'appointment', 'benefit', 'marketing'].filter((key) => member.subscriptions?.[key]).length,

@@ -147,7 +147,7 @@ Page({
       const approved = await new Promise((resolve) => wx.showModal({
         title: '取消预约',
         content: item.voucher_kind
-          ? '只取消本次预约，不会取消' + (item.voucher_kind === '礼遇' ? '已领取的礼遇' : '积分兑换') + '，凭证在有效期内仍可使用。'
+          ? '只取消本次预约，不会取消' + (item.voucher_kind === '礼遇' ? '已领取的礼遇' : item.voucher_kind === '服务凭证' ? '已领取的服务' : '积分兑换') + '，凭证在有效期内仍可使用。'
           : '取消后，这个时段将释放给其他客户。',
         cancelText: '保留预约',
         confirmText: '确认取消',

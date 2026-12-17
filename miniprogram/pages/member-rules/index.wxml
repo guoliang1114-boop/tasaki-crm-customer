@@ -12,7 +12,7 @@
     <text class="crm-error" role="alert">{{error}}</text>
     <button class="crm-button crm-outline" bindtap="load">重新加载</button>
   </view>
-  <block wx:elif="{{points}}">
+  <block wx:elif="{{points && pointsEnabled}}">
     <block wx:if="{{policy}}">
       <view class="card">
         <text class="section-title">积分规则</text>

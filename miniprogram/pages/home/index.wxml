@@ -16,7 +16,7 @@
         <template is="identity" data="{{member, hasMemberCode, greeting: true}}" />
         <view wx:if="{{member.status === 'prospect'}}" class="home-grade">
           <view class="identity-row">如何成为会员</view>
-          <text class="crm-muted">首次有效消费实付大于 0 元，订单入账后自动成为会员。首单可按当期规则累积积分。</text>
+          <text class="crm-muted">首次有效消费实付大于 0 元，订单入账后自动成为会员。<text wx:if="{{pointsEnabled}}">首单可按当期规则累积积分。</text></text>
         </view>
         <block wx:if="{{hasMemberCode}}">
           <view class="home-grade">
@@ -30,7 +30,7 @@
             </view>
             <template wx:else is="growth" data="{{growth}}" />
           </view>
-          <navigator class="crm-row" url="/pages/points/index">
+          <navigator wx:if="{{pointsEnabled}}" class="crm-row" url="/pages/points/index">
             <view class="crm-row-body">我的积分<text class="crm-muted">{{balanceText ? balanceText + ' 积分可用' : '积分暂时无法读取'}}</text></view>
             <text class="crm-chevron">›</text>
           </navigator>

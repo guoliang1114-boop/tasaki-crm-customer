@@ -13,7 +13,7 @@
       <view class="section-title">我的礼遇</view>
       <block wx:if="{{hasMemberCode}}">
         <text class="crm-muted">您的礼遇会随着与我们相处的时光增加。</text>
-        <navigator class="crm-row" url="/pages/points/index"><view class="crm-row-body"><text>我的积分</text><text class="crm-muted">{{balance}} 积分可用 · 抵扣、兑换礼品或服务</text></view><text class="crm-chevron">›</text></navigator>
+        <navigator wx:if="{{pointsEnabled}}" class="crm-row" url="/pages/points/index"><view class="crm-row-body"><text>我的积分</text><text class="crm-muted">{{balance}} 积分可用 · 抵扣、兑换礼品或服务</text></view><text class="crm-chevron">›</text></navigator>
       </block>
     </view>
     <view wx:if="{{claimError}}" class="crm-state">
@@ -43,7 +43,10 @@
           <view class="crm-row-body">专属顾问<text class="crm-muted">{{member.advisor.name || '联系专属顾问'}}</text></view><text class="crm-chevron">›</text>
         </navigator>
       </view>
-      <navigator class="card crm-row" url="/pages/points/index?tab=2"><view class="crm-row-body">积分兑换凭证<text class="crm-muted">礼品领取、服务预约及退回记录</text></view><text class="crm-chevron">›</text></navigator>
+      <navigator wx:if="{{pointsEnabled}}" class="card crm-row" url="/pages/points/index?tab=2"><view class="crm-row-body">积分兑换凭证<text class="crm-muted">礼品领取、服务预约及退回记录</text></view><text class="crm-chevron">›</text></navigator>
+      <navigator wx:elif="{{pendingLabel}}" class="card crm-row" url="/pages/vouchers/index">
+        <view class="crm-row-body">我的凭证<text class="crm-muted">{{pendingLabel}}</text></view><text class="crm-chevron">›</text>
+      </navigator>
       <view class="card">
         <view class="section-title">专属服务</view>
         <navigator wx:if="{{level !== '银卡'}}" class="crm-row" url="/pages/booking/index?service=care">

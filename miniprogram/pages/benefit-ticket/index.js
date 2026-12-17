@@ -27,6 +27,7 @@ Page({
       const wallet = await request(path + query, options);
       if (this.closed) return;
       this.revision = wallet.revision;
+      this.pointsEnabled = wallet.points_enabled === true;
       const member = [wallet.name, wallet.growth.level].filter(Boolean).join(' · ');
       if (!this.id && this.benefitId) {
         const item = benefitRows(wallet).find(b => b.id === this.benefitId);
@@ -103,7 +104,7 @@ Page({
       return;
     }
     wx.showModal({
-      title: '取消领取', content: '确认取消领取' + ticket.name + '？将释放本次领取的名额，不影响积分兑换凭证。',
+      title: '取消领取', content: '确认取消领取' + ticket.name + '？将释放本次领取的名额' + (this.pointsEnabled ? '，不影响积分兑换凭证。' : '。'),
       cancelText: '保留礼遇', confirmText: '确认取消',
       success: res => { if (res.confirm && ticket === this.data.ticket) this.load('cancel'); },
     });

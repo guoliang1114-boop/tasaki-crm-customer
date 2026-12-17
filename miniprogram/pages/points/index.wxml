@@ -46,7 +46,7 @@
 </template>
 <view class="crm-page crm-content">
   <view wx:if="{{error}}" class="crm-state"><text role="alert" class="crm-error">{{error}}</text><button class="crm-button crm-outline" bindtap="retry">重新加载</button></view>
-  <ring-loading wx:if="{{busy}}" text="正在更新积分…" />
+  <ring-loading wx:if="{{busy}}" text="{{wallet ? '正在更新积分…' : '正在加载…'}}" />
   <block wx:if="{{wallet && orderId}}">
     <template wx:if="{{activeOrder}}" is="settlement" data="{{item: activeOrder, balance: balanceText, busy, error}}" />
     <view wx:else class="crm-state crm-muted">未找到该笔结算。</view>

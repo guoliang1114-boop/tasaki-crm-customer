@@ -35,7 +35,7 @@ Page({
       const member = await getMember();
       if (this.closed) return;
       const bound = isBound(member);
-      this.setData({ bound, member: displayMember(member), hasMemberCode: !localData && member.status === 'member', notices: [], advisor: null, partial: false, growth: null });
+      this.setData({ bound, pointsEnabled: member.points_enabled === true, member: displayMember(member), hasMemberCode: !localData && member.status === 'member', notices: [], advisor: null, partial: false, growth: null });
       if (!bound) {
         getApp().globalData.pendingInvites = 0;
         syncMemberTabBar(this);

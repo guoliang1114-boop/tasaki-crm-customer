@@ -5,8 +5,12 @@
   <block wx:if="{{member && !loading}}">
     <view class="intro-card account-card">
       <template is="identity" data="{{member, hasMemberCode, greeting: false}}" />
-      <navigator wx:if="{{hasMemberCode}}" class="crm-row" url="/pages/points/index">
+      <navigator wx:if="{{hasMemberCode && pointsEnabled}}" class="crm-row" url="/pages/points/index">
         <view class="crm-row-body">我的积分与等级<text class="crm-muted">{{growth ? (growth.level ? growth.level + ' · ' : '') + growth.balance + ' 分' : '查看积分与等级'}}</text></view>
+        <text class="crm-chevron">›</text>
+      </navigator>
+      <navigator wx:elif="{{hasMemberCode}}" class="crm-row" url="/pages/member-rules/index">
+        <view class="crm-row-body">我的会员等级<text class="crm-muted">{{growth.level ? growth.level + ' · ' : ''}}查看等级规则</text></view>
         <text class="crm-chevron">›</text>
       </navigator>
     </view>
