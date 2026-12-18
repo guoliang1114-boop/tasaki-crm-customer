@@ -1,56 +1,45 @@
-<view class="invite-page">
-  <view wx:if="{{invitation && !loading}}" class="invite-hero">
-    <image class="invite-art" src="/assets/member/invitation-night.png" mode="aspectFill" aria-hidden="true" />
-    <view class="invite-hero-copy">
-      <text class="invite-hero-caption">{{memberName ? memberName + '，诚邀您莅临' : '诚邀您莅临'}}</text>
-      <text class="invite-title">{{invitation.title}}</text>
-      <view class="invite-meta-line"><text class="invite-meta-label">时间</text><text>{{invitation.startLabel}}</text></view>
-      <view class="invite-meta-line"><text class="invite-meta-label">地点</text>
-        <view><text>{{invitation.store || '待公布'}}</text><text wx:if="{{invitation.store_address}}" class="invite-address">{{invitation.store_address}}</text></view>
+<import src="../../templates/consumer.wxml"/>
+<member-nav back custom-back bindreturn="goBack"/>
+<template wx:if="{{loading || !invitation}}" is="state" data="{{loading,error,needsJoin,empty:'暂无活动'}}"/>
+<block wx:else>
+  <image class="event-cover" src="{{cover}}" mode="widthFix" aria-hidden="true"/>
+  <view class="block">
+    <view class="h2 invite-title">{{invitation.title}}</view>
+    <view wx:if="{{memberName}}">尊敬的{{memberName}}：</view>
+    <view class="copy">{{invitation.description}}</view>
+    <view class="info"><text>时间</text>{{invitation.fullTime}}</view>
+    <view class="info"><text>地点</text>{{invitation.store}}</view>
+    <view class="info" wx:if="{{advisor.name}}"><text>接待</text>专属顾问 {{advisor.name}}</view>
+    <view class="h3" wx:if="{{invitation.ended}}">{{invitation.status==='attended'?'您已完成签到':'活动已结束'}}</view>
+    <view class="pass-entry" wx:elif="{{!editingReply}}">
+      <view class="between">
+        <view class="h3">{{invitation.status==='confirmed'?'已确认出席':replyTitle || '回执已截止'}}{{invitation.companion_count?' · 携伴 1 位':''}}</view>
+        <button wx:if="{{invitation.can_respond}}" class="link" bindtap="editReply">修改回执</button>
       </view>
+      <button wx:if="{{invitation.can_check_in}}" class="cta" bindtap="showCode">出示签到码</button>
+      <view wx:elif="{{invitation.status==='confirmed'}}" class="small">签到码将在活动当天开放。</view>
     </view>
-  </view>
-
-  <ring-loading wx:if="{{loading}}" text="正在读取活动邀请…" />
-  <view wx:elif="{{!invitation}}" class="invite-state">
-    <text class="invite-state-title">{{error || '暂无活动邀请'}}</text>
-    <navigator wx:if="{{needsJoin}}" class="invite-action invite-primary" url="/pages/join/index">完成授权</navigator>
-    <button wx:elif="{{error}}" class="invite-action invite-secondary" bindtap="load">重新读取</button>
-    <button class="invite-action invite-secondary" bindtap="returnFromInvite">返回</button>
-  </view>
-  <block wx:else>
-    <view class="invite-details">
-      <picker wx:if="{{choices.length > 1}}" mode="selector" range="{{choices}}" value="{{selectedIndex}}" disabled="{{saving}}" bindchange="chooseInvitation">
-        <view class="invite-picker"><text>选择活动</text><text class="invite-picker-value">{{choices[selectedIndex]}} ›</text></view>
-      </picker>
-      <view wx:if="{{!editingReply}}" class="invite-reply-status">
-        <text id="rsvp-status">{{invitation.statusLabel}}{{invitation.companion_count ? ' · 携伴 1 位' : ''}}</text>
-        <text wx:if="{{replyTitle}}" class="invite-reply-title">{{replyTitle}}</text>
+    <block wx:else>
+      <view class="h3" id="invite-rsvp">您的回执</view>
+      <view class="choices thirds">
+        <button wx:for="{{replies}}" wx:key="value" disabled="{{saving}}" class="{{item.value===draftStatus?'on':''}}" data-status="{{item.value}}" bindtap="chooseReply">{{item.label}}</button>
       </view>
-      <text wx:if="{{invitation.description}}" class="invite-description">{{invitation.description}}</text>
-
-      <view wx:if="{{invitation.can_respond && editingReply}}" id="invite-rsvp" class="invite-rsvp">
-        <text class="invite-section-title">您是否出席？</text>
-        <view class="rsvp-options">
-          <button wx:for="{{replies}}" wx:key="value" class="rsvp-option {{draftStatus === item.value ? 'rsvp-selected' : ''}}"
-            data-status="{{item.value}}" aria-pressed="{{draftStatus === item.value}}" disabled="{{saving}}" bindtap="chooseReply">{{item.label}}</button>
-        </view>
-        <view wx:if="{{draftStatus === 'confirmed'}}" class="companion-row">
-          <label for="companion-toggle"><text>携伴 1 位</text><text class="invite-note">本场每位来宾可携 1 位同伴</text></label>
-          <switch id="companion-toggle" checked="{{companion}}" disabled="{{saving}}" color="#426357" bindchange="changeCompanion" aria-label="携伴一位" />
-        </view>
+      <view wx:if="{{draftStatus==='confirmed'}}" class="row">
+        <view>携伴出席（+1）<view class="meta">可登记 1 位同伴</view></view>
+        <switch color="#323232" checked="{{companion}}" bindchange="changeCompanion" disabled="{{saving}}"/>
       </view>
-
-      <text wx:if="{{error}}" role="alert" class="invite-error">{{error}}</text>
-      <text wx:if="{{feedback}}" aria-live="polite" class="invite-feedback">{{feedback}}</text>
-      <text wx:if="{{invitation.status === 'confirmed' && !invitation.can_check_in}}" class="invite-note">签到码将在活动当天开放。</text>
-      <navigator wx:if="{{invitation.can_check_in && !saving}}" id="open-check-in" class="invite-action invite-primary" url="/pages/checkin/index?id={{invitation.id}}">出示签到码</navigator>
-      <button wx:if="{{invitation.can_respond && !editingReply}}" class="invite-action invite-secondary" bindtap="editReply">修改回复</button>
-      <block wx:if="{{invitation.can_respond && editingReply}}">
-        <button id="submit-rsvp" class="invite-action invite-primary" disabled="{{!draftStatus || saving}}" loading="{{saving}}" bindtap="submitReply">确认回复</button>
-        <text class="invite-note invite-note-center">可在回执截止前修改回复</text>
-      </block>
-    </view>
+      <button class="cta" bindtap="submitReply" disabled="{{saving}}" loading="{{saving}}">确认回执</button>
+      <view class="fine center">确认出席后，活动当天可在邀请函或「预约」中查看签到码</view>
+    </block>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+</block>
+<member-sheet wx:if="{{receipt}}" title="回执已确认" bindclose="closeSheet">
+  <view class="receipt">{{invitation.statusLabel}}{{invitation.companion_count?' · 携伴 1 位':''}}</view>
+  <block wx:if="{{invitation.status==='confirmed'}}">
+    <button wx:if="{{invitation.can_check_in}}" class="cta receipt-code" bindtap="showCode">出示签到码</button>
+    <navigator class="cta clear" url="/pages/appointments/index" open-type="switchTab">查看我的预约</navigator>
   </block>
-</view>
-<member-tab-bar page-route="pages/events/index" />
+  <navigator wx:else class="cta" url="/pages/events/index" open-type="switchTab">返回活动</navigator>
+</member-sheet>
+<template is="discard" data="{{confirmDiscard}}"/>

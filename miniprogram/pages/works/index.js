@@ -1,4 +1,4 @@
-const { getServiceRecords, getWorks } = require('../../lib/concierge');
+const { categories, getServiceRecords, getWorks } = require('../../lib/concierge');
 
 Page({
   data: {
@@ -6,6 +6,7 @@ Page({
     error: '',
     recordError: '',
     unbound: false,
+    category: 'all',
     works: [],
   },
 
@@ -30,9 +31,25 @@ Page({
         if (!byWork.has(record.work_id)) byWork.set(record.work_id, []);
         byWork.get(record.work_id).push(record);
       }
-      this.records = works.value.map((work) => ({ ...work, serviceRecords: byWork.get(work.id) || [] }));
+      this.records = works.value.map((work) => {
+        const serviceRecords = byWork.get(work.id) || [];
+        const recent = serviceRecords[0];
+        return {
+          ...work,
+          serviceRecords,
+          lastCare: work.lastCare || recent?.date || '',
+          lastCareService: work.lastCareService || recent?.service || '',
+        };
+      });
       this.setData({
         works: this.records,
+        category: this.records.some(work => work.category === this.data.category) ? this.data.category : 'all',
+        year:
+          this.records
+            .map((w) => w.year)
+            .filter(Boolean)
+            .sort()[0] || '',
+        categories: categories.filter((c) => c.id === 'all' || this.records.some((w) => w.category === c.id)),
         recordError: records.status === 'rejected' ? '门店服务记录暂时无法读取。' : '',
       });
     } catch (error) {
@@ -50,13 +67,19 @@ Page({
 
   hideBrokenImage(event) {
     const { id, url } = event.currentTarget.dataset;
-    this.records = this.records.map((work) => work.id === id && work.imageUrl === url ? { ...work, imageUrl: '' } : work);
+    this.records = this.records.map((work) =>
+      work.id === id && work.imageUrl === url ? { ...work, imageUrl: '' } : work,
+    );
     this.setData({ works: this.records });
   },
 
-  toggleServiceRecords(event) {
-    const { id } = event.currentTarget.dataset;
-    this.records = this.records.map((work) => work.id === id ? { ...work, servicesOpen: !work.servicesOpen } : work);
-    this.setData({ works: this.records });
+  filter({ currentTarget }) {
+    this.setData({ category: currentTarget.dataset.id });
+  },
+  openRecords({ currentTarget }) {
+    this.setData({ selected: this.records[currentTarget.dataset.index] });
+  },
+  closeRecords() {
+    this.setData({ selected: null });
   },
 });

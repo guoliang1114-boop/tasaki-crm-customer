@@ -8,9 +8,9 @@ const demoKey = 'event-rsvp';
 const demoStart = '2026-12-20T14:00:00+08:00';
 const replyLabels = {
   invited: '待回执',
-  confirmed: '确认出席',
-  tentative: '暂定',
-  declined: '已婉拒',
+  confirmed: '出席',
+  tentative: '待定',
+  declined: '婉拒',
   attended: '已签到',
   waitlist: '候补中',
   no_show: '活动已结束',
@@ -94,24 +94,43 @@ async function loadCheckInCode(value) {
   return validateCheckInCode(result);
 }
 
-function formatStart(value) {
+function formatStart(value, year = false) {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return '待公布';
   const local = new Date(timestamp + 8 * 60 * 60 * 1000);
   const weekday = '日一二三四五六'[local.getUTCDay()];
   const hour = String(local.getUTCHours()).padStart(2, '0');
   const minute = String(local.getUTCMinutes()).padStart(2, '0');
-  return `${local.getUTCFullYear()}年${local.getUTCMonth() + 1}月${local.getUTCDate()}日 周${weekday} ${hour}:${minute}`;
+  return (year ? local.getUTCFullYear() + ' 年 ' : '') + `${local.getUTCMonth() + 1} 月 ${local.getUTCDate()} 日（周${weekday}）${hour}:${minute}`;
 }
 
 function invitationView(invitation) {
+  const [headline, ...rest] = (invitation.title || '').split(/\s*·\s*/);
+  const ended = ['completed','closed','cancelled'].includes(invitation.event_status) ||
+    (!invitation.can_check_in && Date.parse(invitation.starts_at) < Date.now());
   return {
-    ...invitation,
+    ...invitation, headline, subtitle:rest.join(' · '), ended, fullTime:formatStart(invitation.starts_at,true),
     startLabel: formatStart(invitation.starts_at),
     statusLabel: replyLabels[invitation.status] || '待确认',
   };
 }
 
+function invitationCover(index) {
+  return index === 1 ? '/assets/v2/private-viewing-necklace.jpg' : '/assets/v2/private-viewing.jpg';
+}
+
+function invitationGroups(invitations) {
+  const items = invitations.map(invitationView);
+  const withCover = (item, index) => ({
+    ...item, coverIndex: index % 2, cover: invitationCover(index % 2),
+  });
+  return {
+    current: items.filter(item => !item.ended).reverse().map(withCover),
+    history: items.filter(item => item.ended).map(withCover),
+  };
+}
+
 module.exports = {
+  invitationGroups, invitationCover,
   loadInvitations, loadInvitation, saveRsvp, loadCheckInCode, validateCheckInCode, formatStart, invitationView,
 };

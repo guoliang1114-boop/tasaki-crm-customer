@@ -3,6 +3,7 @@
   "navigationBarBackgroundColor": "#F6F5F4",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "phone-enrollment": "/components/phone-enrollment/index"
-  }
+    "member-nav": "/components/member-nav/index"
+  },
+  "navigationStyle": "custom"
 }

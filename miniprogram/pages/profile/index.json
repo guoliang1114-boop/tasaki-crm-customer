@@ -1,4 +1,9 @@
 {
-  "navigationBarTitleText": "个人资料与纪念日",
-  "navigationBarBackgroundColor": "#ffffff"
+  "navigationBarTitleText": "个人资料",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
 }

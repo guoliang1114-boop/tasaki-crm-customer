@@ -1,14 +1,13 @@
-<view class="crm-page crm-content">
-  <view wx:if="{{member}}" class="member-pass">
-    <image src="/assets/member/strand.png" mode="widthFix" aria-hidden="true" />
-    <view class="member-pass-name"><text class="identity-name">{{member.name}}</text><text class="crm-muted">{{member.store.name}}</text></view>
+<import src="../../templates/consumer.wxml"/>
+<member-nav title="会员码" gray back fallback="member"/>
+<template is="state" data="{{loading,error}}"/>
+<view wx:if="{{hasCode}}" class="paper center">
+  <view class="wordmark">TASAKI</view><view class="h3">会员码</view>
+  <view class="fine">请于到店时向顾问出示此码</view>
+  <view class="qr"><canvas type="2d" id="member-code" aria-label="动态会员二维码"/></view>
+  <view class="fine">↻　{{secondsLeft}} 秒后自动刷新</view>
+  <view class="ticketInfo">
+    <view class="info"><text>姓名</text>{{member.name}}</view>
+    <view class="info" wx:if="{{member.store.name}}"><text>精品店</text>{{member.store.name}}</view>
   </view>
-  <ring-loading wx:if="{{loading}}" text="正在读取会员码…" />
-  <view wx:elif="{{error}}" class="crm-state">
-    <text class="crm-error" role="alert">{{error}}</text><button class="crm-button crm-outline" bindtap="load">重新获取</button>
-  </view>
-  <block wx:elif="{{hasCode}}">
-    <canvas type="2d" id="member-code" class="member-code-canvas" aria-label="动态会员二维码" />
-    <view class="crm-muted member-pass-caption">到店出示，顾问可查看您的资料与礼遇 · {{secondsLeft}} 秒后刷新</view>
-  </block>
 </view>

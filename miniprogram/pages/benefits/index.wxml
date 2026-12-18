@@ -1,23 +1,67 @@
-<import src="../../templates/member-state.wxml" />
-<template name="benefit-content">
-  <view class="crm-row-body">
-    <text>{{item.name}}</text><text wx:if="{{item.description}}" class="crm-muted">{{item.description}}</text>
-  </view>
-  <text class="crm-pill">{{item.method}}</text>
-</template>
-<view class="crm-page crm-content store-tab-page">
-  <template is="member-state" data="{{loading, error, needsJoin}}" />
-  <block wx:if="{{member && !loading}}">
-    <text class="crm-muted benefits-intro">您的礼遇会随着与我们相处的时光增加。</text>
-    <view wx:if="{{benefits.length}}" class="crm-list">
-      <block wx:for="{{benefits}}" wx:key="id">
-        <navigator wx:if="{{item.url}}" class="crm-row benefit-row" url="{{item.url}}"
-          open-type="{{item.redemption === 'event' ? 'switchTab' : 'navigate'}}">
-          <template is="benefit-content" data="{{item}}" />
-        </navigator>
-        <view wx:else class="crm-row benefit-row"><template is="benefit-content" data="{{item}}" /></view>
-      </block>
+<import src="../../templates/consumer.wxml"/>
+<import src="../../templates/gift.wxml"/>
+<template name="gift-card">
+  <view class="gift-card" role="button" data-index="{{index}}" bindtap="openGift">
+    <view class="gift-body">
+      <view class="eyebrow">{{gift.label}}</view>
+      <view class="gift-name">{{gift.name}}</view>
+      <view class="meta">{{gift.store}}</view>
+      <view class="meta">请于 {{gift.untilLabel}}前到店领取</view>
     </view>
-    <view wx:else class="crm-state crm-muted">暂无适用礼遇。</view>
+    <text class="gift-action">{{gift.status==='waiting'?'查看凭证':'领取'}}</text>
+  </view>
+</template>
+<member-nav title="礼遇"/>
+<template is="state" data="{{loading,error,needsJoin}}"/>
+<view class="tab-page perks {{showHistoryLink?'with-history':''}}" wx:if="{{member && !loading}}">
+  <view class="heading perk-header">
+    <view wx:if="{{showGifts}}">专属礼品<text wx:if="{{gifts.length>1}}" class="count">{{gifts.length}} 份</text></view>
+    <view wx:elif="{{showBenefits}}">会员礼遇</view>
+    <navigator wx:if="{{gifts.length}}" class="perk-link" url="/pages/gift-records/index">领取记录<image class="arrow" src="/assets/v2/right.svg"/></navigator>
+  </view>
+  <button wx:if="{{giftError}}" class="perk-retry" bindtap="load">{{giftError}}</button>
+  <template wx:elif="{{gifts.length===1}}" is="gift-card" data="{{gift:gifts[0],index:0}}"/>
+  <block wx:elif="{{gifts.length>1}}">
+    <swiper class="gift-track" style="height:{{cardHeight}}px" current="{{current}}" previous-margin="16px" next-margin="16px" bindchange="changeGift">
+      <swiper-item wx:for="{{gifts}}" wx:key="id">
+        <view class="slide"><template is="gift-card" data="{{gift:item,index:index}}"/></view>
+      </swiper-item>
+    </swiper>
+    <view class="dots">
+      <button wx:for="{{gifts}}" wx:key="id" aria-label="第 {{index+1}} 份，{{item.name}}" class="dot {{current===index?'active':''}}" data-index="{{index}}" bindtap="selectGift"/>
+    </view>
   </block>
+  <view wx:if="{{showGifts && showBenefits}}" class="heading benefit-heading">会员礼遇</view>
+  <button wx:if="{{benefitError}}" class="perk-retry" bindtap="load">{{benefitError}}</button>
+  <view wx:if="{{!showGifts && !showBenefits}}" class="member-perks-empty">
+    <template is="jewel"/>
+    暂无可用礼遇
+  </view>
+  <view wx:for="{{benefits}}" wx:key="id">
+    <navigator wx:if="{{item.url}}" class="row" url="{{item.url}}" open-type="{{item.redemption==='event'?'switchTab':'navigate'}}">
+      <view>{{item.name}}<view class="meta">{{item.description}}</view></view>
+      <view class="perk-link">{{item.action}}<image class="arrow" src="/assets/v2/right.svg"/></view>
+    </navigator>
+    <view wx:else class="row">
+      <view>{{item.name}}<view class="meta">{{item.description}}</view></view>
+      <text class="perk-link consult">{{item.action}}</text>
+    </view>
+  </view>
 </view>
+<navigator wx:if="{{member && !loading && showHistoryLink}}" class="gift-history-link" url="/pages/gift-records/index">
+  <image class="history-icon" src="/assets/v2/gift.svg"/>礼品领取记录<image class="arrow" src="/assets/v2/right.svg"/>
+</navigator>
+<member-sheet wx:if="{{sheet==='claim'}}" title="确认领取礼品" bindclose="closeSheet" busy="{{saving}}">
+  <view class="strong">{{selected.name}}</view>
+  <view class="small">{{selected.store}}</view>
+  <view class="gift-note">请于 {{selected.deadline}}前到店领取。本礼品每人限领一份，确认后可在领取记录中查看凭证。</view>
+  <view wx:if="{{claimError}}" class="error">{{claimError}}</view>
+  <button class="cta" bindtap="confirm" loading="{{saving}}" disabled="{{saving}}">{{claimError?'重新领取':'确认领取'}}</button>
+  <button class="cta clear" bindtap="closeSheet" disabled="{{saving}}">暂不领取</button>
+</member-sheet>
+<member-sheet wx:if="{{sheet==='success'}}" title="已确认领取" bindclose="closeSheet">
+  <view class="gift-note">{{selected.name}} · 请于 {{selected.untilLabel}}前到{{selected.store}}领取。</view>
+  <button class="cta" bindtap="showRecords">查看领取记录</button>
+  <button class="cta clear" bindtap="closeSheet">返回礼遇</button>
+</member-sheet>
+<template wx:if="{{sheet==='detail'}}" is="gift-detail" data="{{gift:selected}}"/>

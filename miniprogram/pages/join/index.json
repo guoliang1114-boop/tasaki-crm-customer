@@ -2,6 +2,9 @@
   "navigationBarTitleText": "会员登录",
   "navigationBarBackgroundColor": "#F7F7F7",
   "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index",
     "phone-enrollment": "/components/phone-enrollment/index"
-  }
+  },
+  "navigationStyle": "custom"
 }

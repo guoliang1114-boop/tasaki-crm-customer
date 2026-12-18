@@ -1,4 +1,13 @@
-const { dateToday, displayMember, formatMonthDay, getMember, isBound, preferenceLabels, saveProfile } = require('../../lib/membership');
+const { dirty, leave, back, formNavigation } = require('../../lib/form-navigation');
+const {
+  dateToday,
+  displayMember,
+  formatMonthDay,
+  getMember,
+  isBound,
+  preferenceLabels,
+  saveProfile,
+} = require('../../lib/membership');
 
 const anniversaryLimit = 12;
 const preferenceLimit = 20;
@@ -11,10 +20,11 @@ function profileData(member) {
     member: displayMember(member),
     name: member.name || '',
     birthday,
-    birthdayLabel: formatMonthDay(birthday),
     preferences,
-    preferenceOptions: [...new Set([...preferenceLabels, ...preferences])]
-      .map((label) => ({ label, selected: preferences.includes(label) })),
+    preferenceOptions: [...new Set([...preferenceLabels, ...preferences])].map((label) => ({
+      label,
+      selected: preferences.includes(label),
+    })),
     anniversaries: anniversaries.map((item, id) => ({ ...item, id, dateLabel: formatMonthDay(item.date) })),
     nextAnniversaryId: anniversaries.length,
   };
@@ -22,12 +32,28 @@ function profileData(member) {
 
 Page({
   data: {
-    loading: true, loadError: '', saveError: '', saving: false,
-    member: null, editable: false, today: '', name: '', birthday: '', birthdayLabel: '',
-    preferences: [], preferenceOptions: [], anniversaries: [], anniversaryLimit, nextAnniversaryId: 0,
+    loading: true,
+    loadError: '',
+    saveError: '',
+    saving: false,
+    member: null,
+    editable: false,
+    today: '',
+    name: '',
+    birthday: '',
+    preferences: [],
+    preferenceOptions: [],
+    anniversaries: [],
+    anniversaryLimit,
+    nextAnniversaryId: 0,
   },
 
-  onLoad() {
+  ...formNavigation,
+  goBack() {
+    leave(this, () => back());
+  },
+  onLoad(query = {}) {
+    this.scrollToDays = query.section === 'anniversary';
     this.setData({ today: dateToday() });
     return this.load();
   },
@@ -44,21 +70,24 @@ Page({
     } catch (error) {
       this.setData({ loadError: error.message || '个人资料暂时无法加载。' });
     } finally {
-      this.setData({ loading: false });
+      this.setData({ loading: false }, () => {
+        if (this.scrollToDays && this.data.editable) {
+          this.scrollToDays = false;
+          wx.pageScrollTo({ selector: '#anniversary', offsetTop: -100, duration: 0 });
+        }
+      });
     }
   },
 
   changeName(event) {
+    dirty(this);
     this.setData({ name: event.detail.value, saveError: '' });
   },
 
   changeBirthday(event) {
+    dirty(this);
     const birthday = event.detail.value;
-    this.setData({ birthday, birthdayLabel: formatMonthDay(birthday), saveError: '' });
-  },
-
-  clearBirthday() {
-    this.setData({ birthday: '', birthdayLabel: '', saveError: '' });
+    this.setData({ birthday, saveError: '' });
   },
 
   togglePreference(event) {
@@ -69,48 +98,60 @@ Page({
       this.setData({ saveError: '最多可选择 20 项偏好。' });
       return;
     }
+    dirty(this);
     this.setData({
       preferences: selected ? preferences.filter((item) => item !== label) : [...preferences, label],
-      preferenceOptions: preferenceOptions.map((option) => option.label === label ? { ...option, selected: !selected } : option),
+      preferenceOptions: preferenceOptions.map((option) =>
+        option.label === label ? { ...option, selected: !selected } : option,
+      ),
       saveError: '',
     });
   },
 
-  addAnniversary() {
-    const { anniversaries, nextAnniversaryId } = this.data;
-    if (anniversaries.length >= anniversaryLimit) return;
+  editDay({ currentTarget }) {
+    if (this.data.saving) return;
+    const index = currentTarget.dataset.index;
+    const row = this.data.anniversaries[index];
+    this.setData({ day: { index, title: row?.title || '', date: row?.date || '', editing: !!row }, dayError: '' });
+  },
+  dayTitle({ detail }) {
+    this.setData({ 'day.title': detail.value, dayError: '' });
+  },
+  dayDate({ detail }) {
+    this.setData({ 'day.date': detail.value, dayError: '' });
+  },
+  closeDay() {
+    this.setData({ day: null });
+  },
+  saveDay() {
+    const { day, anniversaries, nextAnniversaryId } = this.data;
+    const { index, date } = day;
+    const title = day.title.trim();
+    if (!title || !date) return this.setData({ dayError: '请填写名称和日期' });
+    if (!day.editing && anniversaries.length >= anniversaryLimit) return;
+    const rows = anniversaries.slice();
+    rows[index] = { id: rows[index]?.id ?? nextAnniversaryId, title, date, dateLabel: formatMonthDay(date) };
+    dirty(this);
+    this.setData({ anniversaries: rows, nextAnniversaryId: nextAnniversaryId + 1, day: null, saveError: '' });
+  },
+  deleteDay() {
+    dirty(this);
     this.setData({
-      anniversaries: [...anniversaries, { id: nextAnniversaryId, title: '', date: '', dateLabel: '' }],
-      nextAnniversaryId: nextAnniversaryId + 1,
+      anniversaries: this.data.anniversaries.filter((_, i) => i !== this.data.day.index),
+      day: null,
       saveError: '',
     });
   },
-
-  changeAnniversaryTitle(event) {
-    const { index } = event.currentTarget.dataset;
-    this.setData({ ['anniversaries[' + index + '].title']: event.detail.value, saveError: '' });
+  finish() {
+    dirty(this, false);
+    back();
+    wx.showToast({ title: '资料已保存', icon: 'success' });
   },
-
-  changeAnniversaryDate(event) {
-    const { index } = event.currentTarget.dataset;
-    const date = event.detail.value;
-    this.setData({
-      ['anniversaries[' + index + '].date']: date,
-      ['anniversaries[' + index + '].dateLabel']: formatMonthDay(date),
-      saveError: '',
-    });
-  },
-
-  removeAnniversary(event) {
-    const { index } = event.currentTarget.dataset;
-    this.setData({ anniversaries: this.data.anniversaries.filter((_, itemIndex) => itemIndex !== index), saveError: '' });
-  },
-
   async save() {
     const { name, birthday, preferences, anniversaries, saving, editable, member } = this.data;
     if (saving || !editable) return;
     const changedName = name.trim() !== (member.name || '');
-    if (changedName && !name.trim()) {
+    if (!name.trim()) {
       this.setData({ saveError: '请输入姓名。' });
       return;
     }
@@ -125,13 +166,13 @@ Page({
     if (JSON.stringify(preferences) !== JSON.stringify(member.preferences || [])) changes.preferences = preferences;
     const savedDates = (member.anniversaries || []).map(({ title, date }) => ({ title, date }));
     if (JSON.stringify(dates) !== JSON.stringify(savedDates)) changes.anniversaries = dates;
-    if (!Object.keys(changes).length) return;
+    if (!Object.keys(changes).length) return this.finish();
 
     this.setData({ saving: true, saveError: '' });
     try {
       const saved = await saveProfile(changes);
       this.setData(profileData(saved));
-      wx.showToast({ title: '资料已保存', icon: 'success' });
+      this.finish();
     } catch (error) {
       this.setData({ saveError: error.message || '资料暂时无法保存，请重试。' });
     } finally {

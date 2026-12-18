@@ -1,28 +1,51 @@
-const { getWorks } = require('../../lib/concierge');
-const { memberTab } = require('../../lib/member-tab');
-const { logoutMember } = require('../../lib/membership');
-
-const page = memberTab(async (member) => {
-  let works = [];
-  let worksError = '';
-  try {
-    works = (await getWorks()).slice(0, 3);
-  } catch (error) {
-    worksError = error.message || '暂时无法读取作品。';
+const { getWorks, getAdvisor } = require('../../lib/concierge');
+const { memberTab, setTabSheet } = require('../../lib/member-tab');
+const { logoutMember, getPrivacyPolicy } = require('../../lib/membership');
+// Prefer distinct illustrations in the three preview slots when photos are unavailable.
+function preview(works) {
+  const images = new Set();
+  const selection = [],
+    remaining = [];
+  for (const work of works) {
+    const image = work.imageUrl || work.illustration;
+    if (images.has(image)) remaining.push(work);
+    else {
+      images.add(image);
+      selection.push(work);
+    }
   }
-  return {
-    works,
-    worksError,
-    anniversaryCount: member.anniversaries?.length || 0,
-    subscriptionCount: ['activity', 'appointment', 'benefit', 'marketing'].filter((key) => member.subscriptions?.[key]).length,
-  };
-}, { works: [], worksError: '' });
-
+  return selection.concat(remaining).slice(0, 3);
+}
 Page({
-  ...page,
+  ...memberTab(async () => {
+    const [works, advisor] = await Promise.allSettled([getWorks(), getAdvisor()]);
+    return {
+      works: preview(works.value || []),
+      advisor: advisor.value || null,
+      partial: !!(works.reason || advisor.reason),
+    };
+  }),
+  fallback({ currentTarget }) {
+    this.setData({ ['works[' + currentTarget.dataset.index + '].imageUrl']: '' });
+  },
+  async privacy() {
+    try {
+      const policy = await getPrivacyPolicy();
+      if (!this.closed) setTabSheet(this, 'policy', { policy });
+    } catch (e) {
+      wx.showToast({ title: e.message, icon: 'none' });
+    }
+  },
+  askLogout() {
+    setTabSheet(this, 'logout');
+  },
+  closeSheet() {
+    setTabSheet(this, '');
+  },
   logout() {
     logoutMember();
-    this.setData({ member: null, works: [], needsJoin: true });
-    wx.switchTab({ url: '/pages/home/index' });
+    getApp().globalData.pendingInvites = 0;
+    this.setData({ sheet: '', member: null, works: [], advisor: null, needsJoin: true });
+    wx.reLaunch({ url: '/pages/join/index' });
   },
 });

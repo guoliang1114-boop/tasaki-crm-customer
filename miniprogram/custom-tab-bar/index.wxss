@@ -27,9 +27,9 @@
 }
 
 .store-tab::after { border: 0; }
-.store-tab { height: 104rpx; gap: 3rpx; color: #737373; font-size: 20rpx; line-height: 1.2; }
+.store-tab { height: 56px; gap: 2px; color: #737373; font-size: 11px; line-height: 1.2; }
 .store-tab-active { color: #2a2a2a; font-weight: 600; }
-.store-tab-icon { width: 50rpx; height: 50rpx; filter: grayscale(1); }
+.store-tab-icon { width: 26px; height: 26px; filter: grayscale(1); }
 .store-tab-active .store-tab-icon { filter: none; }
 
 .store-tab { position: relative; }

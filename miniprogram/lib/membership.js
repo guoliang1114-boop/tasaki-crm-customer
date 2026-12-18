@@ -10,9 +10,9 @@ const demoPolicy = {
   body: '授权后可以使用会员服务。您可以在「我的」中管理个人资料和通知设置。',
 };
 const sampleBenefits = [
-  { id: 1, name: '生日礼遇', description: '生日当月可向精品店了解礼遇' },
-  { id: 2, name: '新品优先鉴赏', description: '预约鉴赏新系列作品' },
-  { id: 3, name: '珍珠项链养护', description: '可预约精品店养护服务' },
+  { id: 1, name: '生日礼遇', redemption: 'store', description: '生日当月可向精品店了解礼遇' },
+  { id: 2, name: '新品优先鉴赏', redemption: 'event', description: '预约鉴赏新系列作品' },
+  { id: 3, name: '珍珠项链养护', redemption: 'service', description: '可预约精品店养护服务' },
 ];
 
 function guest() {
@@ -32,6 +32,10 @@ function displayMember(member) {
   return {
     ...member,
     store,
+    identity: member.status === 'member' ? 'TASAKI 会员' : 'TASAKI 客户',
+    shortStore: (store?.name || '').replace(/精品店$/, ''),
+    joined: since ? since[1] + ' 年 ' + Number(since[2]) + ' 月入会' : '',
+    membership: [since ? '入会于 ' + since[1] + ' 年' : '', store?.name].filter(Boolean).join(' · '),
     label: [
       member.status === 'member' ? 'TASAKI 会员' : 'TASAKI 客户',
       store?.name,
@@ -63,7 +67,7 @@ async function sendPhoneCode(phone) {
 }
 
 async function signInWithWechat() {
-  const member = await request('/api/customer/me/', { restoreSession: true });
+  const member = localData ? demoMember() : await request('/api/customer/me/', { restoreSession: true });
   setSignedOut(false);
   return member;
 }
@@ -80,7 +84,7 @@ async function enrollWithPhone(phone, code, policyVersion, { profile } = {}) {
     member = enrollPreviewMember(phone, account, profile);
     setPreviewAccount(account);
   } else {
-    const data = { phone, sms_code: code, policy_version: policyVersion };
+    const data = { phone, sms_code: code, policy_version: policyVersion, ...(profile || {}) };
     member = await request('/api/customer/join/', { method: 'POST', data });
   }
   if (isBound(member) || member.status === 'pending') setSignedOut(false);
@@ -131,7 +135,10 @@ async function getMember() {
 
 async function getBenefits(member) {
   if (localData) return member.benefits || [];
-  const result = await request('/api/customer/benefits/');
+  // The profile can have an empty summary even when the member's catalog has entries.
+  const result = await request(member.status === 'member'
+    ? '/api/customer/points/?benefits=1'
+    : '/api/customer/benefits/');
   if (!Array.isArray(result?.benefits)) throw new Error('暂时无法读取礼遇。');
   return result.benefits;
 }

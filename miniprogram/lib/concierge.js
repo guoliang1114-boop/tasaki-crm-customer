@@ -42,14 +42,14 @@ function workView(work) {
   const kind = description === title ? category.name : description;
   const date = /^(\d{4})-(\d{2})-\d{2}$/.exec(work.purchased_on || '');
   const material = work.material || '';
-  const illustration = { necklace: 'strand', earrings: 'bar', bracelet: 'bar', brooch: 'bar' }[category.id] || 'ring';
+  const illustration = title.toLowerCase() === 'balance' && category.id === 'necklace' ? 'bar' : { necklace: 'strand', earrings: 'bar', bracelet: 'bar', brooch: 'bar' }[category.id] || 'ring';
   return {
     id: work.id,
     name,
     category: category.id,
     title,
     details: [kind, material].filter(Boolean).join(' · '),
-    purchase: [date && date[1] + ' 年 ' + Number(date[2]) + ' 月购入', work.store].filter(Boolean).join(' · '),
+    purchase: [date && date[1] + '.' + date[2], work.store].filter(Boolean).join(' · '),
     lastCare: work.last_service?.date || '',
     lastCareService: work.last_service?.service || '',
     year: date ? date[1] : '',

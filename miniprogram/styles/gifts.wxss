@@ -1,0 +1,26 @@
+.perks {
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+}
+.perks .row {
+  min-height: 81px;
+  font-size: 15px;
+}
+.perks .row .meta:first-child {
+  margin-top: 5px;
+}
+.perk-link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.gift-note {
+  margin: 20px 0;
+  line-height: 1.8;
+}
+@media (max-width: 360px) {
+  .perks {
+    padding-inline: 16px;
+  }
+}

@@ -1,34 +1,30 @@
-<view class="collection">
-  <ring-loading wx:if="{{loading}}" text="正在加载作品…" />
-  <view wx:elif="{{error}}" class="collection-state">
-    <text>{{error}}</text>
-    <navigator wx:if="{{unbound}}" class="collection-retry" url="/pages/join/index">前往授权入会</navigator>
-    <button wx:else class="collection-retry" bindtap="load">重新加载</button>
-  </view>
-  <block wx:else>
-    <text class="collection-intro">您在 TASAKI 收藏的每一件作品，以及它们的保养记录。</text>
-    <view wx:if="{{recordError}}" class="collection-status">
-      <text>{{recordError}}</text><button class="work-record-toggle" bindtap="load">重试</button>
-    </view>
-    <view wx:for="{{works}}" wx:key="id" class="collection-item">
-      <image class="work-image" src="{{item.imageUrl || item.illustration}}" mode="{{item.imageUrl ? 'aspectFill' : 'aspectFit'}}"
-        lazy-load="{{true}}" aria-hidden="true" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage" />
-      <view class="work-copy">
-        <text class="work-title">{{item.name}}</text>
-        <text wx:if="{{item.details}}" class="work-meta">{{item.details}}</text>
-        <text wx:if="{{item.purchase}}" class="work-meta">{{item.purchase}}</text>
-        <text wx:if="{{item.lastCare}}" class="work-meta work-care">最近保养 {{item.lastCare}} {{item.lastCareService}}</text>
-        <navigator class="work-book" url="{{item.bookingUrl}}">预约保养</navigator>
-        <button wx:if="{{item.serviceRecords.length}}" class="work-record-toggle" data-id="{{item.id}}"
-          aria-expanded="{{item.servicesOpen}}" bindtap="toggleServiceRecords">{{item.servicesOpen ? '收起服务记录' : '查看服务记录'}}</button>
-        <view wx:if="{{item.servicesOpen}}" class="work-service-records">
-          <view wx:for="{{item.serviceRecords}}" wx:for-item="record" wx:key="id" class="work-meta work-service">
-            <text>{{record.service}} · {{record.status_name}}</text>
-            <text>{{record.date}} · {{record.store}}</text>
-          </view>
+<import src="../../templates/consumer.wxml"/>
+<member-nav title="我的作品" back fallback="member"/>
+<template is="state" data="{{loading,error,needsJoin:unbound}}"/>
+<view wx:if="{{!loading && !error && !unbound && !works.length}}" class="works-empty">
+  <template is="jewel"/>
+  暂无作品
+</view>
+<block wx:elif="{{!loading && !error && !unbound && works.length}}">
+  <view class="center intro"><view class="eyebrow">MY COLLECTION</view><view class="h3">{{works.length}} 件珍藏{{year?' · 始于 '+year+' 年':''}}</view></view>
+  <view class="seg"><button wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" class="{{category===item.id?'selected':''}}" bindtap="filter">{{item.name}}</button></view>
+  <button wx:if="{{recordError}}" class="error" bindtap="load">{{recordError}}重试</button>
+  <view class="collection">
+    <block wx:for="{{works}}" wx:key="id">
+      <view wx:if="{{category==='all'||category===item.category}}" class="piece {{item.metal}}">
+        <image wx:if="{{item.imageUrl}}" class="photo" src="{{item.imageUrl}}" mode="aspectFill" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage"/>
+        <template wx:else is="jewel"/>
+        <view class="strong">{{item.title}}</view><view class="meta">{{item.details}}</view><view class="meta">{{item.purchase}}</view>
+        <view wx:if="{{item.lastCare}}" class="meta latest">最近服务 · {{item.lastCareService}}<view>{{item.lastCare}}</view></view>
+        <view class="work-links">
+          <navigator class="link" url="{{item.bookingUrl}}">预约保养 ›</navigator>
+          <button class="link" wx:if="{{item.serviceRecords.length}}" data-index="{{index}}" bindtap="openRecords">服务记录 ›</button>
         </view>
       </view>
-    </view>
-    <view wx:if="{{!works.length}}" class="collection-state">您的作品档案暂时没有购买记录</view>
-  </block>
-</view>
+    </block>
+  </view>
+</block>
+<member-sheet wx:if="{{selected}}" title="{{selected.name}}" bindclose="closeRecords">
+  <template is="records" data="{{rows:selected.serviceRecords}}"/>
+  <navigator class="cta sheet-action" url="{{selected.bookingUrl}}" bindtap="closeRecords">预约保养</navigator>
+</member-sheet>

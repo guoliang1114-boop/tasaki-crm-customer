@@ -1,4 +1,9 @@
 {
   "navigationBarTitleText": "专属顾问",
-  "backgroundColor": "#F7F7F7"
+  "backgroundColor": "#F7F7F7",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
 }

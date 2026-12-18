@@ -38,6 +38,7 @@ const messages = {
   consumer_identity_conflict: '这份档案的微信关联需要门店核实。',
   consumer_phone_conflict: '该手机号关联的档案需要门店核实。',
   consumer_membership_required: '请先完成手机号核验与隐私授权。',
+  gift_unavailable: '礼品状态已更新，请刷新后查看。',
   capacity_reached: '活动余位不足，请调整携伴人数后重试。',
   companion_requires_confirmation: '确认出席后才能选择携伴。',
   rsvp_closed: '本次活动的回执已截止。',

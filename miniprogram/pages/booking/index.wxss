@@ -1,70 +1,115 @@
-.booking-page { display: flex; flex-direction: column; min-height: 100vh; background: #fff; }
-.booking-form { flex: 1; padding: 0 38rpx calc(54rpx + env(safe-area-inset-bottom)); }
-.booking-state { padding: 76rpx 46rpx; color: #737373; text-align: center; }
-.booking-state .booking-action { width: 100%; margin-top: 28rpx; }
-.booking-edit-label { margin-bottom: 16rpx; font-size: 28rpx; }
-.booking-label, .booking-work { display: block; color: #737373; font-size: 24rpx; }
-.booking-work { margin-top: 20rpx; }
-.booking-select-row {
+@import "../../styles/consumer.wxss";
+.steps {
   display: flex;
-  min-height: 86rpx;
   align-items: center;
-  gap: 14rpx;
-  padding: 20rpx 2rpx 20rpx 0;
-  border-top: 1rpx solid #e8e8e5;
-  border-bottom: 1rpx solid #e8e8e5;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 17px;
+}
+.steps view {
+  flex: 1;
+  height: 1px;
+  background: #ddd;
+}
+.choices {
+  margin-bottom: 15px;
+}
+.service-options {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+.service-options button:last-child {
+  grid-column: 1/-1;
+}
+.work-picker {
+  width: 100%;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 16px;
+  text-align: left;
+  font-size: 13px;
+  color: #565957;
+  gap: 8px;
+}
+.work-picker text {
+  flex: none;
+}
+.work-picker view,
+.other-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   color: #323232;
-  font-size: 26rpx;
-  line-height: 1.4;
+  text-align: right;
 }
-.booking-store-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.booking-field { margin-top: 38rpx; }
-.booking-line { min-height: 76rpx; margin-top: 10rpx; border-bottom: 1rpx solid #a5a5a5; }
-.booking-chevron {
-  flex: 0 0 12rpx;
-  height: 12rpx;
-  margin-right: 4rpx;
-  border-right: 1rpx solid #737373;
-  border-bottom: 1rpx solid #737373;
-  transform: rotate(-45deg);
+.other-date {
+  min-height: 32px;
 }
-.booking-note { width: 100%; color: #323232; font-size: 26rpx; }
-.booking-placeholder, .booking-empty, .booking-hint { color: #737373; font-size: 24rpx; }
-.booking-empty { margin-top: 16rpx; }
-.booking-hint, .booking-error { display: block; margin-top: 24rpx; }
-.booking-hint { text-align: center; }
-.booking-error { color: #a22e36; font-size: 26rpx; }
-.booking-action { display: flex; min-height: 90rpx; align-items: center; justify-content: center; margin: 0; padding: 16rpx; border: 1rpx solid #323232; font-size: 28rpx; }
-.booking-secondary { flex: 1; background: #fff; color: #323232; }
-.booking-primary { flex: 2; border-color: #323232; background: #323232; color: #fff; }
-.booking-confirm { margin-top: 42rpx; }
-.booking-text-link { display: inline-block; width: auto; min-height: 58rpx; margin: 14rpx 12rpx 0; padding: 10rpx 0 3rpx; border-bottom: 1rpx solid #323232; background: transparent; color: #323232; font-size: 25rpx; font-weight: 400; }
-
-.booking-section-label { margin: 52rpx 0 24rpx; font-size: 32rpx; font-weight: 600; }
-.booking-form > .booking-section-label:first-child { margin-top: 16rpx; }
-.booking-services, .booking-works, .booking-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16rpx; }
-.booking-works, .booking-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.booking-choice { display: flex; min-width: 0; width: 100%; min-height: 84rpx; flex-direction: column; justify-content: center; gap: 6rpx; margin: 0; padding: 16rpx 20rpx; border: 1rpx solid #e8e8e5; border-radius: 24rpx; background: #fff; color: #2a2a2a; font-size: 27rpx; line-height: 1.3; text-align: left; }
-.booking-services .booking-choice { min-height: 112rpx; padding: 22rpx 24rpx; font-size: 30rpx; }
-.booking-choice-label { color: #6e6e6e; font-size: 22rpx; font-weight: 400; }
-.booking-choice.booking-selected { border-color: #2a2a2a; background: #e3f0ea; }
-.booking-work-choice { align-items: center; justify-content: flex-start; padding: 16rpx 8rpx 20rpx; font-size: 24rpx; text-align: center; overflow-wrap: anywhere; }
-.booking-work-choice image, .booking-work-plus { width: 104rpx; height: 104rpx; border-radius: 16rpx; background: #fff; }
-.booking-work-plus { display: flex; align-items: center; justify-content: center; color: #626865; font-size: 44rpx; }
-.booking-other-work { margin-top: 20rpx; }
-.booking-work-hint { margin-top: 20rpx; color: #6e6e6e; font-size: 24rpx; line-height: 1.5; }
-.booking-date-heading { display: flex; justify-content: space-between; gap: 20rpx; }
-.booking-day-scroll { width: 100%; }
-.booking-days { display: inline-flex; gap: 16rpx; padding-bottom: 8rpx; }
-.booking-day, .booking-slot { align-items: center; padding: 16rpx 4rpx; text-align: center; }
-.booking-day { width: 116rpx; color: #5f635f; font-size: 24rpx; }
-.booking-day-number { color: #2a2a2a; font-size: 34rpx; }
-.booking-slot { min-height: 80rpx; }
-.booking-slot[disabled] { color: #a3a3a3; background: #fff; text-decoration: line-through; }
-.booking-field textarea { box-sizing: border-box; width: 100%; min-height: 110rpx; padding: 20rpx 24rpx; border: 1rpx solid #cfcfcc; border-radius: 20rpx; }
-.booking-action { border-radius: 46rpx; }
-.booking-form button.booking-choice { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; font-weight: 400; }
-.booking-form button.booking-day { flex: 0 0 116rpx; width: 116rpx; max-width: none; }
-.booking-form button.booking-confirm { width: 100%; font-weight: 400; }
-.booking-days { white-space: nowrap; }
-.booking-work-plus { border: 1rpx dashed #c9c9c6; background: #fff; }
+.other-date image {
+  width: 16px;
+  height: 16px;
+}
+.field {
+  margin-bottom: 10px;
+}
+.fixed .arrow {
+  transform: rotate(90deg);
+}
+.days {
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 4px;
+}
+.days button {
+  padding: 6px 0;
+}
+.month-nav button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.month-nav image {
+  width: 18px;
+  height: 18px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+  align-items: center;
+}
+.month-grid text {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.month-grid button {
+  aspect-ratio: 1;
+  width: 100%;
+}
+.month-grid .on {
+  background: #323232;
+  color: white;
+}
+.month-grid button[disabled] {
+  opacity: 0.26;
+}
+.success image {
+  width: 46px;
+  height: 46px;
+  margin: 20px auto;
+  display: block;
+}
+@media (max-width: 365px) {
+  .days {
+    gap: 3px;
+  }
+  .thirds button {
+    font-size: 12px;
+  }
+}
+button.other-date {
+  margin: 0;
+}

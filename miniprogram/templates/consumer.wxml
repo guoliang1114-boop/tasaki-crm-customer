@@ -1,0 +1,28 @@
+<template name="jewel">
+  <view class="jewel"><view class="balance"><view class="pearl" wx:for="{{5}}" wx:key="*this"/></view></view>
+</template>
+<template name="state">
+  <ring-loading wx:if="{{loading}}" text="正在载入…" />
+  <view class="blank" wx:elif="{{needsJoin}}">
+    请登录会员账号后继续。
+    <navigator url="/pages/join/index" class="cta">微信登录</navigator>
+  </view>
+  <view class="blank" wx:elif="{{error}}">{{error}}<button class="cta clear" bindtap="load">重新加载</button></view>
+  <view wx:elif="{{empty}}" class="blank">{{empty}}</view>
+</template>
+<template name="records">
+  <view class="care-item" wx:for="{{rows}}" wx:key="id">
+    <view class="between">{{item.service}}<text class="tag">{{item.status_name}}</text></view>
+    <view class="meta">{{item.date}} · {{item.store}}</view>
+    <view class="meta" wx:if="{{all}}">{{item.item_name}}</view>
+    <view class="meta" wx:if="{{item.benefit_redeemed}}">已使用会员礼遇</view>
+  </view>
+  <view wx:if="{{!rows.length}}" class="meta">暂无门店服务记录</view>
+</template>
+<template name="discard">
+  <member-sheet wx:if="{{confirmDiscard}}" title="放弃未保存的内容？" bindclose="continueEditing">
+    离开后，本次修改将丢失。
+    <button class="cta sheet-action" bindtap="continueEditing">继续编辑</button>
+    <button class="cta clear" bindtap="discard">放弃修改</button>
+  </member-sheet>
+</template>

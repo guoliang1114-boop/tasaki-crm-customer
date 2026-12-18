@@ -1,56 +1,58 @@
-<view wx:if="{{privacyOnly}}" class="join-content">
-  <view wx:if="{{loading}}" class="join-note" role="status">正在读取隐私协议…</view>
-  <block wx:elif="{{policy}}">
-    <view class="join-title">{{policy.title}}</view>
-    <view class="join-note">版本 {{policy.version}}</view>
-    <view class="privacy-text"><text selectable>{{policy.body}}</text></view>
-  </block>
-  <block wx:else>
-    <text class="join-error" role="alert">{{error}}</text>
-    <button class="join-retry" bindtap="loadPolicy">重新加载</button>
-  </block>
+<import src="../../templates/consumer.wxml"/>
+<template name="agreement-links"><text class="link" bindtap="showPolicy">《隐私政策》</text>、<text class="link" bindtap="openWechatPolicy">《小程序隐私保护指引》</text>与<text class="link" role="link" bindtap="showTerms">《会员条款》</text></template>
+<member-nav back="{{register || privacyOnly}}" gray custom-back bindreturn="welcome" title="{{privacyOnly?'隐私政策':''}}"/>
+<template wx:if="{{loading || !policy}}" is="state" data="{{loading,error}}"/>
+<view wx:elif="{{pending}}" class="blank">
+  正在创建账户，请稍后再试。
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <button class="cta clear" loading="{{busy}}" disabled="{{busy}}" bindtap="signIn">重新加载</button>
 </view>
-<view wx:else class="join-page">
-  <view class="join-hero">
-    <text class="brand-wordmark">TASAKI</text>
-    <view class="join-jewel" aria-hidden="true">
-      <view class="join-pearls">
-        <view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view><view class="join-pearl"></view>
+<view wx:elif="{{privacyOnly}}" class="block"><text selectable>{{policy.body}}</text></view>
+<view wx:else class="{{register?'register':'welcome'}}">
+  <template is="jewel"/>
+  <view class="pad">
+    <view wx:if="{{!register}}">
+      <view class="center">
+        <view class="eyebrow">WELCOME</view>
+        <view class="h2">欢迎来到 TASAKI</view>
+        <view class="lead">珍藏每一个重要时刻，<view>体验为您准备的礼遇与服务。</view></view>
       </view>
-      <view class="join-gold"></view>
+      <view class="perks">
+        <view><image src="/assets/v2/gift.svg"/>生日与纪念日专属礼遇</view>
+        <view><image src="/assets/v2/calendar.svg"/>新品鉴赏与品牌活动邀请</view>
+        <view><image src="/assets/v2/shield.svg"/>珠宝保养与售后服务预约</view>
+      </view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="cta" disabled="{{busy}}" loading="{{busy}}" bindtap="signIn"><image src="/assets/v2/wechat.svg"/>微信登录</button>
+      <button class="cta clear" disabled="{{busy}}" bindtap="register">手机号注册</button>
+      <view class="center">
+        <view class="fine">登录前请阅读<template is="agreement-links"/></view>
+      </view>
     </view>
-  </view>
-
-  <view class="join-content">
-    <view class="join-title">欢迎来到 TASAKI</view>
-    <view class="join-intro">记录您的偏好和重要日子，<text>在合适的时候为您准备礼遇与邀请。</text></view>
-    <view class="join-benefits">
-      <view><text class="join-benefit-mark" aria-hidden="true"></text>生日与纪念日专属礼遇</view>
-      <view><text class="join-benefit-mark" aria-hidden="true"></text>新品鉴赏与品牌活动邀请</view>
-      <view><text class="join-benefit-mark" aria-hidden="true"></text>珠宝保养与售后服务</view>
-    </view>
-
-    <view class="join-actions">
-      <view wx:if="{{loading}}" class="join-note">正在加载授权说明</view>
-      <block wx:if="{{policy}}">
-        <button class="policy-link" bindtap="showPolicy">{{policyOpen ? '收起' : '阅读'}}《{{policy.title}}》</button>
-        <button wx:if="{{!localData}}" class="policy-link" bindtap="openWechatPolicy">阅读《小程序隐私保护指引》</button>
-        <scroll-view wx:if="{{policyOpen}}" scroll-y class="policy-body"><text selectable>{{policy.body}}</text></scroll-view>
-        <checkbox-group bindchange="onAgreementChange">
-          <label class="join-agreement">
-            <checkbox checked="{{agreed}}" value="accept" color="#323232"/>
-            <text>{{localData ? '我已阅读并同意隐私说明。' : '我已阅读并同意上述协议和指引，同意 TASAKI 处理我的手机号用于会员服务。'}}</text>
-          </label>
-        </checkbox-group>
-      </block>
-      <view wx:if="{{error}}" class="join-error">{{error}}</view>
-      <button wx:if="{{!policy && !loading}}" class="join-retry" bindtap="loadPolicy">重新加载授权说明</button>
-      <phone-enrollment wx:if="{{policy}}" policy-version="{{policy.version}}" agreed="{{agreed}}"
-        start-on-registration="{{startOnRegistration}}"
-        test-mode="{{policy.sms_test_configured === true}}"
-        bind:joined="completeJoin" bind:policychange="reviewUpdatedPolicy" />
-      <button class="join-skip" bindtap="backToMember">暂不入会，先逛逛</button>
-      <view wx:if="{{policy && !localData}}" class="join-note">协议版本 {{policy.version}}</view>
-    </view>
+    <block wx:else>
+      <phone-enrollment policy-version="{{policy.version}}" agreed="{{agreed}}" bind:joined="completeJoin" bind:pending="pendingAccount" bind:policychange="reviewUpdatedPolicy" bind:edited="markDirty" bind:busy="lock">
+        <view class="agree">
+          <view class="check {{agreed?'checked':''}}" role="checkbox" aria-label="同意隐私政策、小程序隐私保护指引和会员条款" aria-checked="{{agreed}}" bindtap="changeAgreement">{{agreed?'✓':''}}</view>
+          <view><text bindtap="changeAgreement">已阅读并同意</text><template is="agreement-links"/>。<view>同意 TASAKI 处理我的手机号用于会员服务。</view></view>
+        </view>
+        <view class="error" wx:if="{{error}}">{{error}}</view>
+      </phone-enrollment>
+      <view class="center">
+        <view class="footnote">已有账户？<button class="link" bindtap="welcome">微信登录</button></view>
+        <view class="fine">首笔实付金额大于 0 元的有效消费入账后，<view>您将自动成为 TASAKI 会员。</view></view>
+      </view>
+    </block>
   </view>
 </view>
+<member-sheet wx:if="{{sheet==='policy'}}" title="{{policy.title}}" bindclose="closeSheet">
+  <text selectable>{{policy.body}}</text><button class="cta sheet-action" bindtap="closeSheet">知道了</button>
+</member-sheet>
+<member-sheet wx:if="{{sheet==='terms'}}" title="会员条款" bindclose="closeSheet">
+  <text selectable>示例条款。会员服务仅限本人使用，实际内容以品牌发布为准。</text>
+  <button class="cta sheet-action" bindtap="closeSheet">知道了</button>
+</member-sheet>
+<member-sheet wx:if="{{sheet==='success'}}" title="注册完成" bindclose="finish">
+  欢迎来到 TASAKI，您已完成注册。
+  <button class="cta sheet-action" bindtap="finish">完成</button>
+</member-sheet>
+<template is="discard" data="{{confirmDiscard}}"/>

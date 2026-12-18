@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+.nav {
+  background: white;
+}
+.gray {
+  background: #f7f7f7;
+}
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+.mark {
+  font:
+    26px "Tasaki Serif",
+    serif;
+  color: #1a1a1a;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+}
+.compact {
+  font-size: 20px;
+}
+@media (max-width: 340px) {
+  .mark {
+    font-size: 17px;
+  }
+}
+.title-action {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 10px;
+  background: none;
+}
+.title-action::after {
+  border: 0;
+}
+.action-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.title-action {
+  width: 41px !important;
+  min-width: 0;
+  box-sizing: border-box;
+  line-height: 1;
+  margin: 0;
+}

@@ -1,0 +1,24 @@
+<import src="../../templates/consumer.wxml"/>
+<import src="../../templates/gift.wxml"/>
+<member-nav title="领取记录" back fallback="benefits"/>
+<template is="state" data="{{loading,error,needsJoin,empty:!records.length?'暂无领取记录':''}}"/>
+<view wx:if="{{member && !loading}}" class="perks">
+  <block wx:for="{{records}}" wx:key="id">
+    <view wx:if="{{item.showYear}}" class="heading">{{item.year}} 年</view>
+    <view wx:if="{{item.status==='waiting'}}" class="row" role="button" bindtap="detail" data-index="{{index}}">
+      <view>{{item.name}}
+        <view class="meta">{{item.store}}</view>
+        <view class="meta">{{item.untilLabel}}前到店领取</view>
+      </view>
+      <view class="perk-link"><text class="tag">{{item.label}}</text><image class="arrow" src="/assets/v2/right.svg"/></view>
+    </view>
+    <view wx:else class="row">
+      <view>{{item.name}}
+        <view class="meta">{{item.store}}</view>
+        <view class="meta">{{item.dateLabel}}</view>
+      </view>
+      <text class="perk-link">{{item.label}}</text>
+    </view>
+  </block>
+</view>
+<template wx:if="{{selected && member && !loading}}" is="gift-detail" data="{{gift:selected}}"/>

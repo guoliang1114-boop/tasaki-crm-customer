@@ -2,6 +2,7 @@
   "pages": [
     "pages/home/index",
     "pages/benefits/index",
+    "pages/gift-records/index",
     "pages/events/index",
     "pages/appointments/index",
     "pages/member/index",

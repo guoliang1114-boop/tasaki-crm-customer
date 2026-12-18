@@ -1,17 +1,134 @@
-page { background: #fff; }
-.advisor-page { padding: 0 38rpx calc(54rpx + env(safe-area-inset-bottom)); }
-.advisor-identity { padding: 35rpx 0 12rpx; text-align: center; }
-.advisor-avatar { display: block; width: 146rpx; height: 146rpx; margin: 0 auto; border-radius: 50%; background: #e3f0ea; }
-.advisor-initial { display: flex; align-items: center; justify-content: center; font: 54rpx/1 "Songti SC", serif; }
-.advisor-name { display: block; margin: 23rpx 0 4rpx; font: 42rpx/1.35 "Songti SC", serif; }
-.advisor-note { color: #6e6e6e; font-size: 25rpx; }
-.advisor-contact-area { padding: 8rpx 0 24rpx; text-align: center; }
-.advisor-qr { display: block; width: 424rpx; height: 424rpx; margin: 0 auto 15rpx; }
-.advisor-contact-note { display: block; margin-top: 16rpx; color: #6e6e6e; font-size: 25rpx; }
-.advisor-field { display: flex; justify-content: space-between; align-items: baseline; gap: 28rpx; padding: 27rpx 0; border-bottom: 1rpx solid #e8e8e5; }
-.advisor-field .advisor-note { flex: none; font-size: 28rpx; }
-.advisor-value { min-width: 0; text-align: right; overflow-wrap: anywhere; }
-.advisor-call, .advisor-retry { display: flex; align-items: center; justify-content: center; min-height: 92rpx; margin-top: 34rpx; border: 1rpx solid #2a2a2a; border-radius: 46rpx; background: #fff; color: #2a2a2a; font-size: 27rpx; }
-.advisor-retry { margin-top: 15rpx; }
-.advisor-page button.advisor-call, .advisor-page button.advisor-retry { width: 100%; font-weight: 400; }
-.advisor-state { padding: 54rpx 0; color: #6e6e6e; text-align: center; }
+@import "../../styles/consumer.wxss";
+page {
+  background: #f7f7f7;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.paper {
+  margin: 16px 20px 0;
+  padding: 28px 24px 24px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+.wordmark {
+  color: #737373;
+  font-size: 16px;
+}
+.avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 20px auto 16px;
+  border-radius: 50%;
+  background: #e4f0eb;
+  font-size: 32px;
+  line-height: 88px;
+}
+.h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.skills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.skills .tag {
+  background: #f5f5f5;
+}
+.quote {
+  line-height: 24px;
+  margin-top: 20px;
+}
+.qr {
+  display: block;
+  width: 245px;
+  height: 245px;
+}
+.contact-qr {
+  margin: 22px auto 10px;
+  width: 172px;
+  height: 172px;
+  padding: 10px;
+}
+.contact-note {
+  margin: 30px auto;
+  padding: 20px 12px;
+  font-size: 13px;
+  background: #f7f7f7;
+  color: #656565;
+}
+.store-details {
+  background: white;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 20px;
+  padding: 18px 24px;
+  text-align: left;
+}
+.store-details .icon {
+  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+}
+.address {
+  flex: 1;
+}
+.store-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+}
+.store-hours .link {
+  font-size: 12px;
+}
+.actions {
+  gap: 12px;
+}
+.actions .cta {
+  padding: 10px 4px;
+  letter-spacing: 0.02em;
+}
+.actions .cta:last-child {
+  flex-grow: 1.4;
+}
+@media (max-height: 887px) {
+  .paper {
+    padding-top: 22px;
+    padding-bottom: 18px;
+  }
+  .avatar {
+    margin: 14px auto 10px;
+  }
+  .quote {
+    margin-top: 14px;
+  }
+  .contact-qr {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 388px) {
+  .paper,
+  .store-details {
+    margin-left: 14px;
+    margin-right: 14px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .skills {
+    gap: 5px;
+  }
+  .actions {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .skills .tag {
+    font-size: 10px;
+  }
+}

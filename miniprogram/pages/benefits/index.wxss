@@ -1,3 +1,157 @@
-@import "../../styles/member.wxss";
-.benefits-intro { display: block; margin: 16rpx 0 28rpx; }
-.benefit-row { align-items: flex-start; }
+@import "../../styles/consumer.wxss";
+@import "../../styles/gifts.wxss";
+.tab-page.perks {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+.count {
+  margin-left: 9px;
+  font-size: 12px;
+  color: #737373;
+}
+.gift-track {
+  margin: 0 -20px;
+}
+.slide {
+  padding-inline: 4px;
+  height: 100%;
+}
+.gift-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 20px 18px;
+  background: #1f2a35;
+  color: white;
+}
+.slide .gift-card {
+  height: 100%;
+}
+.gift-body {
+  min-width: 0;
+}
+.gift-card .eyebrow,
+.gift-card .meta {
+  color: #c9d3dc;
+}
+.gift-card .meta {
+  line-height: 21px;
+}
+.gift-name {
+  margin: 6px 0 9px;
+  font-size: 18px;
+}
+.gift-action {
+  flex: none;
+  padding: 8px 15px;
+  border: 1px solid rgba(255,255,255,.75);
+  font-size: 13px;
+}
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: -16px;
+}
+.dots .dot {
+  display: flex;
+  flex: 0 0 24px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 24px;
+  height: 32px;
+}
+.dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d7dadb;
+}
+.dot.active::before {
+  background: #1f2a35;
+}
+.benefit-heading {
+  margin-top: 32px;
+}
+.perks > view:last-child .row {
+  border-bottom: 1px solid #eee;
+}
+.consult {
+  color: #737373;
+  padding-right: 18px;
+}
+.perk-header {
+  min-height: 27px;
+}
+.perk-header .perk-link {
+  margin-left: auto;
+}
+page {
+  position: relative;
+}
+.perks.with-history {
+  /* Keep the 44px link and a 32px gap clear of long lists. */
+  padding-bottom: calc(156px + env(safe-area-inset-bottom));
+}
+.gift-history-link {
+  position: absolute;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 7px;
+  color: #59615e;
+  font-size: 13px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.gift-history-link .history-icon {
+  width: 17px;
+  height: 17px;
+}
+.perk-retry {
+  padding: 8px 0;
+  color: #737373;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: left;
+}
+.member-perks-empty {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #737373;
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: .06em;
+}
+.member-perks-empty .jewel {
+  background: transparent;
+  height: 36px;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.member-perks-empty .balance {
+  transform: scale(.5);
+}
+@media (max-width: 360px) {
+  .gift-track {
+    margin-inline: -16px;
+  }
+  .slide .gift-card {
+    padding-inline: 14px;
+  }
+  .gift-action {
+    padding-inline: 10px;
+  }
+}

@@ -1,0 +1,8 @@
+@import "../../styles/consumer.wxss";
+@import "../../styles/gifts.wxss";
+.row + .heading {
+  margin-top: 32px;
+}
+.row:last-child {
+  border-bottom: 1px solid #eee;
+}

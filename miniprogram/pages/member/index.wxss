@@ -1,7 +1,128 @@
-@import "../../styles/member.wxss";
-.account-card { margin-top: 20rpx; }
-.account-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12rpx; }
-.account-works-link { color: #6e6e6e; font-size: 24rpx; font-weight: 400; }
-.account-works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14rpx; }
-.account-work { display: flex; flex-direction: column; gap: 6rpx; font-size: 24rpx; }
-.account-work image { width: 100%; height: 214rpx; border-radius: 8rpx; background: #f6f6f5; }
+@import "../../styles/consumer.wxss";
+.jewel {
+  height: 200px;
+}
+.balance {
+  gap: 2px;
+}
+.pearl {
+  width: 34px;
+  height: 34px;
+}
+.greeting {
+  margin: -36px 16px 0;
+  background: white;
+  padding: 24px 14px 20px;
+  position: relative;
+  box-shadow: 0 2px 12px #00000010;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  margin: 9px auto 0;
+}
+.name image {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.gold {
+  width: 40px;
+  border-top: 1px solid #b59a5b;
+  margin: 14px auto 12px;
+}
+.quick {
+  display: flex;
+  margin-top: 28px;
+  border-bottom: 4px solid #e4f0eb;
+  padding-bottom: 18px;
+}
+.quick navigator {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.quick navigator + navigator {
+  border-left: 1px solid #e4f0eb;
+}
+.quick image {
+  width: 28px;
+  height: 28px;
+}
+.piece-preview,
+.settings {
+  margin-top: 26px;
+}
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+.pieces view {
+  display: grid;
+  place-items: center;
+  background: #f7f7f7;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  position: relative;
+}
+.pieces image {
+  position: absolute;
+  width: 80%;
+  height: 80%;
+}
+.advisor-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 16px;
+  border: 1px solid #e1e1e1;
+  margin-top: 26px;
+}
+.initial {
+  flex: none;
+  width: 46px;
+  line-height: 46px;
+  border-radius: 50%;
+  background: #e4f0eb;
+  font-size: 18px;
+  text-align: center;
+}
+.add-contact {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid #323232;
+  flex: none;
+}
+.row + .settings {
+  margin-top: 0;
+}
+.settings .row:last-child {
+  border-bottom: 1px solid #eee;
+}
+.logout {
+  color: #777;
+  margin: 42px auto;
+}
+@media (max-width: 365px) {
+  .advisor-entry {
+    gap: 8px;
+    padding: 15px 10px;
+    font-size: 13px;
+  }
+  .initial {
+    width: 36px;
+    line-height: 36px;
+  }
+  .add-contact {
+    padding: 7px 8px;
+  }
+  .name {
+    font-size: 19px;
+  }
+}

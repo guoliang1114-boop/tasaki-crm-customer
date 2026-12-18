@@ -1,0 +1,5 @@
+<view class="shade" bindtap="close" catchtouchmove="blockScroll"></view>
+<view class="sheet" role="dialog" aria-label="{{title}}">
+  <view class="head">{{title}}<view role="button" class="title-action" aria-label="关闭" bindtap="close"><image class="action-icon" src="/assets/v2/close.svg"/></view></view>
+  <slot/>
+</view>

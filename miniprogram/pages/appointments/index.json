@@ -1,5 +1,10 @@
 {
-  "navigationBarTitleText": "预约",
+  "navigationBarTitleText": "我的预约",
   "navigationBarBackgroundColor": "#ffffff",
-  "enablePullDownRefresh": true
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
 }

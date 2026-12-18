@@ -1,4 +1,9 @@
 {
-  "navigationBarTitleText": "预约到店",
-  "navigationBarBackgroundColor": "#ffffff"
+  "navigationBarTitleText": "预约服务",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
 }

@@ -1,22 +1,36 @@
 const { localData } = require('../../lib/transport');
-const { dateToday, enrollWithPhone, saveProfile, sendPhoneCode, signInWithWechat } = require('../../lib/membership');
+const { dateToday, enrollWithPhone, saveProfile, sendPhoneCode } = require('../../lib/membership');
 
 Component({
+  options: { styleIsolation: 'apply-shared' },
+  observers: {
+    'busy,sending'(busy, sending) {
+      this.triggerEvent('busy', { locked: busy || sending });
+    },
+  },
   properties: {
     policyVersion: { type: String, value: '' },
     agreed: { type: Boolean, value: false },
-    testMode: { type: Boolean, value: false },
-    startOnRegistration: { type: Boolean, value: false },
   },
 
   data: {
-    localData, mode: 'login', phone: '', code: '', memberName: '', birthday: '', today: '',
-    busy: false, sending: false, error: '', notice: '', pending: false, profilePending: false, resendSeconds: 0,
+    localData,
+    phone: '',
+    code: '',
+    memberName: '',
+    birthday: '',
+    today: '',
+    busy: false,
+    sending: false,
+    error: '',
+    notice: '',
+    profilePending: false,
+    resendSeconds: 0,
   },
 
   lifetimes: {
     attached() {
-      this.setData({ today: dateToday(), mode: this.data.startOnRegistration ? 'join' : 'login' });
+      this.setData({ today: dateToday() });
     },
     detached() {
       this.closed = true;
@@ -25,38 +39,16 @@ Component({
   },
 
   methods: {
-    selectMode({ currentTarget }) {
-      const { mode } = currentTarget.dataset;
-      if (!['login', 'join'].includes(mode) || this.data.busy || this.data.sending || this.data.profilePending || mode === this.data.mode) return;
-      this.setData({ mode, code: '', error: '', notice: '', pending: false });
+    update({ currentTarget, detail }) {
+      this.triggerEvent('edited');
+      const key = currentTarget.dataset.key;
+      this.setData({ [key]: detail.value, error: '', notice: '' });
     },
-
-    changePhone({ detail }) { this.setData({ phone: detail.value, error: '', notice: '' }); },
-    changeCode({ detail }) { this.setData({ code: detail.value, error: '' }); },
-    changeMemberName({ detail }) { this.setData({ memberName: detail.value, error: '' }); },
-    changeBirthday({ detail }) { this.setData({ birthday: detail.value, error: '' }); },
-
-    async signIn() {
-      if (this.data.busy) return;
-      this.setData({ busy: true, error: '' });
-      try {
-        const member = await signInWithWechat();
-        if (this.closed) return;
-        if (member.status === 'guest') {
-          this.setData({ mode: 'join' });
-        } else {
-          this.triggerEvent('joined', member);
-        }
-      } catch (error) {
-        if (!this.closed) this.setData({ error: error.message });
-      } finally {
-        if (!this.closed) this.setData({ busy: false });
-      }
-    },
-
     async sendCode() {
       const { sending, agreed, phone, busy, resendSeconds } = this.data;
-      if (localData || sending || !agreed || busy || resendSeconds || this.data.profilePending) return;
+      if (!agreed) return this.setData({ error: '请阅读并同意协议' });
+      if (localData) return this.setData({ notice: '本机测试验证码 6666' });
+      if (sending || busy || resendSeconds || this.data.profilePending) return;
       this.setData({ sending: true, error: '', notice: '' });
       try {
         const result = await sendPhoneCode(phone);
@@ -85,29 +77,35 @@ Component({
     },
 
     async submit({ detail }) {
-      const { agreed, busy, sending, pending, policyVersion, mode, memberName, birthday } = this.data;
-      if (!agreed || busy || sending || pending || !policyVersion || (!localData && mode === 'login')) return;
-      const profile = mode === 'join' ? { name: memberName.trim(), birthday } : undefined;
-      if (profile && (!profile.name || !profile.birthday)) {
+      const { agreed, busy, sending, policyVersion, memberName, birthday } = this.data;
+      if (!agreed) return this.setData({ error: '请阅读并同意协议' });
+      if (busy || sending || !policyVersion) return;
+      const profile = { name: memberName.trim(), birthday };
+      if (!profile.name || !profile.birthday) {
         this.setData({ error: '请填写姓名和生日。' });
         return;
       }
-      const { phone = '', code = '' } = detail?.value || {};
+      const { phone = this.data.phone, code = this.data.code } = detail?.value || {};
       this.setData({ busy: true, error: '' });
       try {
-        let member = this.enrolledMember || await enrollWithPhone(phone.trim(), code.trim(), policyVersion, { profile });
+        let member =
+          this.enrolledMember || (await enrollWithPhone(phone.trim(), code.trim(), policyVersion, { profile }));
         if (this.closed) return;
         if (member.status === 'pending') {
-          this.setData({ pending: true });
+          this.triggerEvent('pending');
           return;
         }
-        if (!localData && profile && ['prospect', 'member'].includes(member.status)) {
+        if (!localData && ['prospect', 'member'].includes(member.status)) {
           const changes = {};
           if (!member.name || member.name === '微信访客') changes.name = profile.name;
           if (!member.birthday) changes.birthday = profile.birthday;
           if (Object.keys(changes).length) {
             this.enrolledMember = member;
-            this.setData({ profilePending: true });
+            this.setData({
+              profilePending: true,
+              memberName: changes.name || member.name,
+              birthday: changes.birthday || member.birthday,
+            });
             member = await saveProfile(changes);
             if (this.closed) return;
             this.enrolledMember = undefined;
@@ -117,7 +115,7 @@ Component({
         this.triggerEvent('joined', member);
       } catch (error) {
         if (this.closed) return;
-        if (error.code === 'privacy_version_changed') this.triggerEvent('policychange');
+        if (error.code === 'privacy_version_changed') return this.triggerEvent('policychange');
         this.setData({ error: error.message || '验证失败，请稍后重试。' });
       } finally {
         if (!this.closed) this.setData({ busy: false });

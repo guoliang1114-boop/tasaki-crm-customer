@@ -1,16 +1,84 @@
-page { background: #fff; }
-.collection { padding: 8rpx 38rpx calc(54rpx + env(safe-area-inset-bottom)); }
-.collection-intro { display: block; margin: 22rpx 0 24rpx; color: #6e6e6e; font-size: 25rpx; }
-.collection-status { display: flex; align-items: center; gap: 14rpx; margin-bottom: 20rpx; color: #6e6e6e; font-size: 25rpx; }
-.collection-item { display: flex; align-items: center; gap: 27rpx; margin-bottom: 19rpx; padding: 27rpx; border-radius: 27rpx; background: #f7f8f7; }
-.work-image { flex: none; width: 123rpx; height: 123rpx; border-radius: 19rpx; background: #fff; }
-.work-copy { flex: 1; min-width: 0; }
-.work-title { display: block; font: 31rpx/1.35 "Songti SC", serif; overflow-wrap: anywhere; }
-.work-meta { display: block; color: #6e6e6e; font-size: 25rpx; line-height: 1.55; overflow-wrap: anywhere; }
-.work-care { margin-top: 7rpx; color: #4f7564; }
-.work-book,
-.collection-retry { display: inline-flex; align-items: center; justify-content: center; min-height: 69rpx; margin-top: 15rpx; padding: 0 30rpx; border-radius: 38rpx; background: #2a2a2a; color: #fff; font-size: 25rpx; }
-.collection button.work-record-toggle { display: inline-flex; width: auto; min-height: 69rpx; align-items: center; margin: 0 0 0 12rpx; padding: 0 7rpx; background: transparent; color: #486f5f; font-size: 23rpx; font-weight: 400; }
-.collection-state { padding: 58rpx 20rpx; color: #6e6e6e; text-align: center; }
-.work-service-records { margin-top: 12rpx; }
-.work-service { display: flex; flex-direction: column; padding: 10rpx 0; border-top: 1rpx solid #e8e8e5; }
+@import "../../styles/consumer.wxss";
+.works-empty {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #737373;
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: .06em;
+}
+.works-empty .jewel {
+  background: transparent;
+  height: 36px;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.works-empty .balance {
+  transform: scale(.5);
+}
+.intro {
+  margin-top: 15px;
+}
+.intro .h3 {
+  margin: 7px 0;
+}
+.seg {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+  padding: 24px;
+}
+.piece {
+  min-width: 0;
+}
+.collection .jewel,
+.photo {
+  height: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  width: 100%;
+}
+.collection .balance {
+  transform: scale(0.63);
+}
+.white .balance:after {
+  background: #c8c8cb;
+  border: none;
+}
+.sakura .balance:after {
+  background: #d89d8e;
+  border: none;
+}
+.link {
+  margin-top: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.work-links {
+  display: flex;
+  align-items: center;
+  gap: 0 12px;
+  flex-wrap: wrap;
+}
+.latest {
+  padding-top: 7px;
+  margin-top: 7px;
+  border-top: 1px solid #eee;
+}
+@media (max-width: 365px) {
+  .work-links {
+    column-gap: 7px;
+  }
+  .collection {
+    padding: 24px 16px;
+    column-gap: 12px;
+  }
+}

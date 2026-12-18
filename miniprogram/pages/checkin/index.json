@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "签到码"
+  "navigationBarTitleText": "签到码",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index"
+  }
 }

@@ -6,9 +6,14 @@ function syncMemberTabBar(page) {
   if (!tabBar || !page.route) return;
   tabBar.setData({
     activeRoute: page.route,
-    hidden: page.route === 'pages/home/index' && !page.data.bound,
+    hidden: Boolean(page.data.sheet),
     pendingInvites: getApp().globalData.pendingInvites || 0,
   });
+}
+
+function setTabSheet(page, sheet, updates = {}) {
+  page.setData({ ...updates, sheet });
+  syncMemberTabBar(page);
 }
 
 function memberTab(getContent, data = {}) {
@@ -18,10 +23,18 @@ function memberTab(getContent, data = {}) {
       syncMemberTabBar(this);
       return this.load();
     },
-    onReady() { syncMemberTabBar(this); },
-    onUnload() { this.closed = true; },
+    onReady() {
+      syncMemberTabBar(this);
+    },
+    onUnload() {
+      this.closed = true;
+    },
     async onPullDownRefresh() {
-      try { await this.load(); } finally { wx.stopPullDownRefresh(); }
+      try {
+        await this.load();
+      } finally {
+        wx.stopPullDownRefresh();
+      }
     },
     async load() {
       if (this.loading) return;
@@ -35,12 +48,18 @@ function memberTab(getContent, data = {}) {
           return;
         }
         const content = await getContent.call(this, member);
-        if (!this.closed) this.setData({ member: displayMember(member), hasMemberCode: !localData && member.status === 'member', ...content });
+        if (!this.closed)
+          this.setData({
+            member: displayMember(member),
+            hasMemberCode: !localData && member.status === 'member',
+            ...content,
+          });
       } catch (error) {
-        if (!this.closed) this.setData({
-          error: error.message || '暂时无法读取会员信息。',
-          needsJoin: error.code === 'consumer_membership_required',
-        });
+        if (!this.closed)
+          this.setData({
+            error: error.message || '暂时无法读取会员信息。',
+            needsJoin: error.code === 'consumer_membership_required',
+          });
       } finally {
         this.loading = false;
         if (!this.closed) this.setData({ loading: false });
@@ -49,4 +68,4 @@ function memberTab(getContent, data = {}) {
   };
 }
 
-module.exports = { memberTab, syncMemberTabBar };
+module.exports = { memberTab, syncMemberTabBar, setTabSheet };

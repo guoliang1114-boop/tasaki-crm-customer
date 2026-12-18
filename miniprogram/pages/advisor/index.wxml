@@ -1,39 +1,38 @@
-<view class="advisor-page">
-  <ring-loading wx:if="{{loading}}" text="正在加载顾问名片…" />
-  <view wx:elif="{{error}}" class="advisor-state">
-    <text>{{error}}</text>
-    <navigator wx:if="{{unbound}}" class="advisor-retry" url="/pages/join/index">前往授权入会</navigator>
-    <button wx:else class="advisor-retry" bindtap="load">重新加载</button>
+<import src="../../templates/consumer.wxml"/>
+<member-nav title="专属顾问" gray back fallback="member"/>
+<template is="state" data="{{loading,error,needsJoin:unbound,empty:!advisor?'未分配顾问':''}}"/>
+<view wx:if="{{!loading && advisor}}" class="has-bottom">
+  <view class="paper center">
+    <view class="wordmark">TASAKI</view>
+    <image wx:if="{{advisor.avatarUrl}}" class="avatar" src="{{advisor.avatarUrl}}" mode="aspectFill" data-url="{{advisor.avatarUrl}}" binderror="hideBrokenAvatar"/>
+    <view wx:else class="avatar">{{advisor.initial}}</view>
+    <view class="h2">{{advisor.name}}</view>
+    <view class="small">{{advisor.role}}</view>
+    <view class="skills" wx:if="{{advisor.specialties.length}}"><text class="tag" wx:for="{{advisor.specialties}}" wx:key="*this">{{item}}</text></view>
+    <view class="quote" wx:if="{{advisor.greeting}}">“{{advisor.greeting}}”</view>
+    <block wx:if="{{advisor.qrUrl}}">
+      <image class="qr contact-qr" aria-label="放大企业微信二维码" src="{{advisor.qrUrl}}" data-url="{{advisor.qrUrl}}" binderror="hideBrokenQr" mode="aspectFit" show-menu-by-longpress bindtap="contactAdvisor"/>
+      <view class="fine">长按识别二维码，添加顾问企业微信</view>
+    </block>
+    <view wx:else class="contact-note">{{advisor.contactUrl?'暂无二维码，请使用企业微信链接添加顾问。':contactError || '顾问二维码暂时无法加载，请重新获取。'}}</view>
   </view>
-  <block wx:elif="{{advisor}}">
-    <view class="advisor-identity">
-      <image wx:if="{{advisor.avatarUrl}}" class="advisor-avatar" aria-label="{{advisor.name}}"
-        src="{{advisor.avatarUrl}}" mode="aspectFill" data-url="{{advisor.avatarUrl}}" binderror="hideBrokenAvatar" />
-      <view wx:else class="advisor-avatar advisor-initial" aria-hidden="true">{{advisor.initial}}</view>
-      <text class="advisor-name">{{advisor.name}}</text>
-      <text wx:if="{{advisor.storeName}}" class="advisor-note">{{advisor.storeName}}</text>
+  <view class="store-details" wx:if="{{advisor.address || advisor.phone || advisor.hours}}">
+    <image class="icon" src="/assets/v2/location.svg"/>
+    <view class="address">{{advisor.address}}
+      <view class="store-hours">
+        <text class="meta" wx:if="{{advisor.hours}}">营业时间 {{advisor.hours}}</text>
+        <button class="link" wx:if="{{advisor.phone}}" bindtap="callStore">致电门店</button>
+      </view>
     </view>
-    <view class="advisor-contact-area">
-      <block wx:if="{{advisor.qrUrl}}">
-        <image class="advisor-qr" src="{{advisor.qrUrl}}" mode="aspectFit"
-          aria-label="顾问企业微信二维码，轻触可放大" role="button" show-menu-by-longpress="{{true}}"
-          bindtap="contactAdvisor" data-url="{{advisor.qrUrl}}" binderror="hideBrokenQr" />
-        <text class="advisor-note">{{advisor.added ? '已添加顾问企业微信' : '长按识别，添加' + advisor.name + '的企业微信'}}</text>
-      </block>
-      <button wx:elif="{{advisor.contactUrl}}" class="advisor-retry" bindtap="copyContact">复制企业微信链接</button>
-      <button wx:else class="advisor-retry" disabled="{{contactLoading}}" loading="{{contactLoading}}" bindtap="loadContactQr">获取企业微信二维码</button>
-      <text wx:if="{{contactError && !advisor.qrUrl}}" class="advisor-contact-note" role="alert">{{contactError}}</text>
-    </view>
-    <view wx:if="{{advisor.address}}" class="advisor-field">
-      <text class="advisor-note">门店地址</text><text class="advisor-value">{{advisor.address}}</text>
-    </view>
-    <view wx:if="{{advisor.hours}}" class="advisor-field">
-      <text class="advisor-note">营业时间</text><text class="advisor-value">{{advisor.hours}}</text>
-    </view>
-    <button wx:if="{{advisor.phone}}" class="advisor-call" bindtap="callStore">致电门店 {{advisor.phone}}</button>
-  </block>
-  <view wx:else class="advisor-state">
-    <text>您暂未分配专属顾问，可预约到店咨询。</text>
-    <navigator class="advisor-retry" url="/pages/booking/index?service=visit">预约到店</navigator>
+  </view>
+  <view class="actions bottom">
+    <navigator class="cta clear" url="/pages/booking/index?service=visit">预约到店</navigator>
+    <button wx:if="{{advisor.qrUrl}}" class="cta" bindtap="contactAdvisor">添加企业微信</button>
+    <button wx:elif="{{advisor.contactUrl}}" class="cta clear" bindtap="copyContact">复制企业微信链接</button>
+    <button wx:else class="cta clear" bindtap="loadContactQr" loading="{{contactLoading}}" disabled="{{contactLoading}}">重新获取二维码</button>
   </view>
 </view>
+<member-sheet wx:if="{{enlarged}}" title="添加企业微信" bindclose="closeSheet">
+  <image src="{{advisor.qrUrl}}" class="qr" mode="aspectFit" show-menu-by-longpress/>
+  <view class="center fine">{{advisor.name}}{{advisor.storeName?' · '+advisor.storeName:''}}</view>
+</member-sheet>

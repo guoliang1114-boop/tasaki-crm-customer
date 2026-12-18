@@ -1,3 +1,4 @@
+@import "styles/fonts.wxss";
 page {
   min-height: 100%;
   color: #323232;

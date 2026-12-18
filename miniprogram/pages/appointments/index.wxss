@@ -1,30 +1,77 @@
-.appointments-page { display: flex; flex-direction: column; min-height: 100vh; background: #f7f7f7; }
-.appointment-tabs { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; gap: 74rpx; border-bottom: 1rpx solid #eee; background: #fff; }
-.appointment-tab { width: auto; min-height: 82rpx; margin: 0 0 -1rpx; padding: 18rpx 0; border-bottom: 4rpx solid transparent; color: #737373; background: transparent; font-size: 27rpx; }
-.appointment-tab-active { border-bottom-color: #323232; color: #323232; }
-.appointments-content { flex: 1; padding: 24rpx 30rpx 40rpx; }
-.appointments-error { display: block; margin: 0 6rpx 20rpx; color: #a22e36; font-size: 24rpx; }
-.appointments-state { padding: 64rpx 24rpx; color: #737373; text-align: center; }
-.appointment-card { padding: 34rpx 36rpx; background: #fff; }
-.appointment-card + .appointment-card { margin-top: 22rpx; }
-.appointment-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.appointment-kind, .appointment-status { color: #737373; font-size: 24rpx; }
-.appointment-status { padding: 4rpx 16rpx; background: #f5f5f5; }
-.appointment-status-upcoming { color: #323232; background: #e3f0ea; }
-.appointment-title { margin-top: 18rpx; font-size: 32rpx; font-weight: 400; line-height: 1.35; }
-.appointment-meta { display: flex; flex-direction: column; margin-top: 11rpx; color: #737373; font-size: 25rpx; line-height: 1.55; }
-.appointment-actions { display: flex; gap: 12rpx; margin-top: 29rpx; }
-.appointment-action { display: flex; flex: 1; min-height: 78rpx; min-width: 0; align-items: center; justify-content: center; margin: 0; padding: 13rpx; border: 1rpx solid #323232; color: #323232; background: #fff; font-size: 25rpx; }
-.appointment-actions .appointment-action { flex: 1 1 0%; width: 0; padding: 10rpx 6rpx; line-height: 1.25; white-space: nowrap; }
-.appointment-primary { color: #fff; background: #323232; }
-.appointment-cancel { border-color: #ddd1cc; color: #6f4941; font-weight: 400; }
-.appointments-retry { width: 100%; margin-top: 26rpx; }
-.appointments-footer { position: sticky; bottom: 0; z-index: 1; padding: 24rpx 46rpx calc(24rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid #eee; background: #fff; }
-.appointments-footer .appointment-action { min-height: 90rpx; font-size: 28rpx; }
-.appointments-page { background: #fff; }
-.appointments-content { padding: 12rpx 38rpx 24rpx; }
-.appointment-card { padding: 28rpx 0; border-bottom: 1rpx solid #e8e8e5; }
-.appointment-card + .appointment-card { margin-top: 0; }
-.appointment-status { border-radius: 28rpx; }
-.appointment-action { border-radius: 44rpx; }
-.appointments-footer { position: static; padding: 14rpx 38rpx 28rpx; border-top: 0; }
+@import "../../styles/consumer.wxss";
+page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: calc(133px + env(safe-area-inset-bottom));
+}
+.cards {
+  background: #f7f7f7;
+  padding: 12px;
+  flex: 1;
+}
+.appointments-empty {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #737373;
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: .06em;
+}
+.appointments-empty .jewel {
+  background: transparent;
+  height: 36px;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.appointments-empty .balance {
+  transform: scale(.5);
+}
+.card {
+  background: white;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+.service-line {
+  gap: 8px;
+  margin-top: 6px;
+}
+.h3 {
+  font-size: 16px;
+  margin: 4px 0;
+}
+.card .actions {
+  margin: 16px 0 0;
+}
+.card .cta {
+  min-height: 40px;
+  font-size: 13px;
+  padding: 10px 6px;
+}
+.cancel-service {
+  flex: none;
+  font-size: 12px;
+  min-height: 32px;
+  color: #707572;
+}
+.cancel-note {
+  margin: 16px 0 20px;
+  font-size: 13px;
+}
+.all-records {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: white;
+}
+.bottom {
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
+}
+.service-line button.cancel-service {
+  margin: 0;
+}

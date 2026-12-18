@@ -1,72 +1,100 @@
-const { localData } = require('../../lib/transport');
-const { getPrivacyPolicy, isBound } = require('../../lib/membership');
+const { getPrivacyPolicy, isBound, signInWithWechat } = require('../../lib/membership');
 const { openWechatPrivacyContract } = require('../../lib/wechat-consent');
-
-const completionRoutes = new Map([
-  ['invite', '/pages/invite/index'],
-  ['appointments', '/pages/appointments/index'],
-]);
-
+const { dirty, leave, back, formNavigation } = require('../../lib/form-navigation');
 Page({
-  data: { localData, agreed: false, policy: null, policyOpen: false, loading: true, error: '' },
-
+  ...formNavigation,
+  data: { register: false, loading: true, error: '', busy: false, agreed: false, policy: null, sheet: '' },
   onLoad(query = {}) {
-    this.completionRoute = completionRoutes.get(query.next);
-    this.setData({ startOnRegistration: query.mode === 'join' });
-    if (query.privacy === '1') {
-      wx.setNavigationBarTitle({ title: '隐私协议' });
-      this.setData({ privacyOnly: true, policyOpen: true });
-    }
+    this.next = query.next;
+    this.setData({ register: query.mode === 'join', privacyOnly: query.privacy === '1' });
     return this.loadPolicy();
   },
-
   async loadPolicy() {
-    this.setData({ loading: true, agreed: false, error: '' });
+    this.setData({ loading: true, error: '', agreed: false });
     try {
-      const policy = await getPrivacyPolicy();
-      this.setData({ policy });
+      this.setData({ policy: await getPrivacyPolicy() });
     } catch (error) {
       this.setData({ policy: null, error: error.message || '暂时无法读取隐私政策。' });
     } finally {
       this.setData({ loading: false });
     }
   },
-
-  onAgreementChange(event) {
-    this.setData({ agreed: event.detail.value.includes('accept'), error: '' });
+  load() {
+    return this.loadPolicy();
   },
-
   showPolicy() {
-    this.setData({ policyOpen: !this.data.policyOpen });
+    this.setData({ sheet: 'policy' });
   },
-
+  showTerms() {
+    this.setData({ sheet: 'terms' });
+  },
+  closeSheet() {
+    this.setData({ sheet: '' });
+  },
+  async reviewUpdatedPolicy() {
+    this.setData({ agreed: false });
+    try {
+      this.setData({ policy: await getPrivacyPolicy(), sheet: 'policy', error: '隐私政策已更新，请重新阅读并确认。' });
+    } catch (error) {
+      this.setData({ error: error.message, policy: null });
+    }
+  },
   async openWechatPolicy() {
     try {
       await openWechatPrivacyContract();
     } catch (error) {
-      this.setData({ error: error.message });
+      wx.showToast({ title: error.message, icon: 'none' });
     }
   },
-
-  backToMember() {
-    if (getCurrentPages().length > 1) wx.navigateBack();
-    else wx.switchTab({ url: '/pages/member/index' });
-  },
-
-  completeJoin({ detail: member }) {
-    if (this.completionRoute && member && isBound(member)) {
-      if (this.completionRoute === '/pages/appointments/index') {
-        wx.switchTab({ url: this.completionRoute });
-      } else {
-        wx.redirectTo({ url: this.completionRoute, fail: () => this.backToMember() });
-      }
-    } else {
-      this.backToMember();
+  async signIn() {
+    if (this.data.busy) return;
+    this.setData({ busy: true, error: '' });
+    try {
+      const member = await signInWithWechat();
+      if (isBound(member)) return this.finish();
+      if (member.status === 'pending') return this.pendingAccount();
+      this.register();
+      wx.showToast({ title: '当前微信尚未绑定，请先注册', icon: 'none' });
+    } catch (error) {
+      this.setData({ error: error.message || '微信登录失败，请重新登录' });
+    } finally {
+      this.setData({ busy: false });
     }
   },
-
-  async reviewUpdatedPolicy() {
-    await this.loadPolicy();
-    if (this.data.policy) this.setData({ policyOpen: true, error: '隐私政策已更新，请重新阅读并确认。' });
+  register() {
+    this.setData({ register: true, pending: false, agreed: false, error: '' });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  welcome() {
+    if (this.data.privacyOnly) return back();
+    leave(this, () => {
+      this.setData({ register: false, pending: false, error: '', agreed: false });
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    });
+  },
+  changeAgreement() {
+    if (this.data.busy) return;
+    this.markDirty();
+    this.setData({ agreed: !this.data.agreed, error: '' });
+  },
+  markDirty() {
+    dirty(this);
+  },
+  lock({ detail }) {
+    this.setData({ busy: detail.locked });
+  },
+  pendingAccount() {
+    dirty(this, false);
+    this.setData({ pending: true, busy: false, register: true, error: '' });
+  },
+  completeJoin() {
+    dirty(this, false);
+    this.setData({ sheet: 'success' });
+  },
+  finish() {
+    if (this.next === 'appointments') wx.switchTab({ url: '/pages/appointments/index' });
+    else if (this.next === 'invite' && getCurrentPages().length === 1) wx.redirectTo({ url: '/pages/invite/index' });
+    else back('home');
+    wx.showToast({ title: this.data.register ? '注册成功' : '登录成功', icon: 'none' });
   },
 });

@@ -23,9 +23,8 @@ function chinaDate(timestamp = Date.now()) {
 }
 
 function bookingDays(today, selected) {
-  const end = Date.parse(today + 'T00:00:00Z') + 6 * dayLength;
-  const start = Date.parse(selected + 'T00:00:00Z') > end ? selected : today;
-  const first = Date.parse(start + 'T00:00:00Z');
+  const chosen = Date.parse((selected || today) + 'T00:00:00Z');
+  const first = chosen - ((new Date(chosen).getUTCDay() + 6) % 7) * dayLength;
   return Array.from({ length: 7 }, (_, index) => {
     const value = new Date(first + index * dayLength);
     return { date: value.toISOString().slice(0, 10), weekday: '周' + '日一二三四五六'[value.getUTCDay()], day: value.getUTCDate(), month: value.getUTCMonth() + 1 };

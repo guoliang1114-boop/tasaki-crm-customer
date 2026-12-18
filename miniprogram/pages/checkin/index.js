@@ -46,23 +46,36 @@ Page({
     this.code = undefined;
   },
 
-  openInvitation() {
+  editReply() {
     const pages = getCurrentPages();
-    if (pages.length > 1 && pages[pages.length - 2].route === 'pages/invite/index') {
+    const previous = pages[pages.length - 2];
+    if (previous?.route === 'pages/invite/index') {
+      previous.focusReply = true;
       wx.navigateBack();
-      return;
-    }
-    const invitation = this.data.invitation;
-    wx.redirectTo({ url: invitation ? `/pages/invite/index?id=${invitation.id}` : '/pages/invite/index' });
+    } else wx.redirectTo({ url: '/pages/invite/index?id=' + this.data.invitation.id + '&reply=1' });
   },
-
+  calendar() {
+    const item = this.data.invitation;
+    const startTime = Math.floor(Date.parse(item.starts_at) / 1000);
+    if (!wx.addPhoneCalendar || !Number.isFinite(startTime))
+      return wx.showToast({ title: '暂时无法加入日历', icon: 'none' });
+    wx.addPhoneCalendar({
+      title: item.title,
+      startTime,
+      location: item.store || '',
+      success: () => wx.showToast({ title: '已加入日历' }),
+      fail: () => wx.showToast({ title: '未加入日历', icon: 'none' }),
+    });
+  },
   async load() {
-    const generation = this.generation = (this.generation || 0) + 1;
+    const generation = (this.generation = (this.generation || 0) + 1);
     this.clearCode();
     this.setData({ loading: true, error: '', needsJoin: false, hasCode: false, codeReady: false, secondsLeft: 0 });
-    getMember().then((member) => {
-      if (this.generation === generation) this.setData({ attendeeName: member.name || '' });
-    }).catch(() => {});
+    getMember()
+      .then((member) => {
+        if (this.generation === generation) this.setData({ attendeeName: member.name || '' });
+      })
+      .catch(() => {});
     try {
       let invitation;
       if (this.invitationId) {
@@ -112,11 +125,14 @@ Page({
 
   showCode(code, generation) {
     this.code = code;
-    this.setData({
-      loading: false,
-      hasCode: true,
-      secondsLeft: Math.ceil((code.expiresAt - Date.now()) / 1000),
-    }, () => this.drawCode(code, generation));
+    this.setData(
+      {
+        loading: false,
+        hasCode: true,
+        secondsLeft: Math.ceil((code.expiresAt - Date.now()) / 1000),
+      },
+      () => this.drawCode(code, generation),
+    );
 
     this.countdown = setInterval(() => {
       if (this.generation !== generation || this.code !== code) return;
@@ -130,24 +146,27 @@ Page({
   },
 
   drawCode(code, generation) {
-    this.createSelectorQuery().select('#check-in-code').fields({ node: true, size: true }).exec((results) => {
-      if (this.generation !== generation || this.code !== code) return;
-      if (code.expiresAt <= Date.now()) {
-        this.load();
-        return;
-      }
-      try {
-        drawQrCode(results?.[0], code.matrix);
-        this.setData({ codeReady: true });
-      } catch {
-        this.clearCode();
-        this.setData({
-          hasCode: false,
-          codeReady: false,
-          secondsLeft: 0,
-          error: '签到码暂时无法显示，请重试。',
-        });
-      }
-    });
+    this.createSelectorQuery()
+      .select('#check-in-code')
+      .fields({ node: true, size: true })
+      .exec((results) => {
+        if (this.generation !== generation || this.code !== code) return;
+        if (code.expiresAt <= Date.now()) {
+          this.load();
+          return;
+        }
+        try {
+          drawQrCode(results?.[0], code.matrix);
+          this.setData({ codeReady: true });
+        } catch {
+          this.clearCode();
+          this.setData({
+            hasCode: false,
+            codeReady: false,
+            secondsLeft: 0,
+            error: '签到码暂时无法显示，请重试。',
+          });
+        }
+      });
   },
 });

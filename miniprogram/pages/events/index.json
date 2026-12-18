@@ -1,5 +1,9 @@
 {
   "navigationBarTitleText": "活动",
   "navigationBarBackgroundColor": "#ffffff",
-  "enablePullDownRefresh": true
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index"
+  }
 }

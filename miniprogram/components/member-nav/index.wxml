@@ -1,0 +1,7 @@
+<view class="nav {{gray?'gray':''}}" style="padding-top:{{status}}px;">
+  <view class="bar" style="height:{{height}}px">
+    <button class="title-action" wx:if="{{back}}" bindtap="goBack" aria-label="返回"><image class="action-icon" src="/assets/v2/back.svg"/></button>
+    <text wx:if="{{title}}">{{title}}</text>
+    <text wx:else class="mark {{compact?'compact':''}}">TASAKI</text>
+  </view>
+</view>

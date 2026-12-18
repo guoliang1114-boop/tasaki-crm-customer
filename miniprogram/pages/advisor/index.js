@@ -44,20 +44,18 @@ Page({
   hideBrokenQr(event) {
     const advisor = this.data.advisor;
     if (advisor && advisor.qrUrl === event.currentTarget.dataset.url) {
-      this.setData({ advisor: { ...advisor, qrUrl: '' } });
+      this.setData({ enlarged: false, advisor: { ...advisor, qrUrl: '' } });
     }
   },
 
+  closeSheet() {
+    this.setData({ enlarged: false });
+  },
   contactAdvisor() {
     const advisor = this.data.advisor;
     if (!advisor) return;
     if (advisor.qrUrl) {
-      wx.previewImage({
-        current: advisor.qrUrl,
-        urls: [advisor.qrUrl],
-        showmenu: true,
-        fail: () => wx.showToast({ title: '名片暂时无法打开', icon: 'none' }),
-      });
+      this.setData({ enlarged: true });
     } else {
       this.copyContact();
     }
