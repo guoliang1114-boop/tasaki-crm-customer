@@ -1,3 +1,9 @@
+function isQrMatrix(matrix) {
+  return Array.isArray(matrix) && matrix.length >= 21 && matrix.length <= 185
+    && matrix.every((row) =>
+      Array.isArray(row) && row.length === matrix.length && row.every((cell) => typeof cell === 'boolean'));
+}
+
 function drawQrCode(result, matrix) {
   if (!result?.node) throw new Error('Canvas unavailable');
   const windowInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
@@ -20,4 +26,4 @@ function drawQrCode(result, matrix) {
   });
 }
 
-module.exports = { drawQrCode };
+module.exports = { drawQrCode, isQrMatrix };

@@ -1,12 +1,9 @@
 <import src="../../templates/consumer.wxml"/>
+<import src="../../templates/gift.wxml"/>
 <template name="home-invitation">
-  <navigator class="invite-card" url="/pages/invite/index?id={{item.id}}&cover={{item.coverIndex}}"
-    aria-label="查看专属邀请函，{{item.title}}，{{item.statusLabel}}">
-    <image class="event-cover" src="{{item.cover}}" mode="aspectFill" aria-hidden="true"/>
-    <view class="invite-caption">
-      <text class="invite-title">{{item.title}}</text>
-      <image class="arrow" src="/assets/v2/right.svg" aria-hidden="true"/>
-    </view>
+  <navigator class="invite-card" url="{{item.url}}" aria-label="查看专属邀请函，{{item.title}}，{{item.statusLabel}}">
+    <view class="details"><view class="eyebrow">INVITATION</view><view class="invite-count-title">您有 {{count}} 份专属邀请函</view><view class="invite-title">{{item.title}}</view></view>
+    <text class="invite-link">查看 ›</text>
   </navigator>
 </template>
 <member-nav gray/>
@@ -15,44 +12,38 @@
   <template is="jewel"/>
   <view class="inset">
     <navigator wx:if="{{!bound}}" url="/pages/join/index" class="cta clear">登录或注册</navigator>
-    <view wx:else class="home-member">
-      <view class="details">
-        <view class="salutation">{{member.name ? member.name + '，' : ''}}您好</view>
-        <view class="small">{{member.identity}}{{member.shortStore ? ' · ' + member.shortStore : ''}}<view>{{member.joined}}</view></view>
+    <block wx:else>
+      <view class="greeting center">
+        <view class="eyebrow">TASAKI MEMBER</view>
+        <navigator url="/pages/profile/index" class="name">{{member.name ? member.name + '，' : ''}}您好<image src="/assets/v2/pen.svg"/></navigator>
+        <view class="gold"/><view class="fine">{{member.membership}}</view>
       </view>
-      <navigator class="home-code" wx:if="{{hasMemberCode}}" url="/pages/member-code/index"><image src="/assets/member/icon-code.png"/>会员码</navigator>
-    </view>
-    <view wx:if="{{invites.length}}" class="invitation">
-      <swiper wx:if="{{invites.length > 1}}" class="invite-track" current="{{inviteIndex}}" bindchange="changeInvite"
-        indicator-dots indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#ffffff">
-        <swiper-item wx:for="{{invites}}" wx:key="id">
-          <template is="home-invitation" data="{{item:item}}"/>
-        </swiper-item>
-      </swiper>
-      <template wx:else is="home-invitation" data="{{item:invites[0]}}"/>
-    </view>
-    <view wx:if="{{gift}}" class="home-gift" role="link" bindtap="openGift">
-      <view class="details">
-        <view class="eyebrow">{{gift.label}}</view>
-        <view class="strong">专属赠礼</view>
-        <view class="meta">{{gift.deadline}}</view>
+      <view class="quick">
+        <navigator open-type="switchTab" url="/pages/appointments/index"><image src="/assets/v2/calendar.svg"/>我的预约</navigator>
+        <navigator url="/pages/works/index"><image src="/assets/v2/layers.svg"/>我的作品</navigator>
+        <navigator url="/pages/profile/index?section=anniversary"><image src="/assets/v2/ring.svg"/>纪念日</navigator>
       </view>
-      <text class="gift-action">查看</text>
-    </view>
-    <view wx:if="{{upcoming.length}}" class="upcoming">
-      <view class="heading">近期预约</view>
-      <view wx:for="{{upcoming}}" wx:key="key" class="row" role="link" data-key="{{item.key}}" bindtap="openAppointment">
-        <view>{{item.title}}<view class="meta">{{item.previewWhen || item.when}}</view><view class="meta">{{item.place}}</view></view>
-        <image class="arrow" src="/assets/v2/right.svg"/>
+      <view wx:if="{{invites.length}}" class="invitation">
+        <swiper wx:if="{{invites.length>1}}" class="invite-track" current="{{inviteIndex}}" bindchange="changeInvite" indicator-dots indicator-color="#d7dadb" indicator-active-color="#1f2a35">
+          <swiper-item wx:for="{{invites}}" wx:key="id"><template is="home-invitation" data="{{item:item,count:invites.length}}"/></swiper-item>
+        </swiper>
+        <template wx:else is="home-invitation" data="{{item:invites[0],count:1}}"/>
       </view>
-    </view>
-    <button wx:if="{{partial}}" class="small" bindtap="load">部分信息暂时无法读取，点击重试</button>
-    <view wx:if="{{showFeature}}" class="pearl-feature {{invites.length || gift || upcoming.length ? 'compact' : ''}}">
-      <image class="pearl-image" mode="aspectFill" src="/assets/storefront/pearl-editorial.jpg" aria-label="暖金色光影下的一对水滴珍珠耳坠"/>
-      <view class="feature-copy">
-        <view class="eyebrow">THE WORLD OF TASAKI</view>
-        探索珍珠的无限可能
+      <view class="home-gifts" wx:if="{{gifts.length}}">
+        <view class="heading">专属礼品<navigator open-type="switchTab" url="/pages/benefits/index">全部 ›</navigator></view>
+        <view class="row" wx:for="{{gifts}}" wx:key="id" role="button" data-id="{{item.id}}" bindtap="openGift">
+          <image class="gift-thumbnail" mode="aspectFill" src="{{item.photo}}" data-index="{{index}}" data-id="{{item.id}}" data-src="{{item.photo}}" binderror="fallbackGiftPhoto" aria-hidden="true"/>
+          <view class="details">{{item.name}}<view class="meta">待到店领取 · {{item.untilLabel}}前</view><view class="meta">{{item.store}}</view></view>
+          <image class="arrow" src="/assets/v2/right.svg"/>
+        </view>
       </view>
-    </view>
+      <view wx:if="{{advisor}}" class="advisor-entry" role="link" bindtap="openHomeAdvisor">
+        <text class="initial">{{advisor.initial}}</text>
+        <view class="details"><view class="meta">您的专属顾问</view>{{advisor.name}}<view class="meta">{{advisor.storeName}}</view></view>
+        <text class="add-contact">{{advisor.wecomAdded===true?'联系顾问':advisor.wecomAdded===false?'添加顾问':'查看顾问'}}</text>
+      </view>
+    </block>
+    <button wx:if="{{partial}}" class="small retry" bindtap="load">部分信息暂时无法读取，点击重试</button>
   </view>
 </view>
+<template wx:if="{{sheet==='gift'}}" is="gift-detail" data="{{gift:selected}}"/>

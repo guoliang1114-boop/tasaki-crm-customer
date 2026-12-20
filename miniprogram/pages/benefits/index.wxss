@@ -1,94 +1,46 @@
 @import "../../styles/consumer.wxss";
 @import "../../styles/gifts.wxss";
 .tab-page.perks {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  padding: 18px 16px calc(80px + env(safe-area-inset-bottom));
 }
 .count {
   margin-left: 9px;
   font-size: 12px;
   color: #737373;
 }
-.gift-track {
-  margin: 0 -20px;
+.perks .gift-row {
+  gap: 14px;
 }
-.slide {
-  padding-inline: 4px;
-  height: 100%;
+.gift-photo {
+  flex: none;
+  width: 120px;
+  height: 120px;
 }
-.gift-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 20px 18px;
-  background: #1f2a35;
-  color: white;
+@media (max-width: 384px) {
+  .gift-photo {
+    width: calc(34vw - 11px);
+    height: calc(34vw - 11px);
+  }
 }
-.slide .gift-card {
-  height: 100%;
+@media (max-width: 365px) {
+  .gift-photo {
+    width: calc(30vw - 10px);
+    height: calc(30vw - 10px);
+  }
 }
 .gift-body {
   min-width: 0;
-}
-.gift-card .eyebrow,
-.gift-card .meta {
-  color: #c9d3dc;
-}
-.gift-card .meta {
-  line-height: 21px;
+  flex: 1;
 }
 .gift-name {
-  margin: 6px 0 9px;
-  font-size: 18px;
+  font-size: 16px;
 }
-.gift-action {
-  flex: none;
-  padding: 8px 15px;
-  border: 1px solid rgba(255,255,255,.75);
-  font-size: 13px;
+.gift-status {
+  color: #9a7b4f;
+  margin-top: 3px;
 }
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: -16px;
-}
-.dots .dot {
-  display: flex;
-  flex: 0 0 24px;
-  margin: 0;
-  padding: 0;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  width: 24px;
-  height: 32px;
-}
-.dot::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d7dadb;
-}
-.dot.active::before {
-  background: #1f2a35;
-}
-.benefit-heading {
-  margin-top: 32px;
-}
-.perks > view:last-child .row {
-  border-bottom: 1px solid #eee;
-}
-.consult {
-  color: #737373;
-  padding-right: 18px;
-}
-.perk-header {
-  min-height: 27px;
-}
-.perk-header .perk-link {
-  margin-left: auto;
+.gift-body .meta + .meta {
+  margin-top: 4px;
 }
 page {
   position: relative;
@@ -140,18 +92,4 @@ page {
   height: 36px;
   padding: 0;
   margin-bottom: 10px;
-}
-.member-perks-empty .balance {
-  transform: scale(.5);
-}
-@media (max-width: 360px) {
-  .gift-track {
-    margin-inline: -16px;
-  }
-  .slide .gift-card {
-    padding-inline: 14px;
-  }
-  .gift-action {
-    padding-inline: 10px;
-  }
 }

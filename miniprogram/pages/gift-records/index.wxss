@@ -1,5 +1,18 @@
 @import "../../styles/consumer.wxss";
 @import "../../styles/gifts.wxss";
+.gift-record {
+  gap: 12px;
+}
+.record-photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.record-body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .row + .heading {
   margin-top: 32px;
 }

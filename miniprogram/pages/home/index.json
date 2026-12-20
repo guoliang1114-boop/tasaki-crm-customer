@@ -3,7 +3,8 @@
   "navigationBarBackgroundColor": "#F6F5F4",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "member-nav": "/components/member-nav/index"
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
   },
   "navigationStyle": "custom"
 }

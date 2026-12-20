@@ -5,19 +5,14 @@
 <view wx:if="{{member && !loading}}" class="perks">
   <block wx:for="{{records}}" wx:key="id">
     <view wx:if="{{item.showYear}}" class="heading">{{item.year}} 年</view>
-    <view wx:if="{{item.status==='waiting'}}" class="row" role="button" bindtap="detail" data-index="{{index}}">
-      <view>{{item.name}}
+    <view class="row gift-record" role="{{item.status==='waiting'?'button':''}}" bindtap="detail" data-index="{{index}}">
+      <image class="record-photo" mode="aspectFill" src="{{item.photo}}" data-index="{{index}}" data-id="{{item.id}}" data-src="{{item.photo}}" binderror="fallbackRecordPhoto"/>
+      <view class="record-body">{{item.name}}
         <view class="meta">{{item.store}}</view>
-        <view class="meta">{{item.untilLabel}}前到店领取</view>
+        <view class="meta">{{item.status==='waiting'?item.untilLabel+'前到店领取':item.dateLabel}}</view>
       </view>
-      <view class="perk-link"><text class="tag">{{item.label}}</text><image class="arrow" src="/assets/v2/right.svg"/></view>
-    </view>
-    <view wx:else class="row">
-      <view>{{item.name}}
-        <view class="meta">{{item.store}}</view>
-        <view class="meta">{{item.dateLabel}}</view>
-      </view>
-      <text class="perk-link">{{item.label}}</text>
+      <view wx:if="{{item.status==='waiting'}}" class="perk-link"><text class="tag">{{item.label}}</text><image class="arrow" src="/assets/v2/right.svg"/></view>
+      <text wx:else class="perk-link">{{item.label}}</text>
     </view>
   </block>
 </view>

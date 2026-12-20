@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "注销账号",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
+}

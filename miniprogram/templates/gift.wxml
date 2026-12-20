@@ -1,8 +1,9 @@
 <template name="gift-detail">
-  <member-sheet title="{{gift.status==='waiting'?'领取凭证':'领取详情'}}" bindclose="closeSheet">
+  <member-sheet title="{{gift.status==='waiting'?'到店领取说明':'领取记录'}}" bindclose="closeSheet">
+    <image class="gift-detail-photo" mode="aspectFill" src="{{gift.photo}}" data-id="{{gift.id}}" data-src="{{gift.photo}}" binderror="fallbackDetailPhoto"/>
     <view class="strong">{{gift.name}}</view>
     <view class="small">{{gift.store}}</view>
-    <view wx:if="{{gift.status==='waiting'}}" class="gift-note">请于 {{gift.deadline}}前到店领取。到店后请向顾问出示本页。</view>
+    <view wx:if="{{gift.status==='waiting'}}" class="gift-note">请于 {{gift.deadline}}前到店领取。礼品已为您安排，无需在线确认领取。到店后请联系顾问，实际交付后由顾问登记送出。</view>
     <view wx:else class="gift-note">{{gift.dateLabel}} {{gift.status==='delivered'?'已到店领取':'已过期'}}</view>
     <button class="cta clear" bindtap="closeSheet">我知道了</button>
   </member-sheet>

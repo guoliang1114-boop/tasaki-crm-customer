@@ -10,6 +10,7 @@ Page({
 
   onShow() {
     if (this.data.unbound) return this.load();
+    if (this.data.advisor && !localData) return this.loadContactQr();
   },
 
   async load() {

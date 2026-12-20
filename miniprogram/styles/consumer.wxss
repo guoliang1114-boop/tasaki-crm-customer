@@ -344,6 +344,44 @@ button.button-hover {
   background: linear-gradient(102deg, #c29952, #f2db97 32%, #d6b86d 69%, #ba9247);
   border-bottom: 1px solid #af914f55;
 }
+.work-image {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+.work-image image,
+.work-image .jewel {
+  width: 100%;
+  height: 100%;
+}
+.work-image image {
+  display: block;
+}
+.work-image .jewel {
+  padding-bottom: 5%;
+}
+.work-image .balance {
+  width: 66%;
+  padding: 0 1.2% 1.2%;
+}
+.work-image .pearl {
+  width: 20%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.work-image .balance:after {
+  height: 12%;
+}
+.work-image.white .balance:after {
+  background: #c8c8cb;
+  border: none;
+}
+.work-image.sakura .balance:after {
+  background: #d89d8e;
+  border: none;
+}
 .care-item {
   padding: 14px 0;
   border-top: 1px solid #eee;

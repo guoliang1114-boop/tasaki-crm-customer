@@ -1,200 +1,28 @@
 @import "../../styles/consumer.wxss";
-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
-}
-.brand-page {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.jewel {
-  flex: none;
-  height: 200px;
-}
-.balance {
-  gap: 2px;
-}
-.pearl {
-  width: 34px;
-  height: 34px;
-}
-.inset {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 0 20px;
-}
-.inset > view,
-.inset > navigator,
-.inset > button {
-  margin-top: 24px;
-}
-.inset .home-member {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  position: relative;
-  margin-top: -36px;
-  padding: 17px 18px;
-  border-radius: 5px;
-  background: white;
-  box-shadow: 0 5px 23px rgba(26, 38, 33, 0.08);
-}
-.details {
-  flex: 1;
-  min-width: 0;
-}
-.salutation {
-  font:
-    24px/1.2 "Songti SC",
-    "Noto Serif SC",
-    serif;
-  margin-bottom: 4px;
-}
-.home-code {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  gap: 2px;
-  font-size: 11px;
-  color: #666;
-}
-.home-code image {
-  width: 25px;
-  height: 25px;
-}
-.invite-track,
-.invite-card {
-  /* 5:3 封面，首页左右各留 20px。 */
-  height: calc(60vw - 24px);
-}
-.invite-card {
-  position: relative;
-  background: #1f2a35;
-}
-.invite-card .event-cover {
-  height: 100%;
-}
-.invite-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 32px 3.6% 30px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62) 52%, rgba(0, 0, 0, 0.25));
-  color: white;
-}
-.invite-title {
-  font-size: 18px;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  word-break: break-all;
-}
-.invite-caption .arrow {
-  flex: none;
-  filter: brightness(0) invert(1);
-}
-.home-gift {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 104px;
-  gap: 8px;
-  padding: 14px 18px;
-  background: #1f2a35;
-  color: white;
-}
-.home-gift .eyebrow,
-.home-gift .meta {
-  color: #c9d3dc;
-}
-.home-gift .strong {
-  font-size: 18px;
-  margin: 3px 0 4px;
-}
-.home-gift .meta {
-  line-height: 20px;
-}
-.gift-action {
-  flex: none;
-  padding: 8px 15px;
-  border: 1px solid #ffffffbf;
-  font-size: 13px;
-}
-.inset .invitation + .home-gift {
-  margin-top: 16px;
-}
-.upcoming .row {
-  border-bottom: 1px solid #eee;
-  font-size: 15px;
-}
-.upcoming .row + .row {
-  border-top: 0;
-}
-.upcoming .meta:first-child {
-  margin-top: 5px;
-}
-.upcoming .arrow {
-  width: 16px;
-  height: 16px;
-}
-.pearl-feature {
-  position: relative;
-  overflow: hidden;
-  flex: 1 0 auto;
-  min-height: 295px;
-  color: white;
-  background: #1f2a35;
-}
-.pearl-feature.compact {
-  min-height: min(256px, 68vw);
-}
-.pearl-image {
-  /* 短卡片从上方裁切，保留下方的珍珠。 */
-  position: absolute;
-  width: 100%;
-  height: max(100%, calc(118.93vw - 47.57px));
-  top: 85%;
-  transform: translateY(-85%);
-}
-.feature-copy {
-  position: relative;
-  padding: 18px 20px 40px;
-  font: 18px/1.5 "Songti SC", "Noto Serif SC", serif;
-  letter-spacing: 0.06em;
-  background: linear-gradient(#302114b3, #30211480 60%, transparent);
-}
-.feature-copy .eyebrow {
-  color: #e4e8ec;
-  font-family: "Tasaki Sans", sans-serif;
-  letter-spacing: 0.22em;
-  margin-bottom: 6px;
-}
-@media (max-width: 360px) {
-  .feature-copy {
-    padding: 14px 16px 32px;
-    font-size: 16px;
-  }
-  .feature-copy .eyebrow {
-    font-size: 10px;
-    margin-bottom: 4px;
-  }
-  .home-gift {
-    padding: 14px 15px;
-  }
-  .gift-action {
-    padding: 8px 10px;
-  }
-}
+@import "../../styles/member-card.wxss";
+@import "../../styles/gifts.wxss";
+page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+.jewel { height: 200px; }
+.balance { gap: 2px; }
+.pearl { width: 34px; height: 34px; }
+.inset { padding: 0 16px; }
+.greeting { margin: -36px 0 0; padding: 24px 20px 20px; }
+.invitation { margin-top: 24px; }
+.invite-track { height: 144px; }
+.invite-card { box-sizing: border-box; height: 112px; display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: #1f2a35; color: white; }
+.details { flex: 1; min-width: 0; }
+.invite-card .eyebrow { color: #c9d3dc; font-size: 11px; }
+.invite-count-title { font-size: 16px; margin: 5px 0; }
+.invite-title { font-size: 12px; color: #c9d3dc; line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.invite-link { flex: none; font-size: 13px; text-decoration: underline; text-underline-offset: 5px; }
+.home-gifts { margin-top: 32px; }
+.home-gifts .heading { font-size: 18px; font-weight: 400; }
+.home-gifts .heading navigator { font-size: 13px; }
+.home-gifts .row { gap: 14px; }
+.home-gifts .gift-thumbnail { width: 52px; height: 52px; flex: none; }
+.home-gifts .meta { margin-top: 4px; }
+.advisor-entry { margin: 28px 0 24px; }
+.advisor-entry .add-contact { padding: 8px; }
+.advisor-entry .meta { font-size: 12px; }
+.retry { margin: 24px 0; }
+.gift-note { font-size: 14px; line-height: 1.8; margin: 20px 0 28px; }

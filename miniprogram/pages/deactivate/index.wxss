@@ -1,0 +1,114 @@
+@import "../../styles/consumer.wxss";
+
+/* 注销账号三级确认页，与消费者 V2 设计稿 C17 一致。 */
+.deactivate-body .h3 {
+  margin-top: 28px;
+}
+.deactivate-body .h3.first {
+  margin-top: 4px;
+}
+.consequence {
+  margin: 14px 0 0;
+}
+.consequence-item {
+  position: relative;
+  padding: 11px 0 11px 18px;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+}
+.consequence-item::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 20px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b3b6b4;
+}
+.asset-box {
+  background: #faf8f3;
+  border: 1px solid #efe8da;
+  padding: 14px 16px;
+  margin-top: 22px;
+}
+.asset-title {
+  font-size: 13px;
+  color: #8a6d3b;
+}
+.asset-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #efe8da;
+  margin-top: 10px;
+}
+.asset-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.asset-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+.asset-text .meta {
+  margin-top: 2px;
+}
+.asset-tag {
+  background: #f1ead9;
+  color: #8a6d3b;
+}
+.asset-note {
+  font-size: 12px;
+  color: #8a6d3b;
+  line-height: 1.8;
+  margin-top: 10px;
+}
+.keep-note {
+  margin-top: 16px;
+}
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 24px 0 4px;
+  color: #676b68;
+  font-size: 12px;
+  line-height: 20px;
+}
+.check {
+  margin-top: 2px;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #aaa;
+  border-radius: 2px;
+  text-align: center;
+  line-height: 14px;
+  position: relative;
+  box-sizing: border-box;
+}
+.check::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.checked {
+  background: #323232;
+  border-color: #323232;
+  color: white;
+}
+.deactivate-body .cta {
+  margin-top: 8px;
+}
+.deactivate-body .center.fine {
+  margin-top: 16px;
+}
+.success-icon {
+  width: 46px;
+  height: 46px;
+  margin: 20px auto;
+}

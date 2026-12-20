@@ -39,24 +39,6 @@
 .piece {
   min-width: 0;
 }
-.collection .jewel,
-.photo {
-  height: auto;
-  aspect-ratio: 1;
-  overflow: hidden;
-  width: 100%;
-}
-.collection .balance {
-  transform: scale(0.63);
-}
-.white .balance:after {
-  background: #c8c8cb;
-  border: none;
-}
-.sakura .balance:after {
-  background: #d89d8e;
-  border: none;
-}
 .link {
   margin-top: 8px;
   font-size: 12px;

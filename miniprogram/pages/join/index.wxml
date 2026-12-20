@@ -18,8 +18,7 @@
         <view class="lead">珍藏每一个重要时刻，<view>体验为您准备的礼遇与服务。</view></view>
       </view>
       <view class="perks">
-        <view><image src="/assets/v2/gift.svg"/>生日与纪念日专属礼遇</view>
-        <view><image src="/assets/v2/calendar.svg"/>新品鉴赏与品牌活动邀请</view>
+        <view><image src="/assets/v2/calendar.svg"/>品牌活动邀请</view>
         <view><image src="/assets/v2/shield.svg"/>珠宝保养与售后服务预约</view>
       </view>
       <view class="error" wx:if="{{error}}">{{error}}</view>
@@ -39,7 +38,6 @@
       </phone-enrollment>
       <view class="center">
         <view class="footnote">已有账户？<button class="link" bindtap="welcome">微信登录</button></view>
-        <view class="fine">首笔实付金额大于 0 元的有效消费入账后，<view>您将自动成为 TASAKI 会员。</view></view>
       </view>
     </block>
   </view>

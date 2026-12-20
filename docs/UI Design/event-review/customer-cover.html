@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顾客小程序 · 活动封面评审</title>
+<style>
+  @font-face { font-family: Tasaki; src: url(../fonts/TasakiSans-Regular.woff2); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eeefed; color: #323232; font: 14px/1.55 Tasaki, "PingFang SC", sans-serif; }
+  main { max-width: 880px; margin: auto; padding: 20px 12px; }
+  h1 { font-size: 20px; font-weight: 400; margin: 0 0 10px; }
+  .controls { display: flex; gap: 12px 20px; flex-wrap: wrap; margin: 16px 0; }
+  select { font: inherit; margin-left: 6px; }
+  .layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+  .phone { width: min(390px, 100%); height: min(740px, 88dvh); background: white; display: flex; flex-direction: column; }
+  .phone.narrow { width: min(360px, 100%); }
+  header { flex: none; position: relative; min-height: 50px; display: grid; place-items: center; border-bottom: 1px solid #f1f1f1; font-size: 17px; }
+  button { font: inherit; color: inherit; background: none; padding: 0; border: 0; cursor: pointer; }
+  .back { position: absolute; left: 17px; top: 7px; font-size: 24px; }
+  [hidden] { display: none !important; }
+  .screen { flex: 1; min-height: 0; overflow: auto; }
+  .segment { display: flex; justify-content: center; gap: 28px; padding-top: 10px; border-bottom: 1px solid #eee; }
+  .segment button { height: 42px; border-bottom: 2px solid transparent; color: #737373; }
+  .segment button[aria-pressed="true"] { border-color: #333; color: #222; }
+  .block { padding: 20px 24px; }
+  .narrow .block { padding-inline: 16px; }
+  .event { display: block; width: 100%; text-align: left; }
+  .event + .event { margin-top: 24px; }
+  .cover { display: block; width: 100%; height: auto; }
+  .heading { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; }
+  .heading strong { flex: 1; font-size: 18px; font-weight: 400; }
+  .heading img { width: 16px; height: 16px; }
+  .tag { background: #f5f2ec; color: #795c36; padding: 2px 7px; font-size: 12px; }
+  .small { color: #737373; font-size: 13px; }
+  .title { font-size: 24px; margin: 0 0 16px; font-weight: 400; }
+  .info { border-bottom: 1px solid #eee; padding: 12px 0; }
+  .info span { display: inline-block; width: 52px; color: #737373; }
+  .letter { position: relative; overflow: hidden; background: #fbf8f2; color: #33291f; aspect-ratio: 375 / 350; }
+  .letter img { display: block; position: absolute; width: 66%; right: 0; top: 8%; }
+  .caption { position: absolute; inset: 0; padding: 20px 16px; background: linear-gradient(0deg, #fbf8f2, transparent 16%), linear-gradient(90deg, #fbf8f2 35%, transparent 59%); }
+  .caption span, .caption strong { display: block; }
+  .caption strong { font: 24px/1.65 "Songti SC", serif; letter-spacing: .12em; }
+  .caption span { color: #795c36; font: 10px Georgia, serif; letter-spacing: .19em; }
+  .letter .caption { height: 59%; padding: 30px 22px; }
+  .letter .caption span { margin-top: 26px; }
+  .letter-copy { position: absolute; top: 65%; left: 22px; line-height: 2; }
+  .actions { display: flex; gap: 12px; }
+  .actions span { flex: 1; text-align: center; border: 1px solid #222; padding: 10px; }
+  .actions span:first-child { background: #222; color: white; }
+  footer { display: flex; flex: none; box-shadow: inset 0 1px #eee; padding: 7px 0 12px; text-align: center; color: #737373; font-size: 11px; }
+  footer span { width: 20%; }
+  footer img { display: block; margin: 0 auto 2px; width: 26px; }
+  footer .active { color: #222; }
+  aside { max-width: 375px; font-size: 13px; }
+  aside p { margin: 0 0 12px; }
+</style>
+<main>
+  <h1>顾客小程序 · 活动封面</h1>
+  <div class="controls">
+    <label>图片状态<select id="source"><option value="missing">接口无图</option><option value="returned">接口有图</option><option value="failed">图片加载失败</option></select></label>
+    <label>屏宽<select id="width"><option value="390">390 px</option><option value="360">360 px</option></select></label>
+  </div>
+  <div class="layout">
+    <section class="phone" aria-label="小程序页面预览">
+      <header><button class="back" aria-label="返回活动" hidden>‹</button><span id="page-title">活动</span></header>
+      <div class="screen"></div>
+      <footer>
+        <span><img src="../../../miniprogram/assets/member/home.png" alt="">首页</span>
+        <span><img src="../../../miniprogram/assets/member/benefits.png" alt="">礼遇</span>
+        <span class="active"><img src="../../../miniprogram/assets/member/events-active.png" alt="">活动</span>
+        <span><img src="../../../miniprogram/assets/member/bookings.png" alt="">预约</span>
+        <span><img src="../../../miniprogram/assets/member/me.png" alt="">我的</span>
+      </footer>
+    </section>
+    <aside>
+      <p><strong>入口</strong> 底部「活动」内可切换邀请函和往期活动并点卡片查看详情。首页「查看」仍进入对应邀请函，好友分享链接进入好友邀请函。</p>
+      <p><strong>调整</strong> 活动列表的好友卡片在顶部通栏显示封面，标题、状态和邀请人排在图片下方。现有封面位优先显示 CRM 的 <code>cover_url</code>，缺图或加载失败时使用本次提供的珍珠图。好友邀请函详情保留画布上的活动文字。</p>
+      <p><strong>沿用</strong> 参考顾客端 <code>pages/events</code>、<code>pages/invite</code> 和 <code>pages/friend-invite</code>。顶部继续用 <code>member-nav</code>，底部用 <code>custom-tab-bar</code>，列表和详情用原生 <code>navigator</code> 与 <code>image</code>，好友邀请函沿用 <code>canvas</code>。回执、携伴人数选择、签到、弹窗、加载、空态和失败重试沿用现有交互。</p>
+      <p>这是浏览器模拟，使用本地示例图演示接口有图的效果。微信画布、真实接口和提交操作需在开发后验收。</p>
+    </aside>
+  </div>
+</main>
+<script>
+  const source = document.querySelector('#source');
+  const width = document.querySelector('#width');
+  const phone = document.querySelector('.phone');
+  const screen = document.querySelector('.screen');
+  const back = document.querySelector('.back');
+  const pageTitle = document.querySelector('#page-title');
+  const footer = document.querySelector('footer');
+  const assets = '../../../miniprogram/assets';
+  const fallback = 'customer-cover-default.jpg';
+  let page = 'list';
+  let past = false;
+
+  function cover(className, example) {
+    const url = source.value === 'missing' ? fallback : source.value === 'failed' ? 'unavailable-cover.jpg' : example;
+    return `<img class="${className}" src="${url}" alt="">`;
+  }
+
+  function render() {
+    const list = page === 'list';
+    const title = past ? '珍珠鉴赏会' : '私人鉴赏 · 珍珠新章';
+    const example = assets + '/v2/private-viewing-necklace.jpg';
+    const friendExample = assets + '/storefront/pearl-editorial.jpg';
+    footer.hidden = !list;
+    back.hidden = list;
+    pageTitle.textContent = list ? '活动' : '邀请函';
+    if (list) {
+      screen.innerHTML = `<nav class="segment" aria-label="活动分类">
+        <button data-segment="current" aria-pressed="${!past}">邀请函</button>
+        <button data-segment="past" aria-pressed="${past}">往期活动</button>
+      </nav><div class="block">
+        <button class="event" data-page="invite">${cover('cover', example)}
+          <span class="heading"><strong>${title}</strong><span class="tag">${past ? '已结束' : '待回执'}</span><img src="${assets}/v2/right.svg" alt=""></span>
+          <span class="small">12月20日（周日）14:00<br>上海恒隆广场精品店</span>
+        </button>
+        ${past ? '' : `<button class="event" data-page="friend">
+          ${cover('cover', friendExample)}
+          <span class="heading"><strong>珍珠新章 · 好友邀请</strong><span class="tag">待回执</span><img src="${assets}/v2/right.svg" alt=""></span>
+          <span class="small">陈女士邀请您参加</span>
+        </button>`}
+      </div>`;
+    } else if (page === 'invite') {
+      screen.innerHTML = `${cover('cover', example)}<div class="block">
+        <h2 class="title">${title}</h2><p>诚邀您莅临精品店，近距离欣赏 TASAKI 珍珠作品。</p>
+        <div class="info"><span>时间</span>2026年12月20日（周日）14:00</div>
+        <div class="info"><span>地点</span>上海恒隆广场精品店</div>
+        <p>${past ? '活动已结束' : '您的回执'}</p>
+        ${past ? '' : '<div class="actions"><span>确认出席</span><span>待定</span><span>婉拒</span></div>'}
+      </div>`;
+    } else {
+      screen.innerHTML = `<div class="letter">${cover('', friendExample)}
+        <div class="caption">T A S A K I<span>PRIVATE VIEWING</span><strong>珍珠新章</strong>好友邀请</div>
+        <div class="letter-copy">陈女士邀您一同赴约<br>2026.12.20　14:00<br>上海恒隆广场精品店</div></div>
+        <div class="block actions"><span>接受邀请</span><span>婉拒邀请</span></div>`;
+    }
+    for (const img of screen.querySelectorAll('img[src="unavailable-cover.jpg"]')) {
+      img.addEventListener('error', () => { img.src = fallback; }, { once: true });
+    }
+    screen.scrollTop = 0;
+  }
+
+  screen.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.segment) past = button.dataset.segment === 'past';
+    if (button.dataset.page) page = button.dataset.page;
+    render();
+  });
+  back.addEventListener('click', () => { page = 'list'; render(); });
+  source.addEventListener('change', render);
+  width.addEventListener('change', () => phone.classList.toggle('narrow', width.value === '360'));
+  render();
+</script>
+</html>

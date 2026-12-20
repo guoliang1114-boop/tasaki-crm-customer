@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "邀请函",
+  "usingComponents": {
+    "member-nav": "/components/member-nav/index",
+    "member-sheet": "/components/member-sheet/index"
+  }
+}

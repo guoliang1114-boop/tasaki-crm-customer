@@ -75,9 +75,6 @@
   margin-left: 6px;
   vertical-align: middle;
 }
-.footnote + .fine {
-  margin: 13px 0 20px;
-}
 @media (max-width: 365px) {
   .pad {
     padding: 0 16px;

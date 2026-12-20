@@ -16,6 +16,7 @@
   <view class="error" wx:if="{{saveError}}">{{saveError}}</view>
   <button class="cta" bindtap="save" disabled="{{saving}}" loading="{{saving}}">保存</button>
   <view class="center fine">您的资料仅用于为您提供会员服务 · <navigator class="link" url="/pages/subscribe/index">通知设置</navigator></view>
+  <navigator class="deactivate-entry" url="/pages/deactivate/index">注销账号<image class="arrow" src="/assets/v2/right.svg"/></navigator>
 </view>
 <member-sheet wx:if="{{day}}" title="{{day.editing?'编辑纪念日':'添加纪念日'}}" bindclose="closeDay">
   <view class="field">名称<input value="{{day.title}}" maxlength="40" placeholder="例如，结婚纪念日" bindinput="dayTitle"/></view>

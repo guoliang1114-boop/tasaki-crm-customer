@@ -1,6 +1,12 @@
 <template name="jewel">
   <view class="jewel"><view class="balance"><view class="pearl" wx:for="{{5}}" wx:key="*this"/></view></view>
 </template>
+<template name="workImage">
+  <view class="work-image {{item.metal}}" aria-label="{{item.name}}">
+    <image wx:if="{{item.imageUrl}}" mode="aspectFit" src="{{item.imageUrl}}" data-id="{{item.id}}" data-url="{{item.imageUrl}}" binderror="hideBrokenImage"/>
+    <template wx:else is="jewel"/>
+  </view>
+</template>
 <template name="state">
   <ring-loading wx:if="{{loading}}" text="正在载入…" />
   <view class="blank" wx:elif="{{needsJoin}}">

@@ -29,3 +29,20 @@ switch {
   margin-bottom: 16px;
   word-break: break-all;
 }
+
+.number { border: 1px solid #ccc; padding: 6px 12px; }
+.cancel-self { margin: 16px auto; }
+.drawing-area { position: fixed; left: -2000px; top: 0; width: 375px; height: 460px; }
+.invite-summary { text-align: center; font-size: 15px; line-height: 24px; }
+.invite-note { text-align: center; font-size: 13px; color: #717371; margin-top: 5px; line-height: 20px; }
+.invite-actions { display: flex; gap: 12px; margin: 27px 0 10px; }
+.invite-actions .cta { flex: 1; min-width: 0; padding: 0 4px; letter-spacing: 0; }
+.invite-actions .cta + .cta { margin-top: 0; }
+.poster { display: block; width: 100%; }
+.poster-buttons .cta { width: 48%; }
+
+.poster-buttons { margin-top: 20px; }
+.poster-buttons .cta + .cta { margin-top: 0; }
+.pass-entry .cancel-self { margin: 14px 0; }
+.pass-entry .small + .cta { margin-top: 18px; }
+.between.number { margin: 16px 0; }

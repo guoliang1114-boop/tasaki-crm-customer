@@ -30,4 +30,16 @@ function writePreview(key, value, account) {
 
 function setPreviewAccount(account) { write(previewAccountKey, account); }
 
-module.exports = { read, write, readPreview, writePreview, setPreviewAccount };
+// Remove every local preview record after an account is deactivated.
+function clearPreviewData() {
+  try {
+    const { keys } = wx.getStorageInfoSync();
+    for (const key of keys || []) {
+      if (key.startsWith(prefix)) wx.removeStorageSync(key);
+    }
+  } catch {
+    // Storage may be unavailable; the signed-out flag still applies below.
+  }
+}
+
+module.exports = { clearPreviewData, read, write, readPreview, writePreview, setPreviewAccount };

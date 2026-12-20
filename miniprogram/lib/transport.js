@@ -40,6 +40,11 @@ const messages = {
   consumer_membership_required: '请先完成手机号核验与隐私授权。',
   gift_unavailable: '礼品状态已更新，请刷新后查看。',
   capacity_reached: '活动余位不足，请调整携伴人数后重试。',
+  event_link_invalid: '邀请已失效，请联系邀请人。',
+  already_registered: '您已有本场活动的邀请或报名，请在活动中查看。',
+  registered_companions: '人数不能少于已确认的好友，请刷新后重试。',
+  registration_closed: '邀请状态已变更，请刷新后查看。',
+  companion_limit: '携伴人数超过本场活动上限，请调整后重试。',
   companion_requires_confirmation: '确认出席后才能选择携伴。',
   rsvp_closed: '本次活动的回执已截止。',
   check_in_unavailable: '签到码将在活动当天对确认出席的客户开放。',
@@ -49,6 +54,7 @@ const messages = {
   booking_account_changed: '会员资料已更新，请刷新后重试。',
   advisor_not_on_wecom: '顾问暂未开通企业微信，可致电门店联系。',
   wecom_not_configured: '专属顾问的企业微信服务暂未开通。',
+  wecom_unavailable: '企业微信服务暂时不可用，请稍后重试。',
 };
 
 let token = '';
@@ -69,16 +75,22 @@ function signedOutError() {
   return Object.assign(new Error('请先登录会员账号。'), { code: 'consumer_membership_required' });
 }
 
-function transportError(response, path) {
+function transportError(response, path, method = 'GET') {
   const body = response.data || {};
   const code = typeof body.code === 'string' ? body.code : '';
   const labels = { phone: '手机号', sms_code: '验证码', birthday: '生日', name: '称呼',
     anniversaries: '纪念日', preferences: '偏好', slot: '预约时段', note: '预约备注', service: '服务' };
   const field = response.statusCode === 400 && Object.keys(labels).find((key) => Array.isArray(body[key]));
   const fieldMessage = field ? '请核对' + labels[field] + '。' : '';
-  const notFoundMessage = path === '/api/customer/services/' ? '门店服务记录暂时不可用。' : '这条记录暂时无法查看。';
+  const notFoundMessage = path === '/api/customer/services/'
+    ? '门店服务记录暂时不可用。'
+    : method === 'GET' ? '这条记录暂时无法查看。' : '该功能暂未开放，请稍后重试。';
   const error = new Error(messages[code] || fieldMessage || (response.statusCode === 404 ? notFoundMessage : '操作未完成，请稍后重试。'));
   error.code = code;
+  if (code === 'capacity_reached' && Number.isInteger(body.remaining)) {
+    error.remaining = body.remaining;
+    error.message = body.remaining ? '含本人最多可预留 ' + body.remaining + ' 席，请调整携伴人数。' : '活动名额已满。';
+  }
   error.status = response.statusCode;
   return error;
 }
@@ -100,7 +112,7 @@ function send(path, { method = 'GET', data, authorization = '' } = {}) {
       },
       success(result) {
         if (result.statusCode >= 200 && result.statusCode < 300) resolve(result.data);
-        else reject(transportError(result, path));
+        else reject(transportError(result, path, method));
       },
       fail({ errMsg } = {}) {
         const error = new Error('网络连接失败，请检查网络后重试。');

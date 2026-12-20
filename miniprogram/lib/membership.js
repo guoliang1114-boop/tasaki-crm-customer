@@ -2,6 +2,9 @@ const { read, write, readPreview, writePreview, setPreviewAccount } = require('.
 const { isSignedOut, localData, request, setSignedOut } = require('./transport');
 
 const key = 'member';
+const memberIdentityKey = 'crm-member-identity';
+let memberIdentity = read(memberIdentityKey, null);
+let openingSignIn;
 const defaultSubscriptions = { appointment: false, activity: false, order: false, benefit: false, marketing: false };
 const preferenceLabels = ['珍珠', '钻石', '彩色宝石', '樱花金', '黄金', '婚嫁', '礼赠', '高级珠宝'];
 const demoPolicy = {
@@ -69,6 +72,7 @@ async function sendPhoneCode(phone) {
 async function signInWithWechat() {
   const member = localData ? demoMember() : await request('/api/customer/me/', { restoreSession: true });
   setSignedOut(false);
+  rememberMemberIdentity(isBound(member) ? member.wechat_identity_id : null);
   return member;
 }
 
@@ -88,6 +92,7 @@ async function enrollWithPhone(phone, code, policyVersion, { profile } = {}) {
     member = await request('/api/customer/join/', { method: 'POST', data });
   }
   if (isBound(member) || member.status === 'pending') setSignedOut(false);
+  if (isBound(member)) rememberMemberIdentity(member.wechat_identity_id);
   return member;
 }
 
@@ -128,22 +133,50 @@ function enrollPreviewMember(phone, account, profile) {
   }, account);
 }
 
+function rememberMemberIdentity(id) {
+  if (localData || id === undefined || memberIdentity === id) return;
+  memberIdentity = id;
+  try {
+    write(memberIdentityKey, id);
+  } catch {
+    // A full storage quota should not prevent using the current session.
+  }
+}
+
+function openSignInAfterBindingLost() {
+  if (!openingSignIn) {
+    openingSignIn = new Promise((resolve, reject) => {
+      wx.reLaunch({
+        url: '/pages/join/index',
+        success() {
+          rememberMemberIdentity(null);
+          getApp().globalData.pendingInvites = 0;
+          resolve();
+        },
+        fail() { reject(new Error('暂时无法打开登录注册页，请重试。')); },
+      });
+    }).finally(() => { openingSignIn = undefined; });
+  }
+  return openingSignIn;
+}
+
 async function getMember() {
   if (isSignedOut()) return guest();
-  return localData ? demoMember() : request('/api/customer/me/');
+  if (localData) return demoMember();
+  const member = await request('/api/customer/me/');
+  if (isBound(member)) rememberMemberIdentity(member.wechat_identity_id);
+  // Closure deletes the old identity. An ordinary unlink keeps the same identity.
+  else if (member.status === 'guest' && Number.isInteger(memberIdentity)
+    && Number.isInteger(member.wechat_identity_id) && member.wechat_identity_id !== memberIdentity) {
+    await openSignInAfterBindingLost();
+  }
+  return member;
 }
 
-async function getBenefits(member) {
-  if (localData) return member.benefits || [];
-  // The profile can have an empty summary even when the member's catalog has entries.
-  const result = await request(member.status === 'member'
-    ? '/api/customer/points/?benefits=1'
-    : '/api/customer/benefits/');
-  if (!Array.isArray(result?.benefits)) throw new Error('暂时无法读取礼遇。');
-  return result.benefits;
+function logoutMember() {
+  setSignedOut(true);
+  rememberMemberIdentity(null);
 }
-
-function logoutMember() { setSignedOut(true); }
 
 async function saveProfile(profile) {
   if (!localData) return request('/api/customer/profile/', { method: 'PATCH', data: profile });
@@ -159,6 +192,35 @@ async function saveSubscriptions(preferences) {
   return writePreview(key, { ...member, subscriptions: { ...defaultSubscriptions, ...member.subscriptions, ...preferences } });
 }
 
+// Template IDs configured on the CRM 集成 page, used for wx.requestSubscribeMessage.
+// Returns { appointment: '...', activity: '...' }; blank values mean not configured yet.
+async function getSubscriptionTemplates() {
+  if (localData) return { appointment: '', activity: '' };
+  const result = await request('/api/customer/subscriptions/');
+  return (result && result.templates) || {};
+}
+
+// Ask WeChat for the member's consent to receive subscription messages.
+// `kinds` is a list of 'appointment' / 'activity'; `templates` is the pre-fetched id map from
+// getSubscriptionTemplates(). Call this synchronously inside the user's tap handler: WeChat only
+// honours wx.requestSubscribeMessage when it runs in the click call stack, so the ids must already
+// be cached, never fetched here. Resolves true only when the member agreed to every configured id.
+function requestSubscriptionAuth(kinds, templates) {
+  const ids = kinds.map((kind) => (templates || {})[kind]).filter((id) => typeof id === 'string' && id.length > 0);
+  if (!ids.length || typeof wx.requestSubscribeMessage !== 'function') return Promise.resolve(false);
+  return new Promise((resolve) => {
+    wx.requestSubscribeMessage({
+      tmplIds: ids,
+      success(res) {
+        resolve(ids.every((id) => res[id] === 'accept'));
+      },
+      fail() {
+        resolve(false);
+      },
+    });
+  });
+}
+
 function formatMonthDay(date) {
   if (!date) return '';
   const parts = date.split('-');
@@ -172,4 +234,4 @@ function dateToday() {
   return today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
 }
 
-module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getBenefits, getMember, getPrivacyPolicy, isBound, logoutMember, preferenceLabels, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };
+module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getMember, getPrivacyPolicy, getSubscriptionTemplates, isBound, logoutMember, preferenceLabels, requestSubscriptionAuth, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };

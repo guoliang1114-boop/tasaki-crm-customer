@@ -1,0 +1,171 @@
+/* Approved grouped layout. Typography, spacing, arrows and controls follow the current home page.
+   Sources: app.wxss, consumer.wxss, member-card.wxss, member-nav and custom-tab-bar. */
+@font-face { font-family: "Tasaki Sans"; src: url("../fonts/TasakiSans-Regular.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Tasaki Sans"; src: url("../fonts/TasakiSans-Bold.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Tasaki Serif"; src: url("../fonts/TasakiSerif-Regular.woff2") format("woff2"); }
+
+:root{--rpx:calc(100vw / 750);color-scheme:light;background:white}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}h1,h2,h3,p{margin:0;font-weight:400}
+body.screen{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#fff;color:#323232;font:14px/1.5 "Tasaki Sans","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;margin:0;padding:0;border:0;border-radius:0;line-height:1.25;cursor:pointer}
+button[disabled]{opacity:.46}button:active,a:active{opacity:.7}
+:focus-visible{outline:2px solid #397762;outline-offset:3px}
+/* Preview-only phone header and home indicator; title uses member-nav's 17px text. */
+.mtop{display:grid;grid-template-columns:64px auto 64px;padding:0 12px;align-items:center;flex:none;height:44px;font-size:17px;font-weight:400;background:#fff;text-align:center}
+.capsule{border:1px solid #ddd;border-radius:24px;font:bold 14px/25px sans-serif;color:#222}
+.capsule span{margin:0 5px;color:#ddd;font-weight:normal}
+.screen::after{content:'';flex:none;margin:5px auto 7px;background:#272727;width:30%;height:4px;border-radius:4px}
+.mbody{flex:1;min-height:0;overflow-y:auto;position:relative;scrollbar-width:thin;scrollbar-color:#dfe3e0 transparent}
+/* Same 16px content gutter as home .inset; groups remain borderless and aligned. */
+.mbody section{margin:32px 16px}
+.mbody section:first-child{margin-top:14px}
+.mbody .block{background:#fff;border:0;border-radius:0;padding:0}
+.mbody .member{padding:14px 15px;box-shadow:0 2px 12px #00000010}
+.between,.mline{display:flex;align-items:center;justify-content:space-between}
+.between{gap:12px}.fill{flex:1;min-width:0}
+.name{display:block;font-size:22px;font-weight:400;overflow-wrap:anywhere}
+.mbody small{display:block;color:#737373;font-size:12px;font-weight:400;line-height:1.6}
+.mbody .title,.section-label{font-size:18px;font-weight:400}
+.mbody .title{margin-bottom:13px}
+.mline{width:100%;text-align:left;gap:12px;padding:15px 0;line-height:1.5}
+.mline+.mline{border-top:1px solid #eee}
+.mline small{margin-top:4px}
+.arrow{display:block;width:14px;height:14px;flex:none}
+.qr{flex:none;text-align:center}.qr img{display:block;width:28px;margin:0 auto 3px}
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.work-image{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;aspect-ratio:1;padding-bottom:5%;background:#f7f7f7}
+.work-image .balance{display:flex;position:relative;width:66%;padding:0 1.2% 1.2%;filter:drop-shadow(1px 8px 5px #52392212)}
+.work-image .pearl{width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 24%,white 0%,#f9f8f7 17%,#efecea 49%,#dfdbdd 69%,#d3d0d3 81%,#e9e6e6 100%);box-shadow:inset 1px 1px 4px #ffffff60,0 2px 6px #583c2914}
+.work-image .balance:after{content:"";position:absolute;bottom:0;left:0;right:0;height:12%;background:#c8c8cb}
+.work-image.gold .balance:after{background:linear-gradient(102deg,#c29952,#f2db97 32%,#d6b86d 69%,#ba9247);border-bottom:1px solid #af914f55}
+.work-image.sakura .balance:after{background:#d89d8e}
+/* consumer.wxss .cta / .clear, mapped to the review's action classes. */
+.mbody :is(.solid,.outline),.sheet button.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 15px;border:1px solid #292a29;border-radius:0;background:#292a29;color:#fff;font-size:15px;letter-spacing:.075em;line-height:1.25;margin:20px auto 12px}
+.mbody .outline,.sheet button.clear{background:white;color:#292a29}
+.sheet button.cta+.cta{margin-top:12px}
+/* Review annotations only, excluded from the product. */
+.mark{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;vertical-align:middle;margin:0 3px;padding:2px 6px;border-radius:3px;font:400 11px/1.35 "Tasaki Sans",sans-serif;letter-spacing:0}
+.keep{background:#eff0f1;color:#5a6368}.clean .mark{display:none}
+
+/* Current mini program: custom-tab-bar/index.wxss */
+.store-tab-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fff;
+  box-shadow: inset 0 calc(1 * var(--rpx)) #e7e7e7;
+}
+
+.store-tab {
+  display: flex;
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  font: inherit;
+}
+
+.store-tab::after { border: 0; }
+.store-tab { height: 56px; gap: 2px; color: #737373; font-size: 11px; line-height: 1.2; }
+.store-tab-active { color: #2a2a2a; font-weight: 600; }
+.store-tab-icon { width: 26px; height: 26px; filter: grayscale(1); }
+.store-tab-active .store-tab-icon { filter: none; }
+
+.store-tab { position: relative; }
+.store-tab-badge { position: absolute; top: calc(7 * var(--rpx)); left: calc(50% + calc(15 * var(--rpx))); min-width: calc(28 * var(--rpx)); padding: 0 calc(7 * var(--rpx)); border-radius: calc(99 * var(--rpx)); background: #2a2a2a; color: #fff; font-size: calc(18 * var(--rpx)); font-weight: 400; line-height: calc(27 * var(--rpx)); }
+.store-tab.button-hover { background: #f5f7f6; }
+
+/* Current mini program: components/member-sheet/index.wxss */
+.shade {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(23, 27, 32, 0.4);
+  z-index: 30;
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.8;
+  z-index: 31;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  margin-bottom: 15px;
+}
+.title-action {
+  padding: 10px;
+  margin: -10px;
+  flex: none;
+}
+.action-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+/* Current mini program: components/ring-loading/index.wxss */
+.ring-loading {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #fff;
+}
+
+.ring-loading-ring {
+  display: block;
+  width: calc(144 * var(--rpx));
+  height: calc(198 * var(--rpx));
+  transform-origin: center center;
+  animation: ring-loading-rotate 1.6s linear infinite;
+}
+
+
+
+@keyframes ring-loading-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* The iframe is the simulated device: navigation occupies the flex footer,
+   and the home indicator above substitutes for native safe-area rendering. */
+.store-tab-bar{position:relative;flex:none;padding-bottom:0}
+.sheet p{font-size:14px;white-space:pre-wrap}
+.head button{font-size:23px}
+.ring-loading{position:absolute;top:0;height:100%;min-height:0}

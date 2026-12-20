@@ -11,14 +11,16 @@
     暂无活动
   </view>
   <view class="block" wx:else>
-    <navigator wx:for="{{past?history:current}}" wx:key="id" class="event" url="/pages/invite/index?id={{item.id}}&cover={{item.coverIndex}}">
-      <image class="event-cover" src="{{item.cover}}" mode="widthFix" aria-hidden="true"/>
+    <navigator wx:for="{{past?history:current}}" wx:key="id" class="event" url="{{item.url}}">
+      <image class="event-cover" src="{{item.cover}}" mode="widthFix" aria-hidden="true"
+        data-id="{{item.id}}" data-index="{{index}}" data-past="{{past}}" data-src="{{item.cover}}" binderror="useDefaultCover"/>
       <view class="between event-heading">
         <view class="h3">{{item.title}}</view>
         <text class="tag">{{past?'已结束':item.statusLabel}}</text>
         <image class="arrow" src="/assets/v2/right.svg" aria-hidden="true"/>
       </view>
-      <view class="small">{{item.startLabel}}<view>{{item.store}}</view></view>
+      <view wx:if="{{item.token}}" class="small">{{item.host}}邀请您参加 · {{item.deadline}} 前回复</view>
+      <view wx:else class="small">{{item.startLabel}}<view>{{item.store}}</view></view>
     </navigator>
   </view>
 </view>

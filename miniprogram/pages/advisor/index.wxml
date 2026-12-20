@@ -12,8 +12,9 @@
     <view class="quote" wx:if="{{advisor.greeting}}">“{{advisor.greeting}}”</view>
     <block wx:if="{{advisor.qrUrl}}">
       <image class="qr contact-qr" aria-label="放大企业微信二维码" src="{{advisor.qrUrl}}" data-url="{{advisor.qrUrl}}" binderror="hideBrokenQr" mode="aspectFit" show-menu-by-longpress bindtap="contactAdvisor"/>
-      <view class="fine">长按识别二维码，添加顾问企业微信</view>
+      <view class="fine">{{advisor.added ? '已添加顾问企业微信；如需重新添加或在其他设备使用，可长按识别二维码' : '长按识别二维码，添加顾问企业微信'}}</view>
     </block>
+    <view wx:elif="{{advisor.added}}" class="contact-note">您已添加顾问企业微信。</view>
     <view wx:else class="contact-note">{{advisor.contactUrl?'暂无二维码，请使用企业微信链接添加顾问。':contactError || '顾问二维码暂时无法加载，请重新获取。'}}</view>
   </view>
   <view class="store-details" wx:if="{{advisor.address || advisor.phone || advisor.hours}}">
@@ -27,12 +28,14 @@
   </view>
   <view class="actions bottom">
     <navigator class="cta clear" url="/pages/booking/index?service=visit">预约到店</navigator>
-    <button wx:if="{{advisor.qrUrl}}" class="cta" bindtap="contactAdvisor">添加企业微信</button>
-    <button wx:elif="{{advisor.contactUrl}}" class="cta clear" bindtap="copyContact">复制企业微信链接</button>
-    <button wx:else class="cta clear" bindtap="loadContactQr" loading="{{contactLoading}}" disabled="{{contactLoading}}">重新获取二维码</button>
+    <block wx:if="{{!advisor.added}}">
+      <button wx:if="{{advisor.qrUrl}}" class="cta" bindtap="contactAdvisor">添加企业微信</button>
+      <button wx:elif="{{advisor.contactUrl}}" class="cta clear" bindtap="copyContact">复制企业微信链接</button>
+      <button wx:else class="cta clear" bindtap="loadContactQr" loading="{{contactLoading}}" disabled="{{contactLoading}}">重新获取二维码</button>
+    </block>
   </view>
 </view>
-<member-sheet wx:if="{{enlarged}}" title="添加企业微信" bindclose="closeSheet">
+<member-sheet wx:if="{{enlarged && advisor.qrUrl}}" title="添加企业微信" bindclose="closeSheet">
   <image src="{{advisor.qrUrl}}" class="qr" mode="aspectFit" show-menu-by-longpress/>
   <view class="center fine">{{advisor.name}}{{advisor.storeName?' · '+advisor.storeName:''}}</view>
 </member-sheet>

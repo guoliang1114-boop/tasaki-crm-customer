@@ -1,0 +1,67 @@
+.greeting {
+  margin: -36px 16px 0;
+  background: white;
+  padding: 24px 14px 20px;
+  position: relative;
+  box-shadow: 0 2px 12px #00000010;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  margin: 9px auto 0;
+}
+.name image {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.gold {
+  width: 40px;
+  border-top: 1px solid #b59a5b;
+  margin: 14px auto 12px;
+}
+.quick {
+  display: flex;
+  margin-top: 28px;
+  border-bottom: 4px solid #e4f0eb;
+  padding-bottom: 18px;
+}
+.quick navigator {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.quick navigator + navigator {
+  border-left: 1px solid #e4f0eb;
+}
+.quick image {
+  width: 28px;
+  height: 28px;
+}
+.advisor-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 16px;
+  border: 1px solid #e1e1e1;
+  margin-top: 26px;
+}
+.initial {
+  flex: none;
+  width: 46px;
+  line-height: 46px;
+  border-radius: 50%;
+  background: #e4f0eb;
+  font-size: 18px;
+  text-align: center;
+}
+.add-contact {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid #323232;
+  flex: none;
+}

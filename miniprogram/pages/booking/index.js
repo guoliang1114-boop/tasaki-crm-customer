@@ -1,4 +1,4 @@
-const { getMember } = require('../../lib/membership');
+const { getMember, getSubscriptionTemplates, requestSubscriptionAuth } = require('../../lib/membership');
 const { dirty, leave, back, formNavigation } = require('../../lib/form-navigation');
 const { getWorks } = require('../../lib/concierge');
 const {
@@ -100,6 +100,8 @@ Page({
       editing: Boolean(this.appointmentId),
       workName: this.workId ? linkedName(query.work_name) : '',
     });
+    // Pre-fetch template ids on load; consent itself must be requested synchronously on submit.
+    getSubscriptionTemplates().then((templates) => { this.templates = templates; }).catch(() => { this.templates = {}; });
     return this.load();
   },
 
@@ -319,6 +321,9 @@ Page({
       return;
     }
     if (this.data.step !== 1) return;
+    // Ask for the one-time consent in the tap stack, before creating the appointment. This is what
+    // lets the backend's "day-before" WeChat reminder actually reach the member (43101 otherwise).
+    requestSubscriptionAuth(['appointment'], this.templates);
     this.setData({ saving: true, error: '' });
     try {
       if (this.appointmentId) {

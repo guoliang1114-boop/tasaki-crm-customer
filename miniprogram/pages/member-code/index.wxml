@@ -4,8 +4,7 @@
 <view wx:if="{{hasCode}}" class="paper center">
   <view class="wordmark">TASAKI</view><view class="h3">会员码</view>
   <view class="fine">请于到店时向顾问出示此码</view>
-  <view class="qr"><canvas type="2d" id="member-code" aria-label="动态会员二维码"/></view>
-  <view class="fine">↻　{{secondsLeft}} 秒后自动刷新</view>
+  <view class="qr"><canvas type="2d" id="member-code" aria-label="会员二维码"/></view>
   <view class="ticketInfo">
     <view class="info"><text>姓名</text>{{member.name}}</view>
     <view class="info" wx:if="{{member.store.name}}"><text>精品店</text>{{member.store.name}}</view>

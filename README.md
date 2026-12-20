@@ -16,14 +16,14 @@
 
 - 短信验证码校验成功后，CRM 将小程序微信登录身份绑定到匹配手机号的客户主档。BA 使用员工身份访问授权范围内的客户。
 - 活动回执更新 CRM 邀请记录。BA 可用已有的扫码签到流程核销活动签到码。到店预约、改期、取消会写入同一客户档案的互动时间线，供 BA 和 PC 查阅。
-- 会员码由 CRM 签发，有效期 60 秒。BA 在「我的客户 → 扫会员码」可打开授权范围内的客户档案。
-- 「礼遇」展示顾问预留的专属礼品和当前会员等级适用的会员礼遇。多份礼品按到期日从近到远排列，可左右滑动。顾客确认后可出示领取凭证，门店登记交付后才显示为已领取。
+- CRM 为每位会员签发固定会员码，长期有效，无需刷新。BA 在「我的客户 → 扫会员码」可打开授权范围内的客户档案。
+- 「礼遇」展示 SA 已安排的专属礼品，直接显示「待到店领取」。多份礼品按到期日从近到远排列，可左右滑动。顾客点击仅查看到店说明，不执行领取、不改变额度；实物交付后由 SA「登记送出」，顾客端才显示「已领取」。
 - 上线新版联动需要发布更新后的 CRM 后端、PC 前端和 BA 前端，并上传小程序体验版。
 
 ## 连接 CRM 后端
 
 - 部署相邻 `tasaki-crm` 仓库的 Django 后端并运行数据库迁移。参见该仓库 README 的「会员小程序接口」。
-- 礼品功能需要 `gifts.0002_customer_gift_confirmation` 迁移。`GET /api/customer/gifts/` 返回本人礼品与历史记录，`POST /api/customer/gifts/<id>/confirm/` 确认单份礼品，重复提交保留第一次确认时间。
+- `GET /api/customer/gifts/` 返回本人礼品与历史记录，SA 安排后即返回 `waiting`。旧 `POST /api/customer/gifts/<id>/confirm/` 仅保留兼容响应，不再写确认时间；新小程序不调用。历史 `confirmed_at` 原样保留，本轮无需新增或执行迁移。
 - 在微信公众平台填写用户隐私保护指引，并在 CRM 发布正式隐私协议。
 - 小程序使用 `POST /api/customer/auth/wechat/` 换取会话，再通过 `GET /api/customer/me/` 读取会员档案。入会通过 `POST /api/customer/phone/code/` 获取验证码，再向 `POST /api/customer/join/` 提交手机号、验证码、隐私协议版本、姓名和生日。已绑定档案缺少姓名或生日时通过 `PATCH /api/customer/profile/` 补全。
 - 注册验证码由 CRM 校验。小程序根据接口结果显示状态和错误提示。短信适配约定见 CRM 后端 README。
@@ -32,5 +32,14 @@
 - 「预约 → 历史 → 全部门店服务记录」通过 `GET /api/customer/services/` 查询。作品页按 `work_id` 关联该接口的服务记录，最近保养读取 `GET /api/customer/works/` 的 `last_service`。
 - 活动开始前可以回执，携伴一并占用活动席位。确认出席的受邀人可在活动当天出示 60 秒动态码。门店扫码客户端接入后，调用 CRM 签到核销接口。
 - 线上的作品档案来自客户购买记录，预约仅显示 CRM 已开放的门店时段。顾问名片读取 CRM 分配的顾问与配置的企业微信二维码。没有对应数据时会显示空状态。
+- 「注销账号」入口在个人资料页底部，通过 `GET /api/customer/closure/`、`POST /api/customer/closure/`、`DELETE /api/customer/closure/` 提交申请与撤回；管理员在 15 天内执行，处理前账号照常使用。待处理权益清单复用礼品、预约与邀请接口，仅作告知、不设门槛。接口约定见 `docs/会员小程序接口清单.md` 3.6，企微 / PC 端的申请状态由后端同步。
 
 通知设置保存客户偏好。实际发送微信订阅消息需要配置对应模板和平台授权。
+
+## W2 首页与赠礼流程
+
+首页按 `tasaki-crm/docs/UI Design/consumer-v2/index.html#home` 确认稿实现。复用 member-nav、jewel、member-card 样式、member-sheet、gift-detail 和现有五个导航。邀请函复用 swiper，各卡片仍按邀请 ID 跳转；最多展示 3 件待到店领取的礼品，全部进入礼遇页。我的预约、作品、纪念日使用现有页面。固定会员码保留在我的页。
+
+顾问卡读取 `/api/customer/advisor/` 的 `wecom_added`：false 为添加顾问，true 为联系顾问；缺少字段时不猜测关系，显示查看顾问并进入名片。正式展示两种确认状态需要先发布本轮后台接口。各入口均打开专属顾问名片。
+
+验证命令：`node --test tests/home-gifts.test.cjs`。后台测试为 `customer_portal.test_gifts customer_portal.tests gifts wecom`，使用独立测试数据库。

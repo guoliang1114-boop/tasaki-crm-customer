@@ -10,3 +10,16 @@
   border: 1px dashed #ccc;
   padding: 10px;
 }
+.deactivate-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 30px auto 6px;
+  color: #9a9d9b;
+  font-size: 12px;
+}
+.deactivate-entry .arrow {
+  width: 13px;
+  height: 13px;
+}

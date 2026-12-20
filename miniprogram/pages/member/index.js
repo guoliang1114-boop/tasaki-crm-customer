@@ -1,32 +1,23 @@
 const { getWorks, getAdvisor } = require('../../lib/concierge');
 const { memberTab, setTabSheet } = require('../../lib/member-tab');
 const { logoutMember, getPrivacyPolicy } = require('../../lib/membership');
-// Prefer distinct illustrations in the three preview slots when photos are unavailable.
-function preview(works) {
-  const images = new Set();
-  const selection = [],
-    remaining = [];
-  for (const work of works) {
-    const image = work.imageUrl || work.illustration;
-    if (images.has(image)) remaining.push(work);
-    else {
-      images.add(image);
-      selection.push(work);
-    }
-  }
-  return selection.concat(remaining).slice(0, 3);
-}
+
 Page({
-  ...memberTab(async () => {
+  ...memberTab(async (member) => {
     const [works, advisor] = await Promise.allSettled([getWorks(), getAdvisor()]);
     return {
-      works: preview(works.value || []),
+      works: (works.value || []).slice(0, 3),
+      worksError: works.reason ? '暂时无法读取作品。' : '',
+      anniversaryCount: member.anniversaries?.length || 0,
+      subscriptionCount: Object.values(member.subscriptions || {}).filter(value => value === true).length,
       advisor: advisor.value || null,
       partial: !!(works.reason || advisor.reason),
     };
   }),
-  fallback({ currentTarget }) {
-    this.setData({ ['works[' + currentTarget.dataset.index + '].imageUrl']: '' });
+  hideBrokenImage({ currentTarget }) {
+    const { id, url } = currentTarget.dataset;
+    const index = this.data.works.findIndex(work => work.id === id && work.imageUrl === url);
+    if (index >= 0) this.setData({ ['works[' + index + '].imageUrl']: '' });
   },
   async privacy() {
     try {

@@ -20,6 +20,7 @@ const demoWorks = [
 ];
 
 const demoAdvisor = {
+  wecom_added: false,
   name: '王瑶',
   store: '上海恒隆广场精品店',
   greeting: '很高兴为您服务。挑选礼物或预约珠宝保养时，欢迎随时联系我。',
@@ -42,7 +43,6 @@ function workView(work) {
   const kind = description === title ? category.name : description;
   const date = /^(\d{4})-(\d{2})-\d{2}$/.exec(work.purchased_on || '');
   const material = work.material || '';
-  const illustration = title.toLowerCase() === 'balance' && category.id === 'necklace' ? 'bar' : { necklace: 'strand', earrings: 'bar', bracelet: 'bar', brooch: 'bar' }[category.id] || 'ring';
   return {
     id: work.id,
     name,
@@ -55,7 +55,6 @@ function workView(work) {
     year: date ? date[1] : '',
     metal: material.includes('樱花') ? 'sakura' : material.includes('黄金') ? 'gold' : 'white',
     imageUrl: httpsUrl(work.image_url),
-    illustration: '/assets/member/piece-' + illustration + '.png',
     bookingUrl: '/pages/booking/index?service=care&work_id=' + encodeURIComponent(work.id) + '&work_name=' + encodeURIComponent(name),
   };
 }
@@ -78,6 +77,7 @@ async function getAdvisor() {
   const url = httpsUrl(advisor.wecom_url);
   return {
     name: advisor.name,
+    wecomAdded: typeof advisor.wecom_added === 'boolean' ? advisor.wecom_added : null,
     initial: Array.from(advisor.name.trim())[0] || '顾',
     role: ['客户顾问', advisor.store].filter(Boolean).join(' · '),
     storeName: advisor.store || '',
@@ -98,9 +98,10 @@ function publishedPhone(phone) {
 
 async function getAdvisorWecom() {
   const result = await request('/api/customer/advisor/wecom/');
+  const added = result.added === true;
   const qrUrl = httpsUrl(result?.qr_code);
-  if (!qrUrl) throw new Error('暂时无法读取顾问二维码。');
-  return { qrUrl, added: result.added === true };
+  if (!qrUrl && !added) throw new Error('暂时无法读取顾问二维码。');
+  return { qrUrl, added };
 }
 
 module.exports = { categories, getWorks, getServiceRecords, getAdvisor, getAdvisorWecom, publishedPhone };

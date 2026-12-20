@@ -1,41 +1,25 @@
 <import src="../../templates/consumer.wxml"/>
-<member-nav gray/>
+<member-nav title="我的"/>
 <template is="state" data="{{loading,error,needsJoin}}"/>
-<view wx:if="{{member}}" class="tab-page">
-  <template is="jewel"/>
-  <view class="greeting center">
-    <view class="eyebrow">TASAKI MEMBER</view>
-    <navigator url="/pages/profile/index" class="name">{{member.name ? member.name + '，' : ''}}您好<image src="/assets/v2/pen.svg"/></navigator>
-    <view class="gold"/><view class="fine">{{member.membership}}</view>
+<view wx:if="{{member}}" class="tab-page account-page">
+  <view class="account-group account-identity">
+    <view class="account-fill"><view class="account-name">{{member.name || '您好'}}</view><view class="meta">{{member.identity}}{{member.store.name ? ' · ' + member.store.name : ''}}</view><view wx:if="{{member.joined}}" class="meta">{{member.joined}}</view></view>
+    <navigator wx:if="{{hasMemberCode}}" class="account-code" url="/pages/member-code/index"><image src="/assets/member/icon-code.png"/><view class="meta">会员码</view></navigator>
   </view>
-  <view class="inset">
-    <view class="quick">
-      <navigator wx:if="{{hasMemberCode}}" url="/pages/member-code/index"><image src="/assets/member/icon-code.png"/>会员码</navigator>
-      <navigator open-type="switchTab" url="/pages/appointments/index"><image src="/assets/v2/calendar.svg"/>我的预约</navigator>
-      <navigator url="/pages/profile/index?section=anniversary"><image src="/assets/v2/ring.svg"/>纪念日</navigator>
-    </view>
-    <view wx:if="{{works.length}}" class="piece-preview">
-      <view class="heading">我的作品<navigator url="/pages/works/index">全部 ›</navigator></view>
-      <view class="pieces">
-        <navigator wx:for="{{works}}" wx:key="id" url="/pages/works/index">
-          <view><image mode="aspectFit" src="{{item.imageUrl || item.illustration}}" data-index="{{index}}" binderror="fallback"/></view>{{item.title}}
-        </navigator>
-      </view>
-    </view>
-    <navigator wx:else class="row" url="/pages/works/index">我的作品<image class="arrow" src="/assets/v2/right.svg"/></navigator>
-    <navigator wx:if="{{advisor}}" class="advisor-entry" url="/pages/advisor/index">
-      <text class="initial">{{advisor.initial}}</text>
-      <view><view class="meta">您的专属顾问</view>{{advisor.name}}{{advisor.storeName ? ' · ' + advisor.storeName : ''}}</view>
-      <text class="add-contact">添加顾问</text>
+  <view class="account-group">
+    <navigator class="account-row" url="/pages/works/index"><view class="account-fill"><view class="account-title">我的作品</view><view class="meta">{{worksError || (works.length ? '已购作品与保养记录' : '暂无已购作品')}}</view></view><image class="arrow" src="/assets/v2/right.svg"/></navigator>
+    <navigator wx:if="{{works.length}}" class="account-pieces" url="/pages/works/index">
+      <block wx:for="{{works}}" wx:key="id"><template is="workImage" data="{{item}}"/></block>
     </navigator>
-    <button wx:if="{{partial}}" class="small" bindtap="load">部分信息暂时无法读取，点击重试</button>
-    <view class="settings">
-      <navigator class="row" url="/pages/profile/index">个人资料与纪念日<image class="arrow" src="/assets/v2/right.svg"/></navigator>
-      <navigator class="row" url="/pages/subscribe/index">通知设置<image class="arrow" src="/assets/v2/right.svg"/></navigator>
-      <button class="row" bindtap="privacy">隐私政策<image class="arrow" src="/assets/v2/right.svg"/></button>
-    </view>
-    <button class="logout" bindtap="askLogout">退出登录</button>
   </view>
+  <view class="account-group">
+    <view class="heading">资料与设置</view>
+    <navigator class="account-row" url="/pages/profile/index"><view class="account-fill">个人资料与纪念日<view class="meta">{{anniversaryCount ? '已记录 ' + anniversaryCount + ' 个纪念日' : '管理个人资料和重要日子'}}</view></view><image class="arrow" src="/assets/v2/right.svg"/></navigator>
+    <navigator class="account-row" url="/pages/subscribe/index"><view class="account-fill">消息订阅<view class="meta">已开启 {{subscriptionCount}} 项通知偏好</view></view><image class="arrow" src="/assets/v2/right.svg"/></navigator>
+    <navigator class="account-row" url="/pages/advisor/index"><view class="account-fill">专属顾问<view wx:if="{{advisor}}" class="meta">{{advisor.name}}{{advisor.storeName ? ' · ' + advisor.storeName : ''}}</view></view><image class="arrow" src="/assets/v2/right.svg"/></navigator>
+  </view>
+  <view wx:if="{{partial}}" class="account-group"><button class="cta clear" bindtap="load">部分信息暂时无法读取，点击重试</button></view>
+  <view class="account-group"><view class="heading">更多</view><button class="account-row" bindtap="privacy"><text class="account-fill">隐私协议</text><image class="arrow" src="/assets/v2/right.svg"/></button><button class="cta clear account-logout" bindtap="askLogout">退出登录</button></view>
 </view>
 <member-sheet wx:if="{{sheet==='logout'}}" title="退出登录" bindclose="closeSheet">
   确认退出当前账户？

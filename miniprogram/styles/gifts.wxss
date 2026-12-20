@@ -19,6 +19,12 @@
   margin: 20px 0;
   line-height: 1.8;
 }
+.gift-detail-photo {
+  display: block;
+  width: 144px;
+  height: 144px;
+  margin-bottom: 14px;
+}
 @media (max-width: 360px) {
   .perks {
     padding-inline: 16px;

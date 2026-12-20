@@ -1,0 +1,64 @@
+<import src="../../templates/consumer.wxml"/>
+<member-nav title="注销账号" back custom-back bindreturn="goBack"/>
+<template is="state" data="{{loading,error,needsJoin}}"/>
+<view wx:if="{{!loading && !error && !needsJoin && submitted}}" class="success center">
+  <image class="success-icon" src="/assets/v2/check.svg"/>
+  <view class="h2">注销申请已提交</view>
+  <view class="small">我们已收到您的申请，将在 15 天内完成处理。<view>处理前账号可照常使用，您可随时撤回申请。</view></view>
+  <button class="cta" bindtap="finish">返回我的页面</button>
+</view>
+<view wx:elif="{{!loading && !error && !needsJoin && status==='pending'}}" class="block deactivate-body">
+  <view class="h3 first">注销申请处理中</view>
+  <view class="fine">{{requestedLabel}}提交申请，我们将在 {{dueLabel}} 前完成处理。</view>
+  <view class="asset-box">
+    <view class="asset-title">处理前，账号可照常使用</view>
+    <view class="asset-note">管理员完成处理后，姓名、手机号、生日、笔记与标签等资料将永久删除，专属礼遇与邀请失效；消费和保养记录只保留为匿名记录。</view>
+  </view>
+  <view class="fine keep-note" wx:if="{{openServices}}">您还有 {{openServices}} 项未完成的保养，需待保养完成后才能执行注销。</view>
+  <view class="error" wx:if="{{errorText}}" role="alert">{{errorText}}</view>
+  <button class="cta clear" bindtap="askWithdraw" disabled="{{busy}}">撤回注销申请</button>
+  <view class="center fine">如需人工协助，可<text class="link" bindtap="openAdvisor">联系专属顾问</text>，人工渠道并非必需。</view>
+</view>
+<view wx:elif="{{!loading && !error && !needsJoin}}" class="block deactivate-body">
+  <view class="h3 first">注销后，以下信息将无法恢复</view>
+  <view class="fine">提交申请后，管理员将在 15 天内完成处理；处理前可随时撤回，完成后不可恢复，同一手机号重新注册不会找回历史数据。</view>
+  <view class="consequence">
+    <view class="consequence-item" wx:for="{{consequences}}" wx:key="*this">{{item}}</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">{{hasAssets?'注销前，请知悉以下待处理权益':'当前没有待处理的权益'}}</view>
+    <view class="asset-row" wx:for="{{gifts}}" wx:key="id">
+      <image class="asset-icon" src="/assets/v2/gift-gold.svg"/>
+      <view class="asset-text">{{item.name}}<text class="meta">{{item.deadline}}</text></view>
+      <text class="tag asset-tag">待领取</text>
+    </view>
+    <view class="asset-row" wx:for="{{appointments}}" wx:key="key">
+      <image class="asset-icon" src="/assets/v2/calendar-gold.svg"/>
+      <view class="asset-text">{{item.title}}<text class="meta">{{item.when}}</text></view>
+      <text class="tag asset-tag">{{item.statusLabel}}</text>
+    </view>
+    <view class="asset-note">{{hasAssets?'待领取礼品将随注销作废，您可先到店领取后再申请；进行中的预约将在处理时自动取消。':'没有待领取的礼品或进行中的预约，可直接提交注销申请。'}}</view>
+  </view>
+  <view class="fine keep-note">注销后，消费记录将按法规要求匿名化保留；微信与会员账号的绑定同步解除，所有消息通知停止。</view>
+  <view class="fine keep-note" wx:if="{{openServices}}">您还有 {{openServices}} 项未完成的保养，需待保养完成后才能执行注销。</view>
+  <view class="agree" bindtap="toggleAgreement">
+    <view class="check {{agreed?'checked':''}}" role="checkbox" aria-label="已知悉注销后果" aria-checked="{{agreed}}">{{agreed?'✓':''}}</view>
+    <view>我已阅读并知悉：上述权益与数据将随账号注销被删除或作废，注销完成后不可恢复。</view>
+  </view>
+  <view class="error" wx:if="{{errorText}}" role="alert">{{errorText}}</view>
+  <button class="cta" bindtap="apply" disabled="{{busy}}">提交注销申请</button>
+  <view class="center fine">如需人工协助，可<text class="link" bindtap="openAdvisor">联系专属顾问</text>，人工渠道并非必需。</view>
+</view>
+<member-sheet wx:if="{{sheet==='confirm'}}" title="确认提交注销申请" busy="{{busy}}" bindclose="closeSheet">
+  <view>提交后，管理员将在 15 天内处理；处理前您可随时撤回申请。</view>
+  <view class="small">注销完成后，会员身份、礼遇与待领取礼品将作废，消费记录按法规要求匿名化保留。</view>
+  <view class="error" wx:if="{{sheetError}}" role="alert">{{sheetError}}</view>
+  <button class="cta sheet-action" bindtap="closeSheet">再想想</button>
+  <button class="cta clear" bindtap="confirm" disabled="{{busy}}" loading="{{busy}}">{{sheetError?'重新提交':'确认提交'}}</button>
+</member-sheet>
+<member-sheet wx:if="{{sheet==='withdraw'}}" title="撤回注销申请" busy="{{busy}}" bindclose="closeSheet">
+  <view>撤回后账号将继续正常使用，本次注销申请不再处理。</view>
+  <view class="error" wx:if="{{sheetError}}" role="alert">{{sheetError}}</view>
+  <button class="cta sheet-action" bindtap="closeSheet">再想想</button>
+  <button class="cta clear" bindtap="confirmWithdraw" disabled="{{busy}}" loading="{{busy}}">{{sheetError?'重新撤回':'确认撤回'}}</button>
+</member-sheet>

@@ -39,8 +39,9 @@ function eventRow(item, now) {
     active && item.can_check_in === true && Number.isFinite(timestamp) && chinaDate(timestamp) === chinaDate(now);
   const upcoming = active && (timestamp > now || checkInOpen);
   const canReply = upcoming && timestamp > now && item.can_respond === true;
-  const detailUrl = `/pages/invite/index?id=${item.id}`;
-  const companions = item.companion_count ? ' · 携伴 1 位' : '';
+  const detailUrl = item.is_companion ? `/pages/friend-invite/index?pass=${item.id}` : `/pages/invite/index?id=${item.id}`;
+  const count = (item.companion_count || 0) + (item.links?.registered_companions || 0);
+  const companions = count ? ' · 携伴 ' + count + ' 位' : '';
   const previewWhen = formatStart(item.starts_at, !upcoming);
   return {
     key: 'event-' + item.id,
