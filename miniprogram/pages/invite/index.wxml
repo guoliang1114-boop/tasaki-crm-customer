@@ -14,7 +14,7 @@
     <view class="h3" wx:if="{{invitation.ended}}">{{invitation.status==='attended'?'您已完成签到':'活动已结束'}}</view>
     <view class="pass-entry" wx:elif="{{!editingReply}}">
       <view class="between">
-        <view class="h3">{{invitation.status==='confirmed'?'已确认出席':replyTitle || '回执已截止'}}{{invitation.status==='confirmed' && invitation.total?' · 携伴 '+invitation.total+' 位':''}}</view>
+        <view class="h3">{{invitation.status==='attended'?'您已完成签到':invitation.status==='confirmed'?'已确认出席':replyTitle || '回执已截止'}}{{invitation.status==='confirmed' && invitation.total?' · 携伴 '+invitation.total+' 位':''}}</view>
         <button wx:if="{{invitation.can_respond}}" class="link" bindtap="editReply">修改回执</button>
       </view>
       <block wx:if="{{invitation.status==='declined' && invitation.confirmed}}">
@@ -23,6 +23,8 @@
       </block>
       <button wx:if="{{invitation.can_check_in}}" class="cta" bindtap="showCode">出示签到码</button>
       <view wx:elif="{{invitation.status==='confirmed'}}" class="small">签到码将在活动当天开放。</view>
+      <button wx:if="{{invitation.can_check_in}}" class="cta clear" bindtap="scanVenueCode" disabled="{{scanning}}" loading="{{scanning}}">扫码签到</button>
+      <view wx:if="{{scanError}}" class="error">{{scanError}}</view>
     </view>
     <block wx:else>
       <view class="h3" id="invite-rsvp">您的回执</view>

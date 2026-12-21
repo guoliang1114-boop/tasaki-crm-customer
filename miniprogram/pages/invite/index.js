@@ -1,8 +1,9 @@
 const { dirty, leave, back, formNavigation } = require('../../lib/form-navigation');
-const { defaultEventCover, invitationView, loadInvitation, loadInvitations, saveRsvp } = require('../../lib/events');
+const { defaultEventCover, invitationView, loadInvitation, loadInvitations, saveRsvp, previewSelfCheckIn, confirmSelfCheckIn } = require('../../lib/events');
 const { getMember, getSubscriptionTemplates, requestSubscriptionAuth } = require('../../lib/membership');
 
 const { renderLetter } = require('../../lib/invitation-art');
+const { request } = require('../../lib/transport');
 
 const replies = [
   { value: 'confirmed', label: '出席' },
@@ -33,7 +34,7 @@ Page({
   },
 
   onShow() {
-    if (!this.hasChanges || this.data.saving) this.load();
+    if (!this.data.scanning && (!this.hasChanges || this.data.saving)) this.load();
   },
 
   onHide() {
@@ -50,11 +51,42 @@ Page({
   },
   closeSheet() {
     if (this.data.saving) return;
-    this.setData({ adjusting: false, cancelling: false, receipt: false, sharing: false, poster: '', shareError: '' });
+    this.setData({ adjusting: false, cancelling: false, receipt: false, sharing: false, poster: '', posterScene: '', shareError: '' });
   },
   showCode() {
     this.closeSheet();
     wx.navigateTo({ url: '/pages/checkin/index?id=' + this.data.invitation.id });
+  },
+  async scanVenueCode() {
+    const invitation = this.data.invitation;
+    if (this.data.scanning || this.data.saving || !invitation?.can_check_in) return;
+    this.closeSheet();
+    this.setData({ scanning: true, scanError: '' });
+    try {
+      const { result: token } = await new Promise((resolve, reject) => wx.scanCode({
+        onlyFromCamera: true, scanType: ['qrCode'], success: resolve, fail: reject,
+      }));
+      if (!token) throw new Error('现场签到码无效，请重新扫码。');
+      const preview = await previewSelfCheckIn(token);
+      if (preview.event !== invitation.event) throw new Error('此签到码不属于当前活动。');
+      const confirmed = await new Promise((resolve) => wx.showModal({
+        title: '确认签到',
+        content: [preview.title, preview.store, '确认现在签到吗？'].filter(Boolean).join('\n'),
+        confirmText: '确认签到', cancelText: '取消',
+        success: (result) => resolve(result.confirm), fail: () => resolve(false),
+      }));
+      if (!confirmed) return;
+      const result = await confirmSelfCheckIn(token, invitation.event);
+      if (result.status !== 'attended') throw new Error('签到未完成，请重试。');
+      wx.showToast({ title: '签到成功', icon: 'success' });
+      await this.load();
+    } catch (error) {
+      if (error.errMsg && /cancel/.test(error.errMsg)) return;
+      this.setData({ scanError: error.message || '签到未完成，请重试。' });
+      if (error.code === 'already_checked_in') await this.load();
+    } finally {
+      this.setData({ scanning: false });
+    }
   },
   useDefaultCover({ currentTarget }) {
     const { id, src } = currentTarget.dataset;
@@ -121,7 +153,7 @@ Page({
       counts: Array.from({ length: Math.max(1, limit - minimum + 1) }, (_, i) => i + minimum),
       ...(canInvite ? {} : {
         sharing: friendsFull && Boolean(this.data.sharing || this.data.poster),
-        poster: '', card: '', shareError: '',
+        poster: '', posterScene: '', card: '', shareError: '',
       }),
       replyTitle: cancelled ? '您已取消参加' : {
           confirmed: '我们已为您预留席位',
@@ -188,10 +220,18 @@ Page({
 
   async makePoster() {
     if (!this.data.canInvite || this.data.drawing) return;
-    this.setData({ drawing: true, shareError: '' });
+    const invitation = this.data.invitation;
+    this.setData({ drawing: true, shareError: '', posterScene: '' });
     try {
-      const poster = await renderLetter(this, { ...this.data.invitation, host: this.data.memberName || this.data.invitation.host }, 'poster');
-      if (this.data.canInvite && this.data.sharing) this.setData({ poster, sharing: false });
+      const friendCode = await request('/api/customer/invitations/' + invitation.id + '/friend-code/', {
+        method: 'POST', data: { page: 'pages/friend-invite/index' },
+      }).catch(() => null);
+      const poster = await renderLetter(this, {
+        ...invitation, host: this.data.memberName || invitation.host,
+      }, 'poster', friendCode?.image);
+      if (this.data.canInvite && this.data.sharing && this.data.invitation?.id === invitation.id) {
+        this.setData({ poster, posterScene: friendCode?.scene || '', sharing: false });
+      }
     } catch (err) {
       this.setData({ shareError: err.message, shareRetry: 'poster' });
     } finally { this.setData({ drawing: false }); }

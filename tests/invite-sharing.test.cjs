@@ -4,13 +4,14 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const events = require('../miniprogram/lib/events');
 
-function setup(renderLetter = async (_, item, type) => type) {
+function setup(renderLetter = async (_, item, type) => type, request = async () => ({})) {
   let page;
   vm.runInNewContext(fs.readFileSync(require.resolve('../miniprogram/pages/invite/index.js'), 'utf8'), {
     Page(value) { page = value; },
     require(name) {
       if (name === '../../lib/events') return events;
       if (name === '../../lib/invitation-art') return { renderLetter };
+      if (name === '../../lib/transport') return { request };
       return {};
     },
   });
@@ -18,7 +19,7 @@ function setup(renderLetter = async (_, item, type) => type) {
   return page;
 }
 const open = {
-  status: 'confirmed', starts_at: '2099-12-27T09:00:00+08:00', can_respond: true,
+  id: 42, status: 'confirmed', starts_at: '2099-12-27T09:00:00+08:00', can_respond: true,
   companion_limit: 3, companion_count: 2, links: { friend: 'abc', registered_companions: 1 },
 };
 const full = { ...open, companion_count: 0, links: { registered_companions: 3 } };
@@ -96,4 +97,37 @@ test('retry regenerates the failed poster and keeps the WeChat card available', 
   assert.equal(page.data.shareError, '');
   assert.equal(page.data.poster, 'poster');
   assert.deepEqual(formats, ['card', 'poster', 'poster']);
+});
+
+test('saving the poster keeps the invitation scene with or without an API image', async () => {
+  for (const image of [null, 'data:image/png;base64,cXJjb2Rl']) {
+    const requests = [];
+    const posterImages = [];
+    const page = setup(async (_, item, format, codeImage) => {
+      if (format === 'poster') posterImages.push(codeImage);
+      return format;
+    }, async (url, options) => {
+      requests.push([url, options.method, options.data.page]);
+      return { scene: 'exampleScene1234', image };
+    });
+    page.setInvitation(open);
+    await page.shareFriends();
+    assert.equal(requests.length, 0);
+    await page.makePoster();
+    assert.deepEqual(requests, [['/api/customer/invitations/42/friend-code/', 'POST', 'pages/friend-invite/index']]);
+    assert.deepEqual(posterImages, [image]);
+    assert.equal(page.data.poster, 'poster');
+    assert.equal(page.data.posterScene, 'exampleScene1234');
+    page.closeSheet();
+    assert.equal(page.data.posterScene, '');
+  }
+});
+
+test('the fixed-code poster is still available if fetching the scene fails', async () => {
+  const page = setup(undefined, async () => { throw new Error('offline'); });
+  page.setInvitation(open);
+  await page.shareFriends();
+  await page.makePoster();
+  assert.equal(page.data.poster, 'poster');
+  assert.equal(page.data.posterScene, '');
 });

@@ -97,6 +97,16 @@ async function loadCheckInCode(value) {
   return validateCheckInCode(result);
 }
 
+async function previewSelfCheckIn(token) {
+  return request('/api/customer/check-in/self/', { method: 'POST', data: { token } });
+}
+
+async function confirmSelfCheckIn(token, event) {
+  return request('/api/customer/check-in/self/', {
+    method: 'POST', data: { token, event, confirm: true },
+  });
+}
+
 function formatStart(value, year = false) {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return '待公布';
@@ -151,5 +161,6 @@ function invitationGroups(invitations) {
 
 module.exports = {
   eventList, invitationGroups, defaultEventCover,
-  loadInvitations, loadInvitation, loadGuestPasses, saveRsvp, loadCheckInCode, validateCheckInCode, formatStart, invitationView,
+  loadInvitations, loadInvitation, loadGuestPasses, saveRsvp, loadCheckInCode, previewSelfCheckIn, confirmSelfCheckIn,
+  validateCheckInCode, formatStart, invitationView,
 };

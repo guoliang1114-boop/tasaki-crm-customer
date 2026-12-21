@@ -1,6 +1,5 @@
 const { request } = require('../../lib/transport');
-const { invitationView, loadGuestPasses } = require('../../lib/events');
-const { renderLetter } = require('../../lib/invitation-art');
+const { defaultEventCover, formatStart, invitationView, loadGuestPasses } = require('../../lib/events');
 
 const messages = {
   confirmed: ['已确认出席', '活动当天可在「预约」中出示您的签到码。'],
@@ -14,7 +13,7 @@ const messages = {
 };
 
 Page({
-  data: { loading: true, busy: false, error: '', art: '', item: null },
+  data: { loading: true, busy: false, error: '', item: null },
   onLoad(query) {
     this.token = query.token || '';
     this.scene = query.scene || '';
@@ -25,7 +24,7 @@ Page({
   onUnload() { this.closed = true; },
   load() { return this.reply(this.passId ? 'pass' : 'preview'); },
   accept() {
-    if (!this.data.item.member) return wx.navigateTo({ url: '/pages/join/index?next=invite' });
+    if (!this.data.item.member) return wx.navigateTo({ url: this.joinUrl() });
     return this.reply('register');
   },
   decline() { this.setData({ confirmation: 'decline' }); },
@@ -37,8 +36,18 @@ Page({
     if (action) return this.reply(action);
   },
   later() {
-    if (!this.data.item.member) return wx.navigateTo({ url: '/pages/join/index?next=invite' });
+    if (!this.data.item.member) return wx.navigateTo({ url: this.joinUrl() });
     wx.switchTab({ url: '/pages/events/index' });
+  },
+  joinUrl() {
+    const params = ['next=friend-invite'];
+    if (this.token) params.push('token=' + encodeURIComponent(this.token));
+    if (this.scene) params.push('scene=' + encodeURIComponent(this.scene));
+    if (this.passId) params.push('pass=' + encodeURIComponent(this.passId));
+    return '/pages/join/index?' + params.join('&');
+  },
+  useDefaultCover() {
+    if (this.data.item?.cover !== defaultEventCover) this.setData({ 'item.cover': defaultEventCover });
   },
   async reply(action) {
     if (this.data.busy) return;
@@ -70,8 +79,16 @@ Page({
         app.pendingInvites = Math.max(0, (app.pendingInvites || 0) - 1);
       }
       const item = invitationView(data);
-      const art = await renderLetter(this, item, 'letter');
-      if (!this.closed) this.setData({ item, art, message: messages[data.state] || messages.expired });
+      const replyDeadline = data.reply_by || data.reply_deadline;
+      item.replyPrompt = Number.isFinite(Date.parse(replyDeadline))
+        ? '敬请于 ' + formatStart(replyDeadline).replace(/（周.）/, ' ') + ' 前回复'
+        : '';
+      const schedule = /^(.*)（(周.)）(\d{2}:\d{2})$/.exec(item.fullTime);
+      item.eventDate = schedule ? schedule[1] : item.fullTime;
+      item.eventTime = schedule ? schedule[2] + ' · ' + schedule[3] : '';
+      item.host = item.inviter?.name?.trim() || item.host || '';
+      item.invitationText = (item.host || '诚') + (/[A-Za-z0-9]$/.test(item.host) ? ' ' : '') + '邀您一同赴约';
+      this.setData({ item, message: messages[data.state] || messages.expired });
     } catch (err) {
       if (this.closed) return;
       if (err.code === 'registration_closed' && action !== 'preview' && action !== 'pass') {

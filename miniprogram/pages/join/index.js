@@ -6,6 +6,9 @@ Page({
   data: { register: false, loading: true, error: '', busy: false, agreed: false, policy: null, sheet: '' },
   onLoad(query = {}) {
     this.next = query.next;
+    this.nextToken = query.token || '';
+    this.nextScene = query.scene || '';
+    this.nextPass = query.pass || '';
     this.setData({ register: query.mode === 'join', privacyOnly: query.privacy === '1' });
     return this.loadPolicy();
   },
@@ -94,6 +97,13 @@ Page({
   finish() {
     if (this.next === 'appointments') wx.switchTab({ url: '/pages/appointments/index' });
     else if (this.next === 'invite' && getCurrentPages().length === 1) wx.redirectTo({ url: '/pages/invite/index' });
+    else if (this.next === 'friend-invite') {
+      const params = [];
+      if (this.nextToken) params.push('token=' + encodeURIComponent(this.nextToken));
+      if (this.nextScene) params.push('scene=' + encodeURIComponent(this.nextScene));
+      if (this.nextPass) params.push('pass=' + encodeURIComponent(this.nextPass));
+      wx.redirectTo({ url: '/pages/friend-invite/index' + (params.length ? '?' + params.join('&') : '') });
+    }
     else back('home');
     wx.showToast({ title: this.data.register ? '注册成功' : '登录成功', icon: 'none' });
   },

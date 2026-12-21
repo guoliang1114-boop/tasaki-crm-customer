@@ -17,7 +17,7 @@ Page({
     invitation: null,
     attendeeName: '',
     hasCode: false,
-    codeReady: false,
+    codeImage: '',
     secondsLeft: 0,
   },
 
@@ -32,7 +32,7 @@ Page({
   onHide() {
     this.generation = (this.generation || 0) + 1;
     this.clearCode();
-    this.setData({ hasCode: false, codeReady: false, secondsLeft: 0 });
+    this.setData({ hasCode: false, codeImage: '', secondsLeft: 0 });
   },
 
   onUnload() {
@@ -70,7 +70,7 @@ Page({
   async load() {
     const generation = (this.generation = (this.generation || 0) + 1);
     this.clearCode();
-    this.setData({ loading: true, error: '', needsJoin: false, hasCode: false, codeReady: false, secondsLeft: 0 });
+    this.setData({ loading: true, error: '', needsJoin: false, hasCode: false, codeImage: '', secondsLeft: 0 });
     getMember()
       .then((member) => {
         if (this.generation === generation) this.setData({ attendeeName: member.name || '' });
@@ -149,24 +149,30 @@ Page({
     this.createSelectorQuery()
       .select('#check-in-code')
       .fields({ node: true, size: true })
-      .exec((results) => {
+      .exec(async (results) => {
         if (this.generation !== generation || this.code !== code) return;
         if (code.expiresAt <= Date.now()) {
           this.load();
           return;
         }
         try {
-          drawQrCode(results?.[0], code.matrix);
-          this.setData({ codeReady: true });
+          const result = results?.[0];
+          drawQrCode(result, code.matrix);
+          const canvas = result.node;
+          const codeImage = await new Promise((resolve, reject) => wx.canvasToTempFilePath({
+            canvas, fileType: 'png', destWidth: canvas.width, destHeight: canvas.height,
+            success: ({ tempFilePath }) => resolve(tempFilePath), fail: reject,
+          }, this));
+          if (this.generation !== generation || this.code !== code) return;
+          if (code.expiresAt <= Date.now()) return this.load();
+          this.setData({ codeImage });
         } catch {
-          this.clearCode();
-          this.setData({
-            hasCode: false,
-            codeReady: false,
-            secondsLeft: 0,
-            error: '签到码暂时无法显示，请重试。',
-          });
+          if (this.generation === generation && this.code === code) this.showImageError();
         }
       });
+  },
+  showImageError() {
+    this.clearCode();
+    this.setData({ hasCode: false, codeImage: '', secondsLeft: 0, error: '签到码暂时无法显示，请重试。' });
   },
 });

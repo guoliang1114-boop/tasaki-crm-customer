@@ -1,13 +1,18 @@
 <import src="../../templates/consumer.wxml"/>
 <member-nav title="签到码" gray back fallback="appointments"/>
-<template wx:if="{{!hasCode}}" is="state" data="{{loading,error,needsJoin,empty:message || '暂无活动'}}"/>
+<block wx:if="{{!hasCode}}">
+  <template is="state" data="{{loading,error,needsJoin,empty:message || '暂无活动'}}"/>
+</block>
 <block wx:else>
   <view class="paper center">
     <view class="wordmark">TASAKI</view>
     <view class="h3">{{invitation.title}}</view>
     <view class="fine">请于入场时向顾问出示此码</view>
-    <view class="qr"><canvas type="2d" id="check-in-code" aria-label="活动签到二维码"/></view>
-    <view class="fine">{{codeReady?'↻　'+secondsLeft+' 秒后自动刷新':'正在准备签到码…'}}</view>
+    <view class="qr">
+      <canvas wx:if="{{!codeImage}}" type="2d" id="check-in-code" class="qr-drawing" aria-hidden="true"/>
+      <image wx:else class="qr-image" src="{{codeImage}}" mode="aspectFit" aria-label="活动签到二维码" binderror="showImageError"/>
+    </view>
+    <view class="fine">{{codeImage?'↻　'+secondsLeft+' 秒后自动刷新':'正在准备签到码…'}}</view>
     <view class="ticketInfo">
       <view class="info"><text>宾客</text>{{attendeeName}}{{invitation.companion_count?' · 携伴 1 位':''}}</view>
       <view class="info"><text>时间</text>{{invitation.startLabel}}</view>

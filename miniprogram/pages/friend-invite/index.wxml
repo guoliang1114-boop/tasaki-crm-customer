@@ -1,32 +1,44 @@
 <import src="../../templates/consumer.wxml"/>
 <member-nav title="邀请函" back fallback="events"/>
-<canvas type="2d" id="letter" class="drawing-area"/>
 <view class="blank" wx:if="{{error && duplicate}}">{{error}}<navigator class="cta" open-type="switchTab" url="/pages/events/index">查看活动</navigator></view>
 <template wx:elif="{{loading || error}}" is="state" data="{{loading,error,needsJoin}}"/>
 <block wx:elif="{{item}}">
-  <image class="art" src="{{art}}" mode="widthFix" aria-label="{{item.title}} {{item.host}}邀您一同赴约 {{item.fullTime}} {{item.store}}"/>
-  <view class="response">
-
-    <block wx:if="{{item.state==='pending'}}">
-      <view class="deadline" wx:if="{{item.reply_by || item.reply_deadline}}">敬请于 {{item.deadline}} 前回复</view>
-      <view class="between">
-        <button class="cta" disabled="{{busy}}" bindtap="accept">接受邀请</button>
-        <button class="cta clear" disabled="{{busy}}" bindtap="decline">婉拒邀请</button>
+  <view class="letter">
+    <view class="cover-frame">
+      <image class="cover" src="{{item.cover}}" mode="widthFix" aria-hidden="true" binderror="useDefaultCover"/>
+    </view>
+    <view class="letter-card">
+      <view class="wordmark">TASAKI</view>
+      <view class="event-title">{{item.title}}</view>
+      <view class="inviter">{{item.invitationText}}</view>
+      <view class="ornament" aria-hidden="true"/>
+      <view class="event-meta">{{item.eventDate}}</view>
+      <view class="event-meta event-time" wx:if="{{item.eventTime}}">{{item.eventTime}}</view>
+      <view class="event-meta event-store" wx:if="{{item.store}}">{{item.store}}</view>
+      <view class="response">
+        <block wx:if="{{item.state==='pending'}}">
+          <view class="deadline" wx:if="{{item.replyPrompt}}">{{item.replyPrompt}}</view>
+          <button class="cta" disabled="{{busy}}" bindtap="accept">接受邀请</button>
+          <view class="actions">
+            <button class="link" disabled="{{busy}}" bindtap="decline">婉拒邀请</button>
+            <view class="action-divider" aria-hidden="true"/>
+            <button class="link" disabled="{{busy}}" bindtap="later">稍后回复</button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="h3">{{message[0]}}</view>
+          <view class="small">{{message[1]}}</view>
+          <navigator class="cta" wx:if="{{item.can_check_in}}" url="/pages/checkin/index?id={{item.pass_id}}">出示签到码</navigator>
+          <button wx:if="{{item.can_cancel}}" class="link" disabled="{{busy}}" bindtap="withdraw">取消我的报名</button>
+          <view wx:elif="{{item.state==='confirmed'}}" class="small">如需变更请联系顾问。</view>
+        </block>
       </view>
-      <button class="link" disabled="{{busy}}" bindtap="later">稍后回复</button>
-    </block>
-    <block wx:else>
-      <view class="h3">{{message[0]}}</view>
-      <view class="small">{{message[1]}}</view>
-      <navigator class="cta" wx:if="{{item.can_check_in}}" url="/pages/checkin/index?id={{item.pass_id}}">出示签到码</navigator>
-      <button wx:if="{{item.can_cancel}}" class="link" disabled="{{busy}}" bindtap="withdraw">取消我的报名</button>
-      <view wx:elif="{{item.state==='confirmed'}}" class="small">如需变更请联系顾问。</view>
-    </block>
+    </view>
   </view>
 </block>
 
 <member-sheet wx:if="{{confirmation}}" title="{{confirmation==='decline'?'婉拒邀请？':'取消我的报名？'}}" bindclose="closeSheet">
-  <view>{{confirmation==='decline'?item.host+'将看到您的回复。':'取消后将释放您的席位，其他人的报名不受影响。'}}</view>
+  <view>{{confirmation==='decline'?(item.host || '邀请人')+'将看到您的回复。':'取消后将释放您的席位，其他人的报名不受影响。'}}</view>
   <button class="cta sheet-action" bindtap="confirmAction">{{confirmation==='decline'?'确认婉拒':'确认取消'}}</button>
   <button class="cta clear" bindtap="closeSheet">{{confirmation==='decline'?'再想一想':'保留报名'}}</button>
 </member-sheet>
