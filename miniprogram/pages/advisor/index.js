@@ -1,4 +1,5 @@
 const { getAdvisor, getAdvisorWecom } = require('../../lib/concierge');
+const { getMember } = require('../../lib/membership');
 const { localData } = require('../../lib/transport');
 
 Page({
@@ -19,6 +20,11 @@ Page({
     this.setData({ loading: true, error: '', unbound: false });
     try {
       const advisor = await getAdvisor();
+      if (advisor?.storeName && !advisor.address?.trim()) {
+        const member = await getMember().catch(() => null);
+        const store = member?.store;
+        advisor.address = store?.name === advisor.storeName ? store.address?.trim() || '' : '';
+      }
       this.setData({ advisor });
       if (advisor && !localData) {
         await this.loadContactQr();
@@ -78,6 +84,19 @@ Page({
   callStore() {
     const phone = this.data.advisor?.phone;
     if (phone) wx.makePhoneCall({ phoneNumber: phone });
+  },
+
+  navigateStore() {
+    const advisor = this.data.advisor;
+    if (!advisor?.canNavigate) return;
+    wx.openLocation({
+      latitude: advisor.latitude,
+      longitude: advisor.longitude,
+      name: advisor.storeName,
+      address: advisor.address,
+      scale: 16,
+      fail: () => wx.showToast({ title: '暂时无法打开地图', icon: 'none' }),
+    });
   },
 
   copyContact() {

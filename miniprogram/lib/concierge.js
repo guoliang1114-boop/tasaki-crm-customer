@@ -1,4 +1,5 @@
 const { localData, request } = require('./transport');
+const { storeNavigation, defaultStoreLocation } = require('./appointment-rows');
 
 const categories = [
   { id: 'all', name: '全部' },
@@ -27,6 +28,8 @@ const demoAdvisor = {
   specialties: ['珍珠鉴赏', '婚嫁定制', '中文 / English'],
   address: '上海市静安区南京西路 1266 号恒隆广场 1 层',
   hours: '10:00–22:00',
+  store_latitude: 31.2286,
+  store_longitude: 121.4553,
 };
 
 function httpsUrl(value) {
@@ -75,6 +78,8 @@ async function getAdvisor() {
   const { advisor } = localData ? { advisor: demoAdvisor } : await request('/api/customer/advisor/');
   if (!advisor) return null;
   const url = httpsUrl(advisor.wecom_url);
+  const storeLocation = storeNavigation({ latitude: advisor.store_latitude, longitude: advisor.store_longitude });
+  const navigation = storeLocation || (advisor.store || advisor.address ? defaultStoreLocation : null);
   return {
     name: advisor.name,
     wecomAdded: typeof advisor.wecom_added === 'boolean' ? advisor.wecom_added : null,
@@ -82,6 +87,9 @@ async function getAdvisor() {
     role: ['客户顾问', advisor.store].filter(Boolean).join(' · '),
     storeName: advisor.store || '',
     phone: publishedPhone(advisor.store_phone || advisor.phone),
+    latitude: navigation ? navigation.latitude : null,
+    longitude: navigation ? navigation.longitude : null,
+    canNavigate: Boolean(navigation),
     greeting: advisor.greeting || '',
     specialties: Array.isArray(advisor.specialties) ? advisor.specialties : [],
     address: advisor.address || '',

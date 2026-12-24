@@ -17,13 +17,25 @@
     <view wx:elif="{{advisor.added}}" class="contact-note">您已添加顾问企业微信。</view>
     <view wx:else class="contact-note">{{advisor.contactUrl?'暂无二维码，请使用企业微信链接添加顾问。':contactError || '顾问二维码暂时无法加载，请重新获取。'}}</view>
   </view>
-  <view class="store-details" wx:if="{{advisor.address || advisor.phone || advisor.hours}}">
-    <image class="icon" src="/assets/v2/location.svg"/>
-    <view class="address">{{advisor.address}}
-      <view class="store-hours">
-        <text class="meta" wx:if="{{advisor.hours}}">营业时间 {{advisor.hours}}</text>
-        <button class="link" wx:if="{{advisor.phone}}" bindtap="callStore">致电门店</button>
+  <view class="store-card" wx:if="{{advisor.address || advisor.phone || advisor.hours || advisor.canNavigate}}">
+    <view class="store-head">
+      <image class="store-icon" src="/assets/v2/location.svg"/>
+      <view class="store-head-text">
+        <view class="store-name" wx:if="{{advisor.storeName}}">{{advisor.storeName}}</view>
+        <view class="store-address" wx:if="{{advisor.address}}">{{advisor.address}}</view>
       </view>
+    </view>
+    <view class="store-meta" wx:if="{{advisor.hours}}">营业时间 {{advisor.hours}}</view>
+    <view class="store-actions" wx:if="{{advisor.phone || advisor.canNavigate}}">
+      <button class="store-action" wx:if="{{advisor.phone}}" bindtap="callStore">
+        <image class="action-icon" src="/assets/v2/phone.svg"/>
+        <text class="action-label">致电门店</text>
+      </button>
+      <view class="action-divider" wx:if="{{advisor.phone && advisor.canNavigate}}"></view>
+      <button class="store-action" wx:if="{{advisor.canNavigate}}" bindtap="navigateStore">
+        <image class="action-icon" src="/assets/v2/location.svg"/>
+        <text class="action-label">门店导航</text>
+      </button>
     </view>
   </view>
   <view class="actions bottom">

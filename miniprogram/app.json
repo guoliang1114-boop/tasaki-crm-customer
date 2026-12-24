@@ -13,6 +13,7 @@
     "pages/deactivate/index",
     "pages/invite/index",
     "pages/friend-invite/index",
+    "pages/event/friend/index",
     "pages/checkin/index",
     "pages/subscribe/index",
     "pages/works/index",

@@ -3,7 +3,6 @@
 const { getMember, isBound } = require('./membership');
 const { activeGifts, listGifts } = require('./gifts');
 const { listAppointments } = require('./booking');
-const { loadInvitations } = require('./events');
 const { visibleItems } = require('./appointment-rows');
 const { localData, request } = require('./transport');
 const { read, write } = require('./storage');
@@ -51,12 +50,11 @@ async function withdrawClosureRequest() {
 }
 
 async function loadDeactivationSummary() {
-  const [closure, member, gifts, services, invitations] = await Promise.allSettled([
+  const [closure, member, gifts, services] = await Promise.allSettled([
     loadClosure(),
     getMember(),
     listGifts(),
     listAppointments(),
-    loadInvitations(),
   ]);
   if (closure.status === 'rejected') throw closure.reason;
   if (member.status === 'rejected') throw member.reason;
@@ -74,7 +72,6 @@ async function loadDeactivationSummary() {
     : [];
   const upcoming = visibleItems(
     services.status === 'fulfilled' ? services.value : [],
-    invitations.status === 'fulfilled' ? invitations.value : [],
     'upcoming',
   ).slice(0, 4).map((item) => ({
     key: item.key,

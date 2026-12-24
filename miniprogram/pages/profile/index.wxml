@@ -4,7 +4,7 @@
 <view wx:if="{{!loading && editable}}" class="block">
   <view class="field">姓名<input value="{{name}}" maxlength="32" bindinput="changeName" disabled="{{saving}}"/></view>
   <view class="field" wx:if="{{member.phone_masked}}">手机号<view class="fixed">{{member.phone_masked}} · 已验证</view></view>
-  <view class="field">生日<picker mode="date" start="1900-01-01" end="{{today}}" value="{{birthday}}" bindchange="changeBirthday" disabled="{{saving}}"><view class="fixed">{{birthday || '请选择生日'}}</view></picker></view>
+  <view class="field">生日<view class="fixed" wx:if="{{birthdayLocked}}">{{birthday}}</view><picker wx:else mode="date" start="1900-01-01" end="{{today}}" value="{{birthday}}" bindchange="changeBirthday" disabled="{{saving}}"><view class="fixed">{{birthday || '请选择生日'}}</view></picker></view>
   <view class="field" wx:if="{{member.store.name}}">归属精品店<view class="fixed">{{member.store.name}}</view></view>
   <view class="h3" id="anniversary">纪念日</view><view class="fine">我们会在这些日子前为您准备心意</view>
   <button class="row" wx:for="{{anniversaries}}" wx:key="id" data-index="{{index}}" bindtap="editDay">

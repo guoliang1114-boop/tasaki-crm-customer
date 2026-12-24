@@ -107,14 +107,16 @@ test('saving the poster keeps the invitation scene with or without an API image'
       if (format === 'poster') posterImages.push(codeImage);
       return format;
     }, async (url, options) => {
-      requests.push([url, options.method, options.data.page]);
+      requests.push([url, options.method, { ...options.data }]);
       return { scene: 'exampleScene1234', image };
     });
     page.setInvitation(open);
     await page.shareFriends();
     assert.equal(requests.length, 0);
     await page.makePoster();
-    assert.deepEqual(requests, [['/api/customer/invitations/42/friend-code/', 'POST', 'pages/friend-invite/index']]);
+    assert.deepEqual(requests, [[
+      '/api/customer/invitations/42/friend-code/', 'POST', { page: 'pages/friend-invite/index', env_version: 'trial' },
+    ]]);
     assert.deepEqual(posterImages, [image]);
     assert.equal(page.data.poster, 'poster');
     assert.equal(page.data.posterScene, 'exampleScene1234');

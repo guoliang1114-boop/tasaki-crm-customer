@@ -1,5 +1,5 @@
 {
-  "appid": "wx3d6a9ab2344302d8",
+  "appid": "wxb61580d49d4cb259",
   "projectname": "TASAKI 会员小程序",
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
@@ -25,5 +25,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "isGameTourist": false
 }

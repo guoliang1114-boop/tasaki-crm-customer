@@ -1,6 +1,6 @@
 # TASAKI 会员小程序
 
-简体中文原生微信小程序，包含会员首页、手机号与验证码入会、会员码、活动邀请与签到、作品档案、服务预约、顾问和个人设置。
+简体中文原生微信小程序，包含会员首页、手机号与短信验证码注册、微信登录、会员码、活动邀请与签到、作品档案、服务预约、顾问和个人设置。
 
 ## 本地预览
 
@@ -25,11 +25,12 @@
 - 部署相邻 `tasaki-crm` 仓库的 Django 后端并运行数据库迁移。参见该仓库 README 的「会员小程序接口」。
 - `GET /api/customer/gifts/` 返回本人礼品与历史记录，SA 安排后即返回 `waiting`。旧 `POST /api/customer/gifts/<id>/confirm/` 仅保留兼容响应，不再写确认时间；新小程序不调用。历史 `confirmed_at` 原样保留，本轮无需新增或执行迁移。
 - 在微信公众平台填写用户隐私保护指引，并在 CRM 发布正式隐私协议。
-- 小程序使用 `POST /api/customer/auth/wechat/` 换取会话，再通过 `GET /api/customer/me/` 读取会员档案。入会通过 `POST /api/customer/phone/code/` 获取验证码，再向 `POST /api/customer/join/` 提交手机号、验证码、隐私协议版本、姓名和生日。已绑定档案缺少姓名或生日时通过 `PATCH /api/customer/profile/` 补全。
-- 注册验证码由 CRM 校验。小程序根据接口结果显示状态和错误提示。短信适配约定见 CRM 后端 README。
+- 小程序使用 `POST /api/customer/auth/wechat/` 换取会话，再通过 `GET /api/customer/me/` 读取会员档案。登录注册合并为一个入口：已绑定档案的微信直接登录；Union ID 命中品牌其他小程序档案的客户通过 `POST /api/customer/join/recognized/` 确认隐私协议后直接登录；其余进入注册表单。
+- 注册表单使用 `POST /api/customer/phone/code/` 获取短信验证码，再向 `POST /api/customer/join/` 提交手机号、验证码、隐私协议版本、姓名和生日。短信发送与校验由 CRM 处理。已绑定档案可在个人资料页通过 `PATCH /api/customer/profile/` 修改姓名；生日仅可填写一次，设置后只读展示，如需更正请联系门店。
 - 在 `miniprogram/lib/config.js` 填写 HTTPS API 源地址，包含协议和域名。请求会使用 `/api/customer/` 路径。AppSecret 通过后端的环境变量配置。
-- 手机号核验后，CRM 会绑定已有客户档案或创建新档案。若返回建档中，点「重新加载」查询状态。
+- 提交注册后，CRM 会绑定已有客户档案或创建新档案。若返回建档中，点「重新加载」查询状态。
 - 「预约 → 历史 → 全部门店服务记录」通过 `GET /api/customer/services/` 查询。作品页按 `work_id` 关联该接口的服务记录，最近保养读取 `GET /api/customer/works/` 的 `last_service`。
+- 即将到来的预约在没有可联系顾问时显示「联系门店」，点击弹出底部弹层展示门店名、地址、营业时间，并提供「拨打电话」和「导航」。地址与营业时间优先取 `GET /api/customer/appointments/` 返回的 `store_address`、`store_hours`，缺失时回退到 `GET /api/customer/booking/options/` 的门店卡片。预约和专属顾问的门店导航均调用 `wx.openLocation`，优先使用接口返回的完整坐标。预约可回退到门店卡片的完整坐标，各来源均缺少完整坐标时使用默认纬度 `22.542430`、经度 `114.105728`。
 - 活动开始前可以回执，携伴一并占用活动席位。确认出席的受邀人可在活动当天出示 60 秒动态码。门店扫码客户端接入后，调用 CRM 签到核销接口。
 - 线上的作品档案来自客户购买记录，预约仅显示 CRM 已开放的门店时段。顾问名片读取 CRM 分配的顾问与配置的企业微信二维码。没有对应数据时会显示空状态。
 - 「注销账号」入口在个人资料页底部，通过 `GET /api/customer/closure/`、`POST /api/customer/closure/`、`DELETE /api/customer/closure/` 提交申请与撤回；管理员在 15 天内执行，处理前账号照常使用。待处理权益清单复用礼品、预约与邀请接口，仅作告知、不设门槛。接口约定见 `docs/会员小程序接口清单.md` 3.6，企微 / PC 端的申请状态由后端同步。

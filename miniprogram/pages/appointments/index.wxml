@@ -8,8 +8,7 @@
   </view>
   <view class="cards">
     <button wx:if="{{tab==='history'}}" class="between all-records" bindtap="showRecords">全部门店服务记录<image class="arrow" src="/assets/v2/right.svg"/></button>
-    <button class="error" wx:if="{{eventError}}" bindtap="load">{{eventError}}重试</button>
-    <view wx:if="{{!items.length && !eventError}}" class="appointments-empty">
+    <view wx:if="{{!items.length}}" class="appointments-empty">
       <template is="jewel"/>
       暂无预约
     </view>
@@ -20,10 +19,9 @@
         <button wx:if="{{item.canEdit}}" class="cancel-service" data-index="{{index}}" bindtap="askCancel">取消预约</button>
       </view>
       <view class="small">{{item.when}}<view>{{item.where}}</view></view>
-      <view class="actions" wx:if="{{item.primaryLabel || item.canEdit || item.replyUrl}}">
-        <button wx:if="{{item.storePhone}}" class="cta" data-id="{{item.id}}" bindtap="callStore">{{item.primaryLabel}}</button>
+      <view class="actions" wx:if="{{item.primaryLabel || item.canEdit}}">
+        <button wx:if="{{item.canContactStore}}" class="cta" data-id="{{item.id}}" bindtap="openStoreContact">{{item.primaryLabel}}</button>
         <navigator wx:elif="{{item.primaryLabel}}" class="cta" url="{{item.primaryUrl}}">{{item.primaryLabel}}</navigator>
-        <navigator wx:if="{{item.replyUrl}}" class="cta clear" url="{{item.replyUrl}}">修改回执</navigator>
         <navigator wx:if="{{item.canEdit}}" class="cta clear" url="/pages/booking/index?id={{item.id}}">改期</navigator>
       </view>
     </view>
@@ -33,6 +31,19 @@
 <member-sheet wx:if="{{sheet==='records'}}" title="全部门店服务记录" bindclose="closeSheet">
   <button wx:if="{{recordError}}" class="error" bindtap="load">{{recordError}}重试</button>
   <template wx:else is="records" data="{{rows:serviceRecords,all:true}}"/>
+</member-sheet>
+<member-sheet wx:if="{{sheet==='store' && storeContact}}" title="联系门店" bindclose="closeSheet">
+  <view class="store-name">{{storeContact.name}}</view>
+  <view class="store-address" wx:if="{{storeContact.address}}">
+    <image class="store-pin" src="/assets/v2/location.svg"/>
+    <text>{{storeContact.address}}</text>
+  </view>
+  <view class="small" wx:if="{{storeContact.hours}}">营业时间 {{storeContact.hours}}</view>
+  <view class="fine" wx:if="{{!storeContact.address}}">暂未提供门店地址，可致电门店咨询。</view>
+  <view class="store-actions" wx:if="{{storeContact.phone || storeContact.canNavigate}}">
+    <button class="cta" wx:if="{{storeContact.phone}}" bindtap="dialStore">拨打电话</button>
+    <button class="cta clear" wx:if="{{storeContact.canNavigate}}" bindtap="navigateStore">导航</button>
+  </view>
 </member-sheet>
 <member-sheet wx:if="{{sheet==='cancel'}}" title="取消预约" bindclose="closeSheet" busy="{{!!cancelling}}">
   <view>{{selected.title}}</view><view class="small">{{selected.when}} · {{selected.place}}</view>

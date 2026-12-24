@@ -26,7 +26,7 @@
     <view class="consequence-item" wx:for="{{consequences}}" wx:key="*this">{{item}}</view>
   </view>
   <view class="asset-box">
-    <view class="asset-title">{{hasAssets?'注销前，请知悉以下待处理权益':'当前没有待处理的权益'}}</view>
+    <view class="asset-title">{{hasAssets?'注销前，请确认以下待处理事项':'当前没有待处理事项'}}</view>
     <view class="asset-row" wx:for="{{gifts}}" wx:key="id">
       <image class="asset-icon" src="/assets/v2/gift-gold.svg"/>
       <view class="asset-text">{{item.name}}<text class="meta">{{item.deadline}}</text></view>

@@ -39,7 +39,7 @@
       </view>
       <view class="info"><text>回复截止</text>{{invitation.deadline}}</view>
       <button class="cta" bindtap="submitReply" disabled="{{saving}}" loading="{{saving}}">确认回执</button>
-      <view class="fine center">确认出席后，活动当天可在邀请函或「预约」中查看签到码</view>
+      <view class="fine center">确认出席后，活动当天可在邀请函或「活动」中查看签到码</view>
     </block>
     <view class="pass-entry" wx:if="{{!editingReply && !invitation.ended && invitation.status==='confirmed' && invitation.companion_limit && !invitation.is_companion}}">
       <view class="between">
@@ -64,7 +64,7 @@
   <block wx:if="{{invitation.status==='confirmed'}}">
     <button wx:if="{{invitation.can_check_in}}" class="cta receipt-code" bindtap="showCode">出示签到码</button>
     <button wx:if="{{canInvite || friendsFull}}" class="cta" bindtap="shareFriends">邀请好友同行</button>
-    <navigator class="cta clear" url="/pages/appointments/index" open-type="switchTab">查看我的预约</navigator>
+    <navigator class="cta clear" url="/pages/events/index" open-type="switchTab">查看我的活动</navigator>
   </block>
   <navigator wx:else class="cta" url="/pages/events/index" open-type="switchTab">返回活动</navigator>
 </member-sheet>

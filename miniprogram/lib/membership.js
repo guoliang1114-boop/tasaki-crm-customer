@@ -96,6 +96,17 @@ async function enrollWithPhone(phone, code, policyVersion, { profile } = {}) {
   return member;
 }
 
+// A customer known from another of the brand's mini-programs (same unionid) signs in with consent only.
+async function joinRecognized(policyVersion) {
+  if (!policyVersion) throw new Error('请阅读并同意隐私说明。');
+  const member = localData
+    ? demoMember()
+    : await request('/api/customer/join/recognized/', { method: 'POST', data: { policy_version: policyVersion } });
+  if (isBound(member) || member.status === 'pending') setSignedOut(false);
+  if (isBound(member)) rememberMemberIdentity(member.wechat_identity_id);
+  return member;
+}
+
 function maskPhone(phone) {
   if (phone.length < 8) return '****' + (phone.length < 5 ? '' : phone.slice(-2));
   return phone.slice(0, 3) + ' **** ' + phone.slice(-4);
@@ -182,6 +193,9 @@ async function saveProfile(profile) {
   if (!localData) return request('/api/customer/profile/', { method: 'PATCH', data: profile });
   const member = demoMember();
   if (isSignedOut() || !isBound(member)) throw new Error('请先登录会员账号。');
+  if (member.birthday && profile.birthday !== undefined && profile.birthday !== member.birthday) {
+    throw Object.assign(new Error('生日设置后不可修改，如需更正请联系门店。'), { code: 'birthday_locked' });
+  }
   return writePreview(key, { ...member, ...profile });
 }
 
@@ -234,4 +248,4 @@ function dateToday() {
   return today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
 }
 
-module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getMember, getPrivacyPolicy, getSubscriptionTemplates, isBound, logoutMember, preferenceLabels, requestSubscriptionAuth, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };
+module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getMember, getPrivacyPolicy, getSubscriptionTemplates, isBound, joinRecognized, logoutMember, preferenceLabels, requestSubscriptionAuth, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };

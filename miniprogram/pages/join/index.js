@@ -1,4 +1,4 @@
-const { getPrivacyPolicy, isBound, signInWithWechat } = require('../../lib/membership');
+const { getPrivacyPolicy, isBound, joinRecognized, signInWithWechat } = require('../../lib/membership');
 const { openWechatPrivacyContract } = require('../../lib/wechat-consent');
 const { dirty, leave, back, formNavigation } = require('../../lib/form-navigation');
 Page({
@@ -49,29 +49,42 @@ Page({
       wx.showToast({ title: error.message, icon: 'none' });
     }
   },
-  async signIn() {
+  signIn() {
+    return this.signInWithIdentity(false);
+  },
+  retryPending() {
+    return this.signInWithIdentity(true);
+  },
+  async signInWithIdentity(skipAgreement) {
     if (this.data.busy) return;
+    if (!skipAgreement && !this.data.agreed) return this.setData({ error: '请阅读并同意协议' });
     this.setData({ busy: true, error: '' });
     try {
       const member = await signInWithWechat();
       if (isBound(member)) return this.finish();
       if (member.status === 'pending') return this.pendingAccount();
+      if (member.recognized) {
+        const bound = await joinRecognized(this.data.policy.version);
+        if (isBound(bound)) return this.finish();
+        if (bound.status === 'pending') return this.pendingAccount();
+      }
       this.register();
-      wx.showToast({ title: '当前微信尚未绑定，请先注册', icon: 'none' });
     } catch (error) {
+      if (error.code === 'privacy_version_changed') return this.reviewUpdatedPolicy();
+      if (error.code === 'consumer_not_recognized') return this.register();
       this.setData({ error: error.message || '微信登录失败，请重新登录' });
     } finally {
       this.setData({ busy: false });
     }
   },
   register() {
-    this.setData({ register: true, pending: false, agreed: false, error: '' });
+    this.setData({ register: true, pending: false, error: '' });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   welcome() {
     if (this.data.privacyOnly) return back();
     leave(this, () => {
-      this.setData({ register: false, pending: false, error: '', agreed: false });
+      this.setData({ register: false, pending: false, error: '' });
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     });
   },

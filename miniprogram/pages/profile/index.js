@@ -20,6 +20,7 @@ function profileData(member) {
     member: displayMember(member),
     name: member.name || '',
     birthday,
+    birthdayLocked: !!birthday,
     preferences,
     preferenceOptions: [...new Set([...preferenceLabels, ...preferences])].map((label) => ({
       label,
@@ -41,6 +42,7 @@ Page({
     today: '',
     name: '',
     birthday: '',
+    birthdayLocked: false,
     preferences: [],
     preferenceOptions: [],
     anniversaries: [],
@@ -85,6 +87,7 @@ Page({
   },
 
   changeBirthday(event) {
+    if (this.data.birthdayLocked) return;
     dirty(this);
     const birthday = event.detail.value;
     this.setData({ birthday, saveError: '' });

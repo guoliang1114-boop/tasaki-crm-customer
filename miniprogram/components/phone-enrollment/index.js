@@ -1,16 +1,14 @@
 const { localData } = require('../../lib/transport');
 const { dateToday, enrollWithPhone, saveProfile, sendPhoneCode } = require('../../lib/membership');
 
-// 演示模式：后端短信接口不稳定（503 / 未配置）时，用本地假倒计时替代真实发送，点击即触发。
-// 恢复真实短信：把 DEMO_SMS_COUNTDOWN 改为 false 即可，原有接口逻辑完整保留。
-const DEMO_SMS_COUNTDOWN = true;
-const DEMO_RESEND_SECONDS = 60;
-
 Component({
   options: { styleIsolation: 'apply-shared' },
   observers: {
     'busy,sending'(busy, sending) {
       this.triggerEvent('busy', { locked: busy || sending });
+    },
+    agreed(agreed) {
+      if (agreed && this.data.error === '请阅读并同意协议') this.setData({ error: '' });
     },
   },
   properties: {
@@ -53,12 +51,8 @@ Component({
       const { sending, agreed, phone, busy, resendSeconds } = this.data;
       if (!agreed) return this.setData({ error: '请阅读并同意协议' });
       if (sending || busy || resendSeconds || this.data.profilePending) return;
-      if (DEMO_SMS_COUNTDOWN) {
-        this.setData({ error: '', notice: '验证码已发送，请查收短信。（演示）' });
-        this.startCountdown(DEMO_RESEND_SECONDS);
-        return;
-      }
-      if (localData) return this.setData({ notice: '本机测试验证码 6666' });
+      if (!phone.trim()) return this.setData({ error: '请输入手机号。', notice: '' });
+      if (localData) return this.setData({ error: '', notice: '本机测试验证码 6666' });
       this.setData({ sending: true, error: '', notice: '' });
       try {
         const result = await sendPhoneCode(phone);

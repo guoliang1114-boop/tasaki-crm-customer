@@ -15,7 +15,7 @@ function allowsLocalData() {
 const localData = useLocalEnrollmentPreview && allowsLocalData();
 const configured = !localData && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin);
 const sessionKey = localData ? 'preview-member-signed-out' : 'crm-member-signed-out';
-const signInPaths = new Set(['/api/customer/join/', '/api/customer/phone/code/']);
+const signInPaths = new Set(['/api/customer/join/', '/api/customer/join/recognized/', '/api/customer/phone/code/']);
 const messages = {
   wechat_not_configured: '会员服务正在准备中。',
   wechat_unavailable: '微信服务暂时不可用，请稍后重试。',
@@ -35,9 +35,11 @@ const messages = {
   wechat_token_unavailable: '微信服务暂时不可用，请稍后重试。',
   privacy_version_changed: '隐私政策已更新，请重新阅读并确认。',
   privacy_not_published: '会员协议正在准备中。',
+  consumer_not_recognized: '未找到已注册的会员档案，请完成注册。',
   consumer_identity_conflict: '这份档案的微信关联需要门店核实。',
   consumer_phone_conflict: '该手机号关联的档案需要门店核实。',
   consumer_membership_required: '请先完成手机号核验与隐私授权。',
+  birthday_locked: '生日设置后不可修改，如需更正请联系门店。',
   gift_unavailable: '礼品状态已更新，请刷新后查看。',
   capacity_reached: '活动余位不足，请调整携伴人数后重试。',
   event_link_invalid: '邀请已失效，请联系邀请人。',

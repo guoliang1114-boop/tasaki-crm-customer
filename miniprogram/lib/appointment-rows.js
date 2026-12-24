@@ -1,5 +1,7 @@
-const { formatStart } = require('./events');
 const { chinaDate, bookingTime } = require('./booking');
+
+const defaultStoreLocation = { latitude: 22.542430, longitude: 114.105728 };
+
 function serviceTime(startsAt, upcoming) {
   const timestamp = Date.parse(startsAt);
   if (!Number.isFinite(timestamp)) return '待公布';
@@ -7,12 +9,40 @@ function serviceTime(startsAt, upcoming) {
   const prefix = upcoming && year === chinaDate().slice(0, 4) ? '' : year + ' 年 ';
   return prefix + Number(month) + ' 月 ' + Number(day) + ' 日' + (upcoming ? '　' + bookingTime(startsAt) : '');
 }
-function serviceRow(item, now) {
+
+function normalizePhone(value) {
+  const phone = typeof value === 'string' ? value.replace(/[\s()-]/g, '') : '';
+  return /^\+?\d{5,20}$/.test(phone) ? phone : '';
+}
+
+function cleanText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function coordinate(value, limit) {
+  const number = typeof value === 'string' && value.trim() ? Number(value) : value;
+  return typeof number === 'number' && Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
+}
+
+function storeNavigation(store) {
+  if (!store) return null;
+  const latitude = coordinate(store.latitude, 90);
+  const longitude = coordinate(store.longitude, 180);
+  return latitude !== null && longitude !== null ? { latitude, longitude } : null;
+}
+
+function serviceRow(item, now, stores) {
   const timestamp = Date.parse(item.starts_at);
   const upcoming = item.status === 'confirmed' && timestamp > now;
   const advisorAvailable = upcoming && item.can_contact_advisor === true;
-  const phone = typeof item.store_phone === 'string' ? item.store_phone.replace(/[\s()-]/g, '') : '';
-  const storePhone = upcoming && !advisorAvailable && /^\+?\d{5,20}$/.test(phone) ? phone : '';
+  const store = stores[item.store] || {};
+  const contactable = upcoming && !advisorAvailable;
+  const phone = contactable ? normalizePhone(item.store_phone) || normalizePhone(store.phone) : '';
+  const address = contactable ? cleanText(item.store_address) || cleanText(store.address) : '';
+  const hours = contactable ? cleanText(item.store_hours) || cleanText(store.hours) : '';
+  const storeLocation = storeNavigation({ latitude: item.store_latitude, longitude: item.store_longitude }) || storeNavigation(store);
+  const canContactStore = Boolean(contactable && (phone || address || storeLocation));
+  const navigation = canContactStore ? storeLocation || defaultStoreLocation : null;
   return {
     ...item,
     key: 'service-' + item.id,
@@ -25,51 +55,27 @@ function serviceRow(item, now) {
     statusLabel: upcoming ? '已确认' : { completed: '已完成', cancelled: '已取消' }[item.status] || '已过预约时间',
     upcoming,
     timestamp,
-    primaryLabel: advisorAvailable ? '联系顾问' : storePhone ? '致电门店' : '',
+    primaryLabel: advisorAvailable ? '联系顾问' : canContactStore ? '联系门店' : '',
     primaryUrl: advisorAvailable ? '/pages/advisor/index' : '',
-    storePhone,
+    canContactStore,
+    storePhone: phone,
+    storeAddress: address,
+    storeHours: hours,
+    storeLatitude: navigation?.latitude ?? null,
+    storeLongitude: navigation?.longitude ?? null,
+    storeCanNavigate: Boolean(navigation),
     canEdit: upcoming && item.can_change === true,
   };
 }
 
-function eventRow(item, now) {
-  const timestamp = Date.parse(item.starts_at);
-  const active = item.status === 'confirmed' && !['closed', 'cancelled', 'completed'].includes(item.event_status);
-  const checkInOpen =
-    active && item.can_check_in === true && Number.isFinite(timestamp) && chinaDate(timestamp) === chinaDate(now);
-  const upcoming = active && (timestamp > now || checkInOpen);
-  const canReply = upcoming && timestamp > now && item.can_respond === true;
-  const detailUrl = item.is_companion ? `/pages/friend-invite/index?pass=${item.id}` : `/pages/invite/index?id=${item.id}`;
-  const count = (item.companion_count || 0) + (item.links?.registered_companions || 0);
-  const companions = count ? ' · 携伴 ' + count + ' 位' : '';
-  const previewWhen = formatStart(item.starts_at, !upcoming);
-  return {
-    key: 'event-' + item.id,
-    type: 'event',
-    place: item.store,
-    label: upcoming ? 'PRIVATE VIEWING' : 'EVENT',
-    title: item.title,
-    previewWhen,
-    when: previewWhen + companions,
-    where: item.store,
-    statusLabel: upcoming ? '已确认' : { attended: '已出席', no_show: '未出席' }[item.status] || '活动已结束',
-    upcoming,
-    timestamp,
-    primaryLabel: upcoming ? (checkInOpen ? '查看签到码' : '查看活动') : '',
-    primaryUrl: checkInOpen ? `/pages/checkin/index?id=${item.id}` : detailUrl,
-    replyUrl: canReply ? detailUrl + '&reply=1' : '',
-  };
-}
-
-function visibleItems(services, invitations, tab) {
+function visibleItems(services, tab, stores) {
   const now = Date.now();
   const upcoming = tab === 'upcoming';
-  const confirmedEvents = invitations.filter((item) => ['confirmed', 'attended', 'no_show'].includes(item.status));
+  const storeMap = Array.isArray(stores) ? Object.fromEntries(stores.map((store) => [store.id, store])) : stores || {};
   return services
-    .map((item) => serviceRow(item, now))
-    .concat(confirmedEvents.map((item) => eventRow(item, now)))
+    .map((item) => serviceRow(item, now, storeMap))
     .filter((item) => item.upcoming === upcoming)
     .sort((first, second) => (upcoming ? first.timestamp - second.timestamp : second.timestamp - first.timestamp));
 }
 
-module.exports = { visibleItems };
+module.exports = { visibleItems, storeNavigation, defaultStoreLocation };

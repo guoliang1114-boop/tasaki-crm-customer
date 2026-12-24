@@ -11,7 +11,7 @@
   <ring-loading wx:if="{{loading}}" text="正在载入…" />
   <view class="blank" wx:elif="{{needsJoin}}">
     请登录会员账号后继续。
-    <navigator url="/pages/join/index" class="cta">微信登录</navigator>
+    <navigator url="/pages/join/index" class="cta">注册 / 登录</navigator>
   </view>
   <view class="blank" wx:elif="{{error}}">{{error}}<button class="cta clear" bindtap="load">重新加载</button></view>
   <view wx:elif="{{empty}}" class="blank">{{empty}}</view>

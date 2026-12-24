@@ -2,7 +2,7 @@ const { request } = require('../../lib/transport');
 const { defaultEventCover, formatStart, invitationView, loadGuestPasses } = require('../../lib/events');
 
 const messages = {
-  confirmed: ['已确认出席', '活动当天可在「预约」中出示您的签到码。'],
+  confirmed: ['已确认出席', '活动当天可在「活动」中出示您的签到码。'],
   attended: ['您已完成签到', ''],
   withdrawn: ['您已取消参加', '其他人的报名不受影响。'],
   declined: ['已婉拒邀请', '您的回复已告知邀请人。'],

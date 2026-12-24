@@ -20,7 +20,7 @@
   <view wx:elif="{{!bound}}" class="member-status">
     <view wx:if="{{status === 'pending'}}">请继续注册并填写姓名和生日。</view>
     <view wx:else>授权手机号后，即可查看会员礼遇、活动邀请和服务预约。</view>
-    <navigator url="{{status === 'pending' ? '/pages/join/index?mode=join' : '/pages/join/index'}}" class="action action-primary">{{status === 'pending' ? '继续注册' : '登录或注册'}}</navigator>
+    <navigator url="{{status === 'pending' ? '/pages/join/index?mode=join' : '/pages/join/index'}}" class="action action-primary">{{status === 'pending' ? '继续注册' : '注册 / 登录'}}</navigator>
   </view>
   <block wx:else>
     <navigator class="invitation-entry" url="/pages/invite/index">

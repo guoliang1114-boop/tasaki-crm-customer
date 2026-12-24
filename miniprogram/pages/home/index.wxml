@@ -11,7 +11,7 @@
 <view wx:else class="brand-page">
   <template is="jewel"/>
   <view class="inset">
-    <navigator wx:if="{{!bound}}" url="/pages/join/index" class="cta clear">登录或注册</navigator>
+    <navigator wx:if="{{!bound}}" url="/pages/join/index" class="cta clear">注册 / 登录</navigator>
     <block wx:else>
       <view class="greeting center">
         <view class="eyebrow">TASAKI MEMBER</view>

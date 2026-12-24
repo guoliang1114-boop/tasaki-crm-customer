@@ -5,7 +5,7 @@
 <view wx:elif="{{pending}}" class="blank">
   正在创建账户，请稍后再试。
   <view class="error" wx:if="{{error}}">{{error}}</view>
-  <button class="cta clear" loading="{{busy}}" disabled="{{busy}}" bindtap="signIn">重新加载</button>
+  <button class="cta clear" loading="{{busy}}" disabled="{{busy}}" bindtap="retryPending">重新加载</button>
 </view>
 <view wx:elif="{{privacyOnly}}" class="block"><text selectable>{{policy.body}}</text></view>
 <view wx:else class="{{register?'register':'welcome'}}">
@@ -21,12 +21,12 @@
         <view><image src="/assets/v2/calendar.svg"/>品牌活动邀请</view>
         <view><image src="/assets/v2/shield.svg"/>珠宝保养与售后服务预约</view>
       </view>
-      <view class="error" wx:if="{{error}}">{{error}}</view>
-      <button class="cta" disabled="{{busy}}" loading="{{busy}}" bindtap="signIn"><image src="/assets/v2/wechat.svg"/>微信登录</button>
-      <button class="cta clear" disabled="{{busy}}" bindtap="register">手机号注册</button>
-      <view class="center">
-        <view class="fine">登录前请阅读<template is="agreement-links"/></view>
+      <view class="agree">
+        <view class="check {{agreed?'checked':''}}" role="checkbox" aria-label="同意隐私政策、小程序隐私保护指引和会员条款" aria-checked="{{agreed}}" bindtap="changeAgreement">{{agreed?'✓':''}}</view>
+        <view><text bindtap="changeAgreement">已阅读并同意</text><template is="agreement-links"/>。<view>同意 TASAKI 处理我的手机号用于会员服务。</view></view>
       </view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="cta" disabled="{{busy}}" loading="{{busy}}" bindtap="signIn">注册 / 登录</button>
     </view>
     <block wx:else>
       <phone-enrollment policy-version="{{policy.version}}" agreed="{{agreed}}" bind:joined="completeJoin" bind:pending="pendingAccount" bind:policychange="reviewUpdatedPolicy" bind:edited="markDirty" bind:busy="lock">
@@ -36,9 +36,6 @@
         </view>
         <view class="error" wx:if="{{error}}">{{error}}</view>
       </phone-enrollment>
-      <view class="center">
-        <view class="footnote">已有账户？<button class="link" bindtap="welcome">微信登录</button></view>
-      </view>
     </block>
   </view>
 </view>

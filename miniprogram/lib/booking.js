@@ -4,8 +4,8 @@ const { readPreview, writePreview } = require('./storage');
 const appointmentsPath = '/api/customer/appointments/';
 const demoStorage = 'service-appointments';
 const demoStores = [
-  { id: 1, name: '上海恒隆广场精品店' },
-  { id: 2, name: '上海国金中心精品店' },
+  { id: 1, name: '上海恒隆广场精品店', address: '上海市静安区南京西路 1266 号', phone: '02162881266', hours: '10:00–22:00', latitude: 31.2286, longitude: 121.4553 },
+  { id: 2, name: '上海国金中心精品店', address: '上海市浦东新区世纪大道 8 号', phone: '02150121866', hours: '10:00–22:00', latitude: 31.2365, longitude: 121.5018 },
 ];
 const demoServices = [
   { id: 'visit', name: '到店鉴赏' },
@@ -56,6 +56,11 @@ function demoAppointment(id, service, store, day, index, values = {}) {
     service_name: demoServices.find((option) => option.id === service).name,
     store: store.id,
     store_name: store.name,
+    store_phone: store.phone,
+    store_address: store.address,
+    store_hours: store.hours,
+    store_latitude: store.latitude ?? null,
+    store_longitude: store.longitude ?? null,
     slot: demoSlotId(store.id, day, index),
     starts_at: day + 'T' + demoTimes[index] + ':00+08:00',
     status: 'confirmed',

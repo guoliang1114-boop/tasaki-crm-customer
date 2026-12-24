@@ -224,8 +224,9 @@ Page({
     this.setData({ drawing: true, shareError: '', posterScene: '' });
     try {
       const friendCode = await request('/api/customer/invitations/' + invitation.id + '/friend-code/', {
-        method: 'POST', data: { page: 'pages/friend-invite/index' },
+        method: 'POST', data: { page: 'pages/friend-invite/index', env_version: 'trial' },
       }).catch(() => null);
+      if (friendCode && !friendCode.image) console.warn('[friend-code] 小程序码生成失败', friendCode.image_error || 'unknown');
       const poster = await renderLetter(this, {
         ...invitation, host: this.data.memberName || invitation.host,
       }, 'poster', friendCode?.image);

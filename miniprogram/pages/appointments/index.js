@@ -1,8 +1,7 @@
 const { getMember, isBound } = require('../../lib/membership');
 const { localData } = require('../../lib/transport');
-const { visibleItems } = require('../../lib/appointment-rows');
-const { cancelAppointment, listAppointments } = require('../../lib/booking');
-const { loadInvitations } = require('../../lib/events');
+const { visibleItems, storeNavigation } = require('../../lib/appointment-rows');
+const { cancelAppointment, listAppointments, loadBookingOptions } = require('../../lib/booking');
 const { getServiceRecords } = require('../../lib/concierge');
 const { syncMemberTabBar, setTabSheet } = require('../../lib/member-tab');
 
@@ -16,6 +15,7 @@ Page({
     serviceRecords: [],
     cancelError: '',
     cancelling: null,
+    storeContact: null,
     items: [],
   },
 
@@ -51,24 +51,23 @@ Page({
   async load() {
     if (this.data.cancelling) return;
     const cycle = (this.loadCycle = (this.loadCycle || 0) + 1);
-    setTabSheet(this, '', { loading: true, needsJoin: false, error: '', recordError: '', serviceRecords: [] });
+    setTabSheet(this, '', { loading: true, needsJoin: false, error: '', recordError: '', serviceRecords: [], storeContact: null });
     try {
       if (localData && !isBound(await getMember())) {
         if (!this.closed && this.loadCycle === cycle) this.setData({ needsJoin: true, items: [] });
         return;
       }
-      const [appointments, invitations, records] = await Promise.allSettled([
+      const [appointments, records, options] = await Promise.allSettled([
         listAppointments(),
-        loadInvitations(),
         getServiceRecords(),
+        loadBookingOptions(),
       ]);
       if (this.closed || this.loadCycle !== cycle) return;
       this.services = appointments.value || [];
-      this.invitations = invitations.value || [];
+      this.storeCards = options.status === 'fulfilled' ? options.value?.stores || [] : [];
       this.setData({
         recordError: records.status === 'rejected' ? records.reason.message || '暂时无法读取门店服务记录。' : '',
         serviceRecords: records.value || [],
-        eventError: invitations.status === 'rejected' ? '活动预约暂时无法读取。' : '',
       });
       if (appointments.status === 'rejected') throw appointments.reason;
       this.updateItems();
@@ -87,7 +86,6 @@ Page({
   locateAppointment(cycle) {
     const key = this.targetKey;
     if (!key || this.closed || this.loadCycle !== cycle || this.data.error || this.data.needsJoin) return;
-    if (key.startsWith('event-') && this.data.eventError) return;
     const index = this.data.items.findIndex((item) => item.key === key);
     if (index <= 0) this.targetKey = null;
     if (index < 0) {
@@ -116,22 +114,50 @@ Page({
   },
 
   updateItems() {
-    this.setData({ items: visibleItems(this.services || [], this.invitations || [], this.data.tab) });
+    this.setData({ items: visibleItems(this.services || [], this.data.tab, this.storeCards || []) });
   },
 
-  callStore(event) {
+  openStoreContact(event) {
     const id = Number(event.currentTarget.dataset.id);
     const item = this.data.items.find((row) => row.type === 'service' && row.id === id);
-    if (item?.storePhone && item.timestamp > Date.now()) {
-      wx.makePhoneCall({ phoneNumber: item.storePhone });
-    }
+    if (!item?.canContactStore || !(item.timestamp > Date.now())) return;
+    setTabSheet(this, 'store', {
+      storeContact: {
+        name: item.store_name || item.place || '',
+        phone: item.storePhone || '',
+        address: item.storeAddress || '',
+        hours: item.storeHours || '',
+        latitude: item.storeLatitude,
+        longitude: item.storeLongitude,
+        canNavigate: item.storeCanNavigate === true,
+      },
+    });
+  },
+
+  dialStore() {
+    const phone = this.data.storeContact?.phone;
+    if (phone) wx.makePhoneCall({ phoneNumber: phone });
+  },
+
+  navigateStore() {
+    const store = this.data.storeContact;
+    const action = storeNavigation(store);
+    if (!action) return;
+    wx.openLocation({
+      latitude: action.latitude,
+      longitude: action.longitude,
+      name: store.name,
+      address: store.address,
+      scale: 16,
+      fail: () => wx.showToast({ title: '暂时无法打开地图', icon: 'none' }),
+    });
   },
 
   showRecords() {
     setTabSheet(this, 'records');
   },
   closeSheet() {
-    if (!this.data.cancelling) setTabSheet(this, '', { cancelError: '', selected: null });
+    if (!this.data.cancelling) setTabSheet(this, '', { cancelError: '', selected: null, storeContact: null });
   },
   askCancel({ currentTarget }) {
     setTabSheet(this, 'cancel', { selected: this.data.items[currentTarget.dataset.index], cancelError: '' });

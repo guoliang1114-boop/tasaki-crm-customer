@@ -447,7 +447,6 @@ button.add {
 .work-links button,
 .other-date,
 .cancel-service,
-.store-hours button,
 .pass-entry button,
 .footnote button {
   margin: 0;

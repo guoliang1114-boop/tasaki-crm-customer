@@ -58,33 +58,76 @@ page {
   background: #f7f7f7;
   color: #656565;
 }
-.store-details {
+.store-card {
   background: white;
+  margin: 16px 20px;
+  padding: 18px 20px 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+.store-head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin: 16px 20px;
-  padding: 18px 24px;
-  text-align: left;
+  gap: 10px;
 }
-.store-details .icon {
-  margin-top: 2px;
-  width: 20px;
-  height: 20px;
+.store-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
 }
-.address {
+.store-head-text {
   flex: 1;
+  min-width: 0;
 }
-.store-hours {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-top: 4px;
+.store-name {
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  line-height: 22px;
 }
-.store-hours .link {
+.store-address {
+  color: #696e6b;
+  font-size: 13px;
+  line-height: 20px;
+  margin-top: 2px;
+}
+.store-meta {
+  color: #737373;
   font-size: 12px;
+  line-height: 18px;
+  margin-top: 8px;
+  padding-left: 28px;
+}
+.store-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+.store-action {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 14px;
+  color: #292a29;
+}
+.action-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.action-label {
+  letter-spacing: 0.04em;
+}
+.action-divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: #e2e2e2;
 }
 .actions {
   gap: 12px;
@@ -113,11 +156,17 @@ page {
 }
 @media (max-width: 388px) {
   .paper,
-  .store-details {
+  .store-card {
     margin-left: 14px;
     margin-right: 14px;
+  }
+  .paper {
     padding-left: 14px;
     padding-right: 14px;
+  }
+  .store-card {
+    padding-left: 16px;
+    padding-right: 16px;
   }
   .skills {
     gap: 5px;
