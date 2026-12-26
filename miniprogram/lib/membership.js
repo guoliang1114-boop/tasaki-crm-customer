@@ -248,4 +248,10 @@ function dateToday() {
   return today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
 }
 
-module.exports = { dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getMember, getPrivacyPolicy, getSubscriptionTemplates, isBound, joinRecognized, logoutMember, preferenceLabels, requestSubscriptionAuth, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };
+function acceptRegistration(member) {
+  if (member?.status !== 'member') throw new Error('未确认入会结果，请重试。');
+  setSignedOut(false);
+  rememberMemberIdentity(member.wechat_identity_id);
+}
+
+module.exports = { acceptRegistration, dateToday, defaultSubscriptions, displayMember, enrollWithPhone, formatMonthDay, getMember, getPrivacyPolicy, getSubscriptionTemplates, isBound, joinRecognized, logoutMember, preferenceLabels, requestSubscriptionAuth, saveProfile, saveSubscriptions, sendPhoneCode, signInWithWechat };

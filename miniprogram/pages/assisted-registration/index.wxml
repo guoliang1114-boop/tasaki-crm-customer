@@ -1,0 +1,37 @@
+<view class="registration">
+  <view class="brand">TASAKI</view>
+  <view class="title">{{stage==='success'?'注册完成':'会员注册邀请'}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button wx:if="{{stage==='loading'}}" loading="{{busy}}" bindtap="resolve">{{busy?'验证邀请中':'重新验证'}}</button>
+  <block wx:if="{{stage==='verify' || stage==='form'}}">
+    <view class="panel">{{policy.notice}}</view>
+    <view class="caption">指定手机号 · {{policy.phone_masked}}</view>
+    <view>如号码有误，请联系顾问撤销并重新发起。</view>
+    <view class="caption">{{policy.title}}</view>
+    <scroll-view scroll-y class="policy"><text selectable>{{policy.body}}</text></scroll-view>
+  </block>
+  <block wx:if="{{stage==='verify'}}">
+    <view class="line">
+      <input type="number" maxlength="6" placeholder="短信验证码" data-field="code" bindinput="edit" value="{{code}}"/>
+      <button size="mini" disabled="{{busy || remaining}}" bindtap="send">{{remaining?remaining+' 秒':'获取验证码'}}</button>
+    </view>
+    <view>验证码 5 分钟内有效，验证后可查看预填资料。</view>
+    <button disabled="{{busy}}" bindtap="verify">验证手机号</button>
+  </block>
+  <button wx:if="{{stage==='verified'}}" loading="{{busy}}" bindtap="retryProfile">读取预填资料</button>
+  <block wx:if="{{stage==='form'}}">
+    <view class="caption">核对资料</view>
+    <input maxlength="120" value="{{name}}" placeholder="姓名" data-field="name" bindinput="edit" disabled="{{busy}}"/>
+    <picker mode="date" value="{{birthday || today}}" end="{{today}}" data-field="birthday" bindchange="edit" disabled="{{busy}}">生日　{{birthday || '请选择'}} ›</picker>
+    <checkbox-group bindchange="check" data-field="confirmed"><label><checkbox checked="{{confirmed}}" value="yes"/>以上信息为我本人资料，已核对无误</label></checkbox-group>
+    <checkbox-group bindchange="check" data-field="agreed"><label><checkbox checked="{{agreed}}" value="yes"/>我已阅读并同意上方隐私政策、</label><text bindtap="openWechatPolicy">《小程序隐私保护指引》</text>及<text bindtap="showTerms">《会员条款》</text></checkbox-group>
+    <button bindtap="submit" disabled="{{busy || !agreed || !confirmed}}" loading="{{busy}}">确认注册并关联当前微信</button>
+  </block>
+  <button wx:if="{{stage==='unknown'}}" bindtap="result" loading="{{busy}}">查询注册结果</button>
+  <button wx:if="{{stage==='success'}}" bindtap="member">进入会员中心</button>
+  <button wx:if="{{stage==='ended'}}" bindtap="login">前往会员登录</button>
+</view>
+<member-sheet wx:if="{{sheet==='terms'}}" title="会员条款" bindclose="closeSheet">
+  <text selectable>示例条款。会员服务仅限本人使用，实际内容以品牌发布为准。</text>
+  <button class="cta sheet-action" bindtap="closeSheet">知道了</button>
+</member-sheet>

@@ -1,0 +1,4 @@
+{
+  "navigationBarTitleText": "确认会员注册",
+  "usingComponents": { "member-sheet": "/components/member-sheet/index" }
+}

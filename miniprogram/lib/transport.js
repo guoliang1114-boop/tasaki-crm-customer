@@ -16,6 +16,9 @@ const localData = useLocalEnrollmentPreview && allowsLocalData();
 const configured = !localData && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin);
 const sessionKey = localData ? 'preview-member-signed-out' : 'crm-member-signed-out';
 const signInPaths = new Set(['/api/customer/join/', '/api/customer/join/recognized/', '/api/customer/phone/code/']);
+for (const action of ['resolve', 'sms/send', 'sms/verify', 'profile', 'complete', 'result']) {
+  signInPaths.add('/api/customer/assisted-registration/' + action + '/');
+}
 const messages = {
   wechat_not_configured: '会员服务正在准备中。',
   wechat_unavailable: '微信服务暂时不可用，请稍后重试。',

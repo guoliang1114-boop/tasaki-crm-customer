@@ -1,0 +1,14 @@
+.registration { padding: 64rpx 44rpx 100rpx; color: #555; font-size: 26rpx; line-height: 1.7; }
+.brand { font: 42rpx Georgia, serif; letter-spacing: 14rpx; color: #222; }
+.title { font-size: 42rpx; margin: 24rpx 0 40rpx; color: #222; }
+.panel, .policy { padding: 24rpx; background: #fff; box-sizing: border-box; }
+.policy { height: 200rpx; white-space: pre-wrap; }
+.caption { margin: 32rpx 0 8rpx; font-size: 30rpx; color: #222; }
+.line { display: flex; align-items: center; gap: 16rpx; }
+input, picker { flex: 1; min-width: 0; margin: 20rpx 0; background: #fff; padding: 22rpx; }
+.registration button { border-radius: 0; font-size: 29rpx; background: #252525; color: white; margin: 40rpx 0; }
+.line button { margin: 0; font-size: 24rpx; }
+.registration button[disabled] { background: #ddd; color: #666; }
+checkbox-group, .error { margin-top: 26rpx; }
+checkbox-group text { text-decoration: underline; }
+.error { color: #943f2f; }

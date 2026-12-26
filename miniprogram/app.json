@@ -9,6 +9,7 @@
     "pages/category-preview/index",
     "pages/bag/index",
     "pages/join/index",
+    "pages/assisted-registration/index",
     "pages/profile/index",
     "pages/deactivate/index",
     "pages/invite/index",
