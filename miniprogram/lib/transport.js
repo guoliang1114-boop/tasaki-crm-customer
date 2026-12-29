@@ -3,7 +3,7 @@ const { read, write } = require('./storage');
 
 const origin = apiBaseUrl.trim().replace(/\/+$/, '');
 
-function allowsLocalData() {
+function isDevelopmentOrTrial() {
   try {
     const { envVersion } = wx.getAccountInfoSync().miniProgram;
     return envVersion === 'develop' || envVersion === 'trial';
@@ -12,7 +12,7 @@ function allowsLocalData() {
   }
 }
 
-const localData = useLocalEnrollmentPreview && allowsLocalData();
+const localData = useLocalEnrollmentPreview && isDevelopmentOrTrial();
 const configured = !localData && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin);
 const sessionKey = localData ? 'preview-member-signed-out' : 'crm-member-signed-out';
 const signInPaths = new Set(['/api/customer/join/', '/api/customer/join/recognized/', '/api/customer/phone/code/']);
@@ -106,10 +106,34 @@ function transportError(response, path, method = 'GET') {
   return error;
 }
 
+function logWechatFailure(stage, { errMsg, errno, errCode } = {}, secrets = [], details = {}) {
+  if (!isDevelopmentOrTrial()) return;
+  let message = typeof errMsg === 'string' ? errMsg : '';
+  for (const secret of secrets) {
+    if (typeof secret === 'string' && secret) message = message.split(secret).join('[已隐藏]');
+  }
+  message = message
+    .replace(/\?[^\s"'<>]*/g, '?[已隐藏]')
+    .replace(/\bBearer\s+[^\s"',;]+/gi, 'Bearer [已隐藏]')
+    .replace(/\b(?:authorization|code|token|session|openid|unionid|phone|mobile|appid|appsecret)\b["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;}]+)/gi,
+      field => field.replace(/([:=]\s*)[\s\S]+/, '$1[已隐藏]'))
+    .replace(/(^|[^\d])\+?\d[\d -]{8,}\d(?!\d)/g, '$1[已隐藏]')
+    .replace(/[\r\n\t]+/g, ' ')
+    .slice(0, 1000);
+  console.warn('[会员登录诊断]', stage, {
+    ...details,
+    errMsg: message || null,
+    errno: Number.isInteger(errno) ? errno : null,
+    errCode: Number.isInteger(errCode) ? errCode : null,
+  });
+}
+
 function send(path, { method = 'GET', data, authorization = '' } = {}) {
   if (!configured || typeof path !== 'string' || !path.startsWith('/api/customer/')) {
     return Promise.reject(new Error('会员服务暂时不可用，请稍后重试。'));
   }
+  const diagnose = path === '/api/customer/auth/wechat/' || path === '/api/customer/assisted-registration/resolve/';
+  const startedAt = diagnose ? Date.now() : 0;
   return new Promise((resolve, reject) => {
     wx.request({
       url: origin + path,
@@ -123,9 +147,20 @@ function send(path, { method = 'GET', data, authorization = '' } = {}) {
       },
       success(result) {
         if (result.statusCode >= 200 && result.statusCode < 300) resolve(result.data);
-        else reject(transportError(result, path, method));
+        else {
+          const error = transportError(result, path, method);
+          if (diagnose) {
+            logWechatFailure(path, {}, [], {
+              method, status: result.statusCode, durationMs: Date.now() - startedAt,
+              crmCode: /^[a-z]+(?:_[a-z]+)+$/.test(error.code || '') ? error.code : null,
+            });
+          }
+          reject(error);
+        }
       },
-      fail({ errMsg } = {}) {
+      fail({ errMsg, errno, errCode } = {}) {
+        if (diagnose) logWechatFailure(path, { errMsg, errno, errCode },
+          [data?.code, data?.token, authorization], { method, durationMs: Date.now() - startedAt });
         const error = new Error('网络连接失败，请检查网络后重试。');
         if (method === 'PATCH' && /(?:method.*(?:invalid|unsupported|not support|illegal)|(?:invalid|unsupported|illegal).*method)/i.test(errMsg || '')) {
           error.code = 'request_method_unsupported';
@@ -145,9 +180,15 @@ function login() {
       wx.login({
         success(result) {
           if (result.code) resolve(result.code);
-          else reject(new Error('未取得微信登录凭证，请重试。'));
+          else {
+            logWechatFailure('wx.login 未返回 code', result);
+            reject(new Error('未取得微信登录凭证，请重试。'));
+          }
         },
-        fail() { reject(new Error('微信登录失败，请重试。')); },
+        fail(error) {
+          logWechatFailure('wx.login 失败', error);
+          reject(new Error('微信登录失败，请重试。'));
+        },
       });
     }).then((code) => send('/api/customer/auth/wechat/', { method: 'POST', data: { code } }))
       .then((data) => {

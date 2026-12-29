@@ -14,7 +14,7 @@
     <view class="h3" wx:if="{{invitation.ended}}">{{invitation.status==='attended'?'您已完成签到':'活动已结束'}}</view>
     <view class="pass-entry" wx:elif="{{!editingReply}}">
       <view class="between">
-        <view class="h3">{{invitation.status==='attended'?'您已完成签到':invitation.status==='confirmed'?'已确认出席':replyTitle || '回执已截止'}}{{invitation.status==='confirmed' && invitation.total?' · 携伴 '+invitation.total+' 位':''}}</view>
+        <view class="h3">{{invitation.status==='attended'?(invitation.attendance.status==='partial'?'部分签到 · '+invitation.attendance.attended+' / '+invitation.attendance.expected:'您已完成签到'):invitation.status==='confirmed'?'已确认出席':replyTitle || '回执已截止'}}{{invitation.status==='confirmed' && invitation.total?' · 携伴 '+invitation.total+' 位':''}}</view>
         <button wx:if="{{invitation.can_respond}}" class="link" bindtap="editReply">修改回执</button>
       </view>
       <block wx:if="{{invitation.status==='declined' && invitation.confirmed}}">
@@ -23,7 +23,7 @@
       </block>
       <button wx:if="{{invitation.can_check_in}}" class="cta" bindtap="showCode">出示签到码</button>
       <view wx:elif="{{invitation.status==='confirmed'}}" class="small">签到码将在活动当天开放。</view>
-      <button wx:if="{{invitation.can_check_in}}" class="cta clear" bindtap="scanVenueCode" disabled="{{scanning}}" loading="{{scanning}}">扫码签到</button>
+      <button wx:if="{{invitation.can_check_in && invitation.self_check_in_enabled !== false}}" class="cta clear" bindtap="scanVenueCode" disabled="{{scanning}}" loading="{{scanning}}">扫码签到</button>
       <view wx:if="{{scanError}}" class="error">{{scanError}}</view>
     </view>
     <block wx:else>
@@ -37,21 +37,26 @@
           <view class="number">{{companion}}　⌄</view>
         </picker>
       </view>
+      <view wx:if="{{draftStatus==='confirmed' && invitation.companion_mode==='named'}}">
+        <view class="info" wx:for="{{companionNames}}" wx:key="index"><text>同行人 {{index+1}}</text><input maxlength="60" value="{{item}}" data-index="{{index}}" bindinput="editCompanionName" disabled="{{saving}}" placeholder="请输入姓名"/></view>
+      </view>
       <view class="info"><text>回复截止</text>{{invitation.deadline}}</view>
       <button class="cta" bindtap="submitReply" disabled="{{saving}}" loading="{{saving}}">确认回执</button>
       <view class="fine center">确认出席后，活动当天可在邀请函或「活动」中查看签到码</view>
     </block>
     <view class="pass-entry" wx:if="{{!editingReply && !invitation.ended && invitation.status==='confirmed' && invitation.companion_limit && !invitation.is_companion}}">
       <view class="between">
-        <view class="h3">同行好友 · {{invitation.confirmed}} / {{invitation.total}} 位已确认</view>
+        <view class="h3">{{invitation.companion_mode==='named'||invitation.companion_mode==='anonymous'?'携伴 '+invitation.total+' 位':'同行好友 · '+invitation.confirmed+' / '+invitation.total+' 位已确认'}}</view>
         <button wx:if="{{invitation.can_respond}}" class="link" bindtap="adjustCount">调整人数</button>
       </view>
       <view class="info" wx:for="{{invitation.friends}}" wx:key="index"><text>{{item.name}}</text>{{item.status==='refused'?'已婉拒邀请':item.status==='declined'?'已取消参加':'已接受邀请'}}</view>
-      <view wx:if="{{!invitation.friends.length}}" class="small">尚无好友确认参加。</view>
+      <view wx:for="{{invitation.companion_names}}" wx:key="index" class="info"><text>{{item}}</text>已登记</view>
+      <view wx:if="{{!invitation.friends.length && invitation.companion_mode!=='named' && invitation.companion_mode!=='anonymous'}}" class="small">尚无好友确认参加。</view>
       <view class="info"><text>回复截止</text>{{invitation.deadline}}</view>
       <block wx:if="{{invitation.can_respond}}">
-        <view wx:if="{{invitation.companion_count > 0}}" class="small">尚有 {{invitation.companion_count}} 个名额待确认，截止后未确认名额将释放。</view>
+        <view wx:if="{{invitation.companion_count > 0 && invitation.companion_mode!=='named' && invitation.companion_mode!=='anonymous'}}" class="small">尚有 {{invitation.companion_count}} 个名额待确认，截止后未确认名额将释放。</view>
         <button wx:if="{{canInvite || friendsFull}}" class="cta" bindtap="shareFriends">邀请好友同行</button>
+        <button wx:if="{{invitation.companion_mode==='self_signup' && canInvite}}" class="link" bindtap="withdrawFriends" disabled="{{saving}}">撤回邀请函</button>
         <button class="link cancel-self" bindtap="cancelBooking">取消本人报名</button>
       </block>
       <view wx:else class="small">回复已截止，如需变更请联系顾问。</view>
@@ -69,11 +74,12 @@
   <navigator wx:else class="cta" url="/pages/events/index" open-type="switchTab">返回活动</navigator>
 </member-sheet>
 <member-sheet wx:if="{{adjusting}}" title="调整携伴人数" bindclose="closeSheet">
-  <view class="small">已接受好友 {{invitation.confirmed}} 位，不能通过减少人数取消好友报名。</view>
+  <view wx:if="{{invitation.companion_mode!=='anonymous' && invitation.companion_mode!=='named'}}" class="small">已接受好友 {{invitation.confirmed}} 位，不能通过减少人数取消好友报名。</view>
   <picker range="{{counts}}" value="{{companion-invitation.confirmed}}" bindchange="changeCompanion" disabled="{{saving}}">
     <view class="between number">{{companion}}<text>⌄</text></view>
   </picker>
   <view class="error" wx:if="{{error}}">{{error}}</view>
+  <block wx:if="{{invitation.companion_mode==='named'}}"><view class="info" wx:for="{{companionNames}}" wx:key="index"><text>同行人 {{index+1}}</text><input maxlength="60" value="{{item}}" data-index="{{index}}" bindinput="editCompanionName" disabled="{{saving}}" placeholder="请输入姓名"/></view></block>
   <button class="cta" bindtap="submitReply" disabled="{{saving}}">确认调整</button>
 </member-sheet>
 <member-sheet wx:if="{{cancelling}}" title="取消本人报名" bindclose="closeSheet">
@@ -105,3 +111,13 @@
   <view class="error" wx:if="{{shareError}}">{{shareError}}</view>
 </member-sheet>
 <template is="discard" data="{{confirmDiscard}}"/>
+
+<member-sheet wx:if="{{attendanceDraft}}" title="确认签到" bindclose="closeSheet">
+  <view class="small">已签到 {{attendanceDraft.attended}} / {{attendanceDraft.expected}} 人</view>
+  <picker wx:if="{{attendanceDraft.mode==='anonymous'}}" range="{{attendanceDraft.choices}}" value="{{attendanceDraft.index}}" bindchange="chooseAttendanceCount" disabled="{{saving}}"><view class="info"><text>累计到场携伴</text>{{attendanceDraft.choices[attendanceDraft.index]}} 位 ⌄</view></picker>
+  <checkbox-group wx:else bindchange="chooseAttendanceNames">
+    <label class="info" wx:for="{{attendanceDraft.named}}" wx:key="index"><checkbox value="{{item.index}}" checked="{{item.attended}}" disabled="{{item.attended || saving}}"/>{{item.name}}{{item.attended?' · 已签到':''}}</label>
+  </checkbox-group>
+  <view wx:if="{{scanError}}" class="error">{{scanError}}</view>
+  <button class="cta" bindtap="confirmAttendance" disabled="{{saving}}" loading="{{saving}}">确认签到</button>
+</member-sheet>

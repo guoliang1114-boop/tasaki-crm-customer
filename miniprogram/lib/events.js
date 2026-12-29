@@ -65,10 +65,11 @@ async function loadInvitation(value) {
   return demoInvitation();
 }
 
-async function saveRsvp(value, status, companions) {
+async function saveRsvp(value, status, companions, companionFields = {}) {
   const id = invitationId(value);
   if (!['confirmed', 'tentative', 'declined'].includes(status)) throw new Error('请先选择回执。');
   const data = {
+    ...companionFields,
     status,
     companion_count: status === 'confirmed' ? companions : 0,
   };
@@ -101,9 +102,9 @@ async function previewSelfCheckIn(token) {
   return request('/api/customer/check-in/self/', { method: 'POST', data: { token } });
 }
 
-async function confirmSelfCheckIn(token, event) {
+async function confirmSelfCheckIn(token, event, selection = {}) {
   return request('/api/customer/check-in/self/', {
-    method: 'POST', data: { token, event, confirm: true },
+    method: 'POST', data: { token, event, confirm: true, ...selection },
   });
 }
 

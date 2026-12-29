@@ -51,7 +51,7 @@ Page({
   },
   closeSheet() {
     if (this.data.saving) return;
-    this.setData({ adjusting: false, cancelling: false, receipt: false, sharing: false, poster: '', posterScene: '', shareError: '' });
+    this.setData({ attendanceDraft: null, adjusting: false, cancelling: false, receipt: false, sharing: false, poster: '', posterScene: '', shareError: '' });
   },
   showCode() {
     this.closeSheet();
@@ -59,7 +59,7 @@ Page({
   },
   async scanVenueCode() {
     const invitation = this.data.invitation;
-    if (this.data.scanning || this.data.saving || !invitation?.can_check_in) return;
+    if (this.data.scanning || this.data.saving || invitation?.self_check_in_enabled === false || !invitation?.can_check_in) return;
     this.closeSheet();
     this.setData({ scanning: true, scanError: '' });
     try {
@@ -69,6 +69,14 @@ Page({
       if (!token) throw new Error('现场签到码无效，请重新扫码。');
       const preview = await previewSelfCheckIn(token);
       if (preview.event !== invitation.event) throw new Error('此签到码不属于当前活动。');
+      const attendance = preview.attendance;
+      if (attendance?.reserved && ['anonymous', 'named'].includes(preview.companion_mode)) {
+        const minimum = attendance.anonymous_total || 0;
+        this.setData({ attendanceDraft: { token, event: preview.event, mode: preview.companion_mode,
+          ...attendance, minimum, choices: Array.from({ length: attendance.reserved - minimum + 1 }, (_, i) => minimum + i),
+          index: 0, selected: [] } });
+        return;
+      }
       const confirmed = await new Promise((resolve) => wx.showModal({
         title: '确认签到',
         content: [preview.title, preview.store, '确认现在签到吗？'].filter(Boolean).join('\n'),
@@ -87,6 +95,36 @@ Page({
     } finally {
       this.setData({ scanning: false });
     }
+  },
+  chooseAttendanceCount(event) {
+    this.setData({ 'attendanceDraft.index': Number(event.detail.value) });
+  },
+  chooseAttendanceNames(event) {
+    this.setData({ 'attendanceDraft.selected': event.detail.value.map(Number) });
+  },
+  async confirmAttendance() {
+    const draft = this.data.attendanceDraft;
+    if (!draft || this.data.saving) return;
+    this.setData({ saving: true, scanError: '' });
+    try {
+      const selection = draft.mode === 'named' ? { named_indices: draft.selected } :
+        { anonymous_total: draft.choices[draft.index] };
+      await confirmSelfCheckIn(draft.token, draft.event, selection);
+      this.setData({ attendanceDraft: null });
+      wx.showToast({ title: '签到成功', icon: 'success' });
+      await this.load();
+    } catch (error) {
+      this.setData({ scanError: error.message || '签到失败，请重试。' });
+    } finally {
+      this.setData({ saving: false });
+    }
+  },
+  editCompanionName(event) {
+    dirty(this);
+    this.setData({ ['companionNames[' + event.currentTarget.dataset.index + ']']: event.detail.value });
+  },
+  resizeCompanionNames(count) {
+    return Array.from({ length: count }, (_, i) => this.data.companionNames?.[i] || '');
   },
   useDefaultCover({ currentTarget }) {
     const { id, src } = currentTarget.dataset;
@@ -141,7 +179,7 @@ Page({
     const status = invitation && invitation.status;
     const view = invitation && invitationView(invitation);
     // Full reservations no longer receive a friend token.
-    const eligible = status === 'confirmed' && view.can_respond && !view.ended &&
+    const eligible = (!view?.companion_mode || view.companion_mode === 'legacy' || view.companion_mode === 'self_signup') && status === 'confirmed' && view.can_respond && !view.ended &&
       !view.is_companion && view.companion_limit > 0;
     const friendsFull = eligible && view.confirmed > 0 && view.companion_count === 0;
     const canInvite = eligible && view.companion_count > 0 && Boolean(view.links?.friend);
@@ -149,7 +187,7 @@ Page({
     const cancelled = status === 'declined' && minimum > 0;
     const limit = view?.companion_limit ?? 1;
     this.setData({
-      invitation: view, friendsFull, canInvite,
+      invitation: view, friendsFull, canInvite, companionNames: view?.companion_names || [],
       counts: Array.from({ length: Math.max(1, limit - minimum + 1) }, (_, i) => i + minimum),
       ...(canInvite ? {} : {
         sharing: friendsFull && Boolean(this.data.sharing || this.data.poster),
@@ -187,7 +225,23 @@ Page({
   changeCompanion(event) {
     if (this.data.saving || this.data.draftStatus !== 'confirmed') return;
     dirty(this);
-    this.setData({ companion: this.data.counts[Number(event.detail.value)], error: '' });
+    const companion = this.data.counts[Number(event.detail.value)];
+    this.setData({ companion, companionNames: this.resizeCompanionNames(companion), error: '' });
+  },
+
+  async withdrawFriends() {
+    const { invitation, saving } = this.data;
+    if (saving || !invitation?.can_respond || invitation.companion_mode !== 'self_signup') return;
+    const { confirm } = await wx.showModal({ title: '撤回邀请函？', content: '已接受邀请的好友和预留名额会保留。' });
+    if (!confirm) return;
+    this.setData({ saving: true, error: '' });
+    try {
+      await request('/api/customer/invitations/' + invitation.id + '/friend-code/withdraw/', { method: 'POST' });
+      this.setData({ sharing: false, poster: '', card: '', posterScene: '' });
+      await this.load();
+      wx.showToast({ title: '邀请已撤回', icon: 'success' });
+    } catch (error) { this.setData({ error: error.message || '撤回失败，请重试。' }); }
+    finally { this.setData({ saving: false }); }
   },
 
   async shareFriends() {
@@ -251,7 +305,7 @@ Page({
     } });
   },
 
-  adjustCount() { this.setData({ adjusting: true, companion: this.data.invitation.total, error: '' }); },
+  adjustCount() { this.setData({ adjusting: true, companion: this.data.invitation.total, companionNames: this.data.invitation.companion_names || [], error: '' }); },
   cancelBooking() { this.setData({ cancelling: true, cancelState: 'declined', error: '' }); },
   confirmCancel() { return this.submitReply(this.data.cancelState); },
 
@@ -266,12 +320,21 @@ Page({
         return;
       }
     }
+    const named = invitation.companion_mode === 'named' && draftStatus === 'confirmed';
+    const names = this.resizeCompanionNames(companion).map(name => name.trim());
+    if (named && names.some(name => !name)) {
+      this.setData({ error: '请填写每位同行人的姓名。' });
+      return;
+    }
     // Ask for the one-time consent in the tap stack so the event-day WeChat notice can be delivered.
     if (!this.data.cancelling && !this.data.adjusting) requestSubscriptionAuth(['activity'], this.templates);
     this.setData({ saving: true, error: '' });
     try {
       const reserved = Math.max(0, companion - invitation.confirmed);
-      const updated = await saveRsvp(invitation.id, draftStatus, reserved);
+      const updated = await saveRsvp(invitation.id, draftStatus, reserved, {
+        ...(invitation.companion_mode && { companion_mode: invitation.companion_mode }),
+        ...(named && { companion_names: names }),
+      });
       if (this.generation !== generation) return;
       this.setInvitation(updated);
       dirty(this, false);

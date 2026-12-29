@@ -14,10 +14,10 @@
     </view>
     <view class="fine">{{codeImage?'↻　'+secondsLeft+' 秒后自动刷新':'正在准备签到码…'}}</view>
     <view class="ticketInfo">
-      <view class="info"><text>宾客</text>{{attendeeName}}{{invitation.companion_count?' · 携伴 1 位':''}}</view>
+      <view class="info"><text>宾客</text>{{attendeeName}}{{invitation.total?' · 携伴 '+invitation.total+' 位':''}}</view>
       <view class="info"><text>时间</text>{{invitation.startLabel}}</view>
       <view class="info"><text>地点</text>{{invitation.store}}</view>
-      <view class="info"><text>状态</text>已确认出席</view>
+      <view class="info"><text>状态</text>{{invitation.attendance && invitation.attendance.status==='partial' ? '部分签到 · '+invitation.attendance.attended+' / '+invitation.attendance.expected : '已确认出席'}}</view>
     </view>
   </view>
   <view class="actions">

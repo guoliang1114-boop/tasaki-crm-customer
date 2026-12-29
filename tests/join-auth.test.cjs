@@ -226,3 +226,44 @@ test('SMS registration validates profile and consent and handles successful and 
   await pending.instance.submit({});
   assert.deepEqual(pending.events.at(-1), ['pending', undefined]);
 });
+
+test('扫码验证网络失败时仅在开发版和体验版记录失败接口及脱敏原因，允许重试', async () => {
+  const auth = '/api/customer/auth/wechat/';
+  const resolve = '/api/customer/assisted-registration/resolve/';
+  for (const envVersion of ['trial', 'develop', 'release']) {
+    for (const failedPath of [auth, resolve]) {
+      const logs = [];
+      const failures = [
+        ['timeout', 'timeout'],
+        ['-101:net::ERR_CONNECTION_RESET', '-101:net::ERR_CONNECTION_RESET'],
+        ['net::ERR_CERT_AUTHORITY_INVALID', 'net::ERR_CERT_AUTHORITY_INVALID'],
+        ['encode data error', 'encode data error'],
+        ['unexpected, code=private-code token=private-invite 13800138000',
+          'unexpected, code=[已隐藏] token=[已隐藏] [已隐藏]'],
+      ];
+      let attempt = 0;
+      const wx = {
+        getAccountInfoSync: () => ({ miniProgram: { envVersion } }),
+        login: o => o.success({ code: 'private-code' }),
+        request(o) {
+          if (attempt < failures.length && o.url.endsWith(failedPath)) {
+            return o.fail({ errMsg: 'request:fail ' + failures[attempt++][0], errno: 600001 });
+          }
+          o.success({ statusCode: 200, data: o.url.endsWith(auth) ? { token: 'private-session' } : { ok: true } });
+        },
+      };
+      const api = load('lib/transport.js', {
+        './config': { apiBaseUrl: 'https://example.com' },
+        './storage': { read: () => false },
+      }, { wx, console: { warn: (...args) => logs.push(args) } });
+      const verify = () => api.request(resolve, { method: 'POST', data: { token: 'private-invite' } });
+      for (const failure of failures) await assert.rejects(verify(), /网络连接失败/);
+      assert.equal((await verify()).ok, true);
+      assert.deepEqual(logs.map(([label, stage, details]) => {
+        assert.ok(details.durationMs >= 0);
+        return [label, stage, details.method, details.errMsg, details.errno];
+      }), envVersion === 'release' ? [] :
+        failures.map(([, reason]) => ['[会员登录诊断]', failedPath, 'POST', 'request:fail ' + reason, 600001]));
+    }
+  }
+});

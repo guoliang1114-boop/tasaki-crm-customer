@@ -18,7 +18,15 @@
       <view class="response">
         <block wx:if="{{item.state==='pending'}}">
           <view class="deadline" wx:if="{{item.replyPrompt}}">{{item.replyPrompt}}</view>
-          <button class="cta" disabled="{{busy}}" bindtap="accept">接受邀请</button>
+          <button wx:if="{{!visitor}}" class="cta" disabled="{{busy}}" bindtap="accept">接受邀请</button>
+          <block wx:else>
+            <view class="info"><text>姓名</text><input data-field="visitorName" bindinput="editVisitor" maxlength="60" placeholder="请输入姓名"/></view>
+            <view class="info"><text>手机号</text><input data-field="visitorPhone" bindinput="editVisitor" type="number" maxlength="11" placeholder="请输入手机号"/></view>
+            <view class="info"><text>验证码</text><input data-field="visitorCode" bindinput="editVisitor" type="number" maxlength="8" placeholder="请输入验证码"/><button class="link" bindtap="sendVisitorCode" disabled="{{busy || sendingCode}}">获取验证码</button></view>
+            <checkbox-group bindchange="confirmVisitorConsent"><label><checkbox value="yes"/>同意使用以上信息办理本场活动报名</label></checkbox-group>
+            <view wx:if="{{visitorError}}" class="error">{{visitorError}}</view>
+            <button class="cta" disabled="{{busy}}" bindtap="acceptVisitor">验证并接受</button>
+          </block>
           <view class="actions">
             <button class="link" disabled="{{busy}}" bindtap="decline">婉拒邀请</button>
             <view class="action-divider" aria-hidden="true"/>
@@ -29,6 +37,8 @@
           <view class="h3">{{message[0]}}</view>
           <view class="small">{{message[1]}}</view>
           <navigator class="cta" wx:if="{{item.can_check_in}}" url="/pages/checkin/index?id={{item.pass_id}}">出示签到码</navigator>
+          <button wx:if="{{item.can_check_in && item.self_check_in_enabled}}" class="cta clear" bindtap="scanVenue" disabled="{{scanning}}" loading="{{scanning}}">扫码签到</button>
+          <view wx:if="{{scanError}}" class="error">{{scanError}}</view>
           <button wx:if="{{item.can_cancel}}" class="link" disabled="{{busy}}" bindtap="withdraw">取消我的报名</button>
           <view wx:elif="{{item.state==='confirmed'}}" class="small">如需变更请联系顾问。</view>
         </block>

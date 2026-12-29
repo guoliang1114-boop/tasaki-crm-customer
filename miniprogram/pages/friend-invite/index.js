@@ -1,5 +1,6 @@
+const { getSubscriptionTemplates, requestSubscriptionAuth } = require('../../lib/membership');
 const { request } = require('../../lib/transport');
-const { defaultEventCover, formatStart, invitationView, loadGuestPasses } = require('../../lib/events');
+const { defaultEventCover, formatStart, invitationView, loadGuestPasses, previewSelfCheckIn, confirmSelfCheckIn } = require('../../lib/events');
 
 const messages = {
   confirmed: ['已确认出席', '活动当天可在「活动」中出示您的签到码。'],
@@ -15,6 +16,7 @@ const messages = {
 Page({
   data: { loading: true, busy: false, error: '', item: null },
   onLoad(query) {
+    getSubscriptionTemplates().then(templates => { this.templates = templates; }).catch(() => {});
     this.token = query.token || '';
     this.scene = query.scene || '';
     this.passId = query.pass;
@@ -24,8 +26,60 @@ Page({
   onUnload() { this.closed = true; },
   load() { return this.reply(this.passId ? 'pass' : 'preview'); },
   accept() {
+    if (!this.data.item.member && this.data.item.allow_visitors && this.data.item.companion_mode === 'self_signup') {
+      return this.setData({ visitor: true, visitorError: '' });
+    }
     if (!this.data.item.member) return wx.navigateTo({ url: this.joinUrl() });
+    requestSubscriptionAuth(['activity'], this.templates);
     return this.reply('register');
+  },
+  async scanVenue() {
+    const { item, busy, scanning } = this.data;
+    if (!item?.can_check_in || item.self_check_in_enabled !== true || busy || scanning) return;
+    this.setData({ scanning: true, scanError: '' });
+    try {
+      const code = await new Promise((resolve, reject) => wx.scanCode({
+        onlyFromCamera: true, scanType: ['qrCode'], success: resolve, fail: reject,
+      }));
+      const preview = await previewSelfCheckIn(code.result);
+      if (preview.event !== item.event) throw new Error('此签到码不属于当前活动。');
+      const confirm = await new Promise(resolve => wx.showModal({ title: '确认签到',
+        content: preview.title, success: result => resolve(result.confirm), fail: () => resolve(false) }));
+      if (!confirm) return;
+      const result = await confirmSelfCheckIn(code.result, item.event);
+      if (result.status !== 'attended') throw new Error('尚未完成签到，请重试。');
+      await this.load();
+      wx.showToast({ title: '签到成功', icon: 'success' });
+    } catch (error) {
+      if (!/cancel/i.test(error.errMsg || '')) this.setData({ scanError: error.message || '签到失败，请重试。' });
+    } finally {
+      this.setData({ scanning: false });
+    }
+  },
+  editVisitor(event) {
+    this.setData({ [event.currentTarget.dataset.field]: event.detail.value, visitorError: '' });
+  },
+  confirmVisitorConsent(event) {
+    this.setData({ visitorConsent: event.detail.value.length > 0 });
+  },
+  async sendVisitorCode() {
+    if (this.data.sendingCode || this.data.busy) return;
+    const phone = (this.data.visitorPhone || '').trim();
+    if (!phone) return this.setData({ visitorError: '请输入手机号。' });
+    this.setData({ sendingCode: true, visitorError: '' });
+    try {
+      await request('/api/customer/phone/code/', { method: 'POST', data: { phone } });
+      wx.showToast({ title: '验证码已发送', icon: 'none' });
+    } catch (error) { this.setData({ visitorError: error.message }); }
+    finally { this.setData({ sendingCode: false }); }
+  },
+  acceptVisitor() {
+    const { visitorName, visitorPhone, visitorCode, visitorConsent } = this.data;
+    if (!visitorName?.trim() || !visitorPhone?.trim() || !visitorCode?.trim() || !visitorConsent) {
+      return this.setData({ visitorError: '请填写姓名、手机号和验证码，并确认同意。' });
+    }
+    return this.reply('register', { name: visitorName.trim(), phone: visitorPhone.trim(),
+      sms_code: visitorCode.trim(), consent: true });
   },
   decline() { this.setData({ confirmation: 'decline' }); },
   withdraw() { this.setData({ confirmation: 'cancel' }); },
@@ -49,14 +103,14 @@ Page({
   useDefaultCover() {
     if (this.data.item?.cover !== defaultEventCover) this.setData({ 'item.cover': defaultEventCover });
   },
-  async reply(action) {
+  async reply(action, visitorFields = {}) {
     if (this.data.busy) return;
     this.setData({ busy: true, error: '', needsJoin: false });
     try {
       const cancelled = action === 'cancel'
         ? await request('/api/customer/event-passes/' + this.passId + '/cancel/', { method: 'POST' }) : null;
       const entry = this.passId ? null : await request('/api/customer/event-entry/', { method: 'POST',
-        data: { action, ...(this.scene ? { scene: this.scene } : { token: this.token }) } });
+        data: { action, ...visitorFields, ...(this.scene ? { scene: this.scene } : { token: this.token }) } });
       if (entry?.pass_id) this.passId = entry.pass_id;
       const pass = this.passId && !cancelled
         ? (await loadGuestPasses().catch(error => {
@@ -88,13 +142,14 @@ Page({
       item.eventTime = schedule ? schedule[2] + ' · ' + schedule[3] : '';
       item.host = item.inviter?.name?.trim() || item.host || '';
       item.invitationText = (item.host || '诚') + (/[A-Za-z0-9]$/.test(item.host) ? ' ' : '') + '邀您一同赴约';
-      this.setData({ item, message: messages[data.state] || messages.expired });
+      this.setData({ item, ...(data.pass_id && { visitor: false }), message: messages[data.state] || messages.expired });
     } catch (err) {
       if (this.closed) return;
       if (err.code === 'registration_closed' && action !== 'preview' && action !== 'pass') {
         this.setData({ busy: false });
         return await this.load();
       }
+      if (this.data.visitor) return this.setData({ visitorError: err.message });
       this.setData({ error: err.message, needsJoin: err.code === 'consumer_membership_required',
         duplicate: err.code === 'already_registered' });
     } finally {
