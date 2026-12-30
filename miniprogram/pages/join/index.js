@@ -28,9 +28,6 @@ Page({
   showPolicy() {
     this.setData({ sheet: 'policy' });
   },
-  showTerms() {
-    this.setData({ sheet: 'terms' });
-  },
   closeSheet() {
     this.setData({ sheet: '' });
   },

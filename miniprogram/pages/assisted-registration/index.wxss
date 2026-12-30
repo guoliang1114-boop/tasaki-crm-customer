@@ -2,11 +2,19 @@
 .brand { font: 42rpx Georgia, serif; letter-spacing: 14rpx; padding-left: 14rpx; color: #222; }
 .brand, .title, .status-page .error { text-align: center; }
 .title { font-size: 42rpx; margin: 24rpx 0 40rpx; color: #222; }
-.panel, .policy { padding: 24rpx; background: #fff; box-sizing: border-box; }
-.policy { height: 200rpx; white-space: pre-wrap; }
+.panel { padding: 24rpx; background: #fff; box-sizing: border-box; }
+.policy-link { color: #222; text-decoration: underline; }
 .caption { margin: 32rpx 0 8rpx; font-size: 30rpx; color: #222; }
 .line { display: flex; align-items: center; gap: 16rpx; }
-input, picker { flex: 1; min-width: 0; margin: 20rpx 0; background: #fff; padding: 22rpx; }
+.profile-field {
+  width: 100%;
+  height: 88rpx;
+  margin: 20rpx 0 0;
+  padding: 0 22rpx;
+  background: #fff;
+  font-size: 26rpx;
+}
+.profile-date { display: flex; align-items: center; }
 .registration button {
   display: block;
   max-width: 100%;
@@ -17,7 +25,7 @@ input, picker { flex: 1; min-width: 0; margin: 20rpx 0; background: #fff; paddin
   color: white;
 }
 .registration .line { margin: 24rpx 0 12rpx; }
-.line input { width: 0; height: 88rpx; margin: 0; padding: 0 22rpx; }
+.line input { flex: 1; min-width: 0; width: 0; height: 88rpx; margin: 0; padding: 0 22rpx; background: #fff; }
 .registration .line button {
   flex: 0 0 184rpx;
   width: 184rpx;
@@ -29,6 +37,10 @@ input, picker { flex: 1; min-width: 0; margin: 20rpx 0; background: #fff; paddin
   white-space: nowrap;
 }
 .registration .submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   width: 100%;
   min-height: 88rpx;
   padding: 20rpx 16rpx;

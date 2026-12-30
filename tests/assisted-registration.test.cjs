@@ -80,3 +80,31 @@ test('提交断网只查询结果，不误报成功',async t=>{
   assert.equal(calls.at(-1)[0],base+'result/');
   assert.equal(accepted.length,1);
 });
+
+test('邀请验证和资料核对均可查看隐私政策，关闭后保留输入和勾选状态', async t => {
+  const {p,calls} = harness(t, {resolve: {
+    notice:'详情见下方隐私政策。', title:'会员隐私协议', body:'协议正文',
+    expires_at:new Date(Date.now()+7200000).toISOString(),
+  }});
+  await p.onLoad({scene});
+  assert.equal(p.data.noticeLead,'详情见');
+  p.setData({code:'123456'});
+  for (const stage of ['verify','form']) {
+    assert.equal(p.data.stage,stage);
+    const before = {...p.data};
+    const requests = calls.length;
+    p.showPolicy();
+    assert.equal(p.data.sheet,'policy');
+    p.closeSheet();
+    assert.deepEqual(p.data,before);
+    assert.equal(calls.length,requests);
+    if (stage === 'verify') {
+      await p.verify();
+      p.setData({agreed:true,confirmed:true});
+    }
+  }
+  const markup = readFileSync(__dirname+'/../miniprogram/pages/assisted-registration/index.wxml','utf8');
+  assert.match(markup,/bindtap="showPolicy">《隐私政策》/);
+  assert.doesNotMatch(markup.split('<member-sheet')[0],/policy\.body/);
+  assert.match(markup,/sheet==='policy'[^>]*bindclose="closeSheet">\s*<text selectable>{{policy\.body}}/);
+});

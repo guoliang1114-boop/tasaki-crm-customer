@@ -50,7 +50,8 @@ Page({
     return this.run(async () => {
       const policy = await post('resolve', { token: this.token });
       if (this.closed) return;
-      this.setData({ policy, stage: 'verify', today: dateToday() });
+      const noticeLead = (policy.notice || '').replace(/下方隐私政策。$/, '');
+      this.setData({ policy, noticeLead, stage: 'verify', today: dateToday() });
     });
   },
   send() {
@@ -119,7 +120,7 @@ Page({
     this.stop('');
     this.setData({ stage: 'success' });
   },
-  showTerms() { this.setData({ sheet: 'terms' }); },
+  showPolicy() { this.setData({ sheet: 'policy' }); },
   closeSheet() { this.setData({ sheet: '' }); },
   openWechatPolicy() {
     return openWechatPrivacyContract().catch(e => wx.showToast({ title: e.message, icon: 'none' }));
